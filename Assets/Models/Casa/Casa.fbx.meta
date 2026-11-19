@@ -1,0 +1,331 @@
+fileFormatVersion: 2
+guid: 0bf15eb95e8986a4d8c4912bb6b7f67d
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Acero
+    second: {fileID: 2100000, guid: 7408f7acd0dd5074a94804f2fe126baa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Agua
+    second: {fileID: 2100000, guid: 1b57ca6be3ba94f4b96278f84c785f12, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Alfombra
+    second: {fileID: 2100000, guid: 71d20d4c6fc6a2349860129519fa8e88, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Banca
+    second: {fileID: 2100000, guid: 9d3caf58388ad5941b45a66bb8425753, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Blanco
+    second: {fileID: 2100000, guid: d838bc37ecbf8bb46aa0962894fa5e89, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Camino
+    second: {fileID: 2100000, guid: d86260c792a68d14cb4112e07b829f0b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Carton
+    second: {fileID: 2100000, guid: d91c1699f2d59d344a66dd668461fecf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Cortina
+    second: {fileID: 2100000, guid: 9199f82d72c52aa4d8e87d91f7d7540d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Escalera
+    second: {fileID: 2100000, guid: 0f7c4b47f932706499170105292bfafd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_FlorAmarilla
+    second: {fileID: 2100000, guid: 6b425ae02c3d778469259e9d6d34ac14, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_FlorBlanca
+    second: {fileID: 2100000, guid: f2fd8a28a36c0f6409c6a80de5471750, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_FlorCentro
+    second: {fileID: 2100000, guid: 469b700f6cf312f4b817e0e991f9cfac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_FlorMorada
+    second: {fileID: 2100000, guid: 58dcd058e00cb144f9d8fd8f767aa4e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_FlorRoja
+    second: {fileID: 2100000, guid: 9fe9f96af35ba5b42b011deed0d9a01f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_FlorRosa
+    second: {fileID: 2100000, guid: 89ad47e1dd1b690428550da359835ab5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_FollajeSeco
+    second: {fileID: 2100000, guid: 19e55e5a8d238ff4ebe51b9009797c59, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_HierbaSeca
+    second: {fileID: 2100000, guid: 41396492db979a84a985350cbeb20ff2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Madera
+    second: {fileID: 2100000, guid: 415700146eaefe44a8f574c79b49f05a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_MaderaPintada
+    second: {fileID: 2100000, guid: 1fe3450d3f74ba84f8ec96b3d4de024d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_MetalOxidado
+    second: {fileID: 2100000, guid: e79e2fb9545a3cf4ab033caa60b659b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_MuroExterior
+    second: {fileID: 2100000, guid: d5e1cc4ee7d92b14caf3ff8ffeb161ad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_MuroInterior
+    second: {fileID: 2100000, guid: fba605f8204bf644d9778cf6af2b27d1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_MuroSotano
+    second: {fileID: 2100000, guid: 436e92ee87b93684c8493f26de4f7f90, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Negro
+    second: {fileID: 2100000, guid: 3614d5f2c917c1a40ab5a7bee85ee46e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Piedra
+    second: {fileID: 2100000, guid: dafcd5b40aef42e47857250f2faad2b1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_PisoAtico
+    second: {fileID: 2100000, guid: ee56855430a14f84fbba754bb7a1395d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_PisoAzulejo
+    second: {fileID: 2100000, guid: 6e0ee66f404098849aa8ecb1820a1139, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_PisoConcreto
+    second: {fileID: 2100000, guid: 521a50cb3e615c14e9921d21fa26e477, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_PisoMadera
+    second: {fileID: 2100000, guid: 177b0fa17ed53884db4362c5040d3cc1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Puerta
+    second: {fileID: 2100000, guid: ca11ac280a975b342a714ded054a592b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Tallo
+    second: {fileID: 2100000, guid: 600b5f247472c0c479e802b7a1dd843b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Techo
+    second: {fileID: 2100000, guid: a5bdafe5d6e0e1b4990530c10b042ef3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Tela
+    second: {fileID: 2100000, guid: de9f0f53f94a92441b3dd40e1c35931e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_TelaAmarilla
+    second: {fileID: 2100000, guid: 61a32ac2b85584c42b75cbaab26e831f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_TelaAzul
+    second: {fileID: 2100000, guid: ca73e5f55bf60c84682ae65cfa7fbc68, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_TelaRoja
+    second: {fileID: 2100000, guid: 243d86d2e72554040b9b70607b8860ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_TelaRosa
+    second: {fileID: 2100000, guid: 7e6238f292806d34ca47b1fbd1016132, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Terreno
+    second: {fileID: 2100000, guid: 802c18e192352f643a0a47fd2959a29c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Tierra
+    second: {fileID: 2100000, guid: c86e3e4a0dc571747a8b1e61bfee3a86, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Tronco
+    second: {fileID: 2100000, guid: bc46f35811c2c4046a1a574868f949f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Valla
+    second: {fileID: 2100000, guid: f611cc0607e0e784c8a6a8c7a0b29c01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Vidrio
+    second: {fileID: 2100000, guid: b5fb99fc10223ea4ea7bb4df8e78b225, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_pantalla
+    second: {fileID: 2100000, guid: f2c68da7b270ffd44a18e9f87dc1deee, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 1
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

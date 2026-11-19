@@ -1,0 +1,80 @@
+{
+ "intro": "Hace veinte años que no pisas la mansión Albarrán. Tenías doce cuando te enviaron al internado, la misma semana en que enterraron a tu hermana Lucía.\n\nEsta mañana llegó una carta sin remitente, escrita con letra de niña:\n\n«Tomi, ven a casa. Te estoy esperando.»\n\nWASD moverte · Shift correr · E interactuar\nLas llaves abren la casa. Los recuerdos la despiertan.",
+ "amenaza": [
+  "",
+  "Algo se movió en el piso de arriba. La casa sabe que volviste.",
+  "Escuchas una risa de niña detrás de las paredes.",
+  "Pasos largos, demasiado largos, recorren el pasillo.",
+  "Las luces parpadean a tu paso. Algo te está buscando.",
+  "Ya no se esconde. Te está cazando.",
+  "Un alarido sacude la mansión. Lo que fue Lucía viene por ti."
+ ],
+ "entradas": [
+  {
+   "id": "foto", "tipo": "objeto", "titulo": "Fotografía familiar",
+   "texto": "Los cuatro Albarrán frente a la fuente, verano de 1996. Papá todavía con la bata del laboratorio, Lucía sobre tus hombros, sonriendo sin un diente.\n\nAlguien rayó la cara de mamá con tanta fuerza que rompió el papel.\n\nAl reverso, con la letra de papá: «Ella se fue. Nosotros no.»"
+  },
+  {
+   "id": "dibujo", "tipo": "objeto", "titulo": "Dibujo de Lucía",
+   "texto": "«MI FAMILIA», en crayones. Papá, mamá, Tomi y Lucía tomados de la mano bajo un sol amarillo.\n\nAlguien agregó después, con crayón negro, una quinta figura altísima y delgada, con brazos que llegan al suelo y una boca abierta de arriba abajo.\n\nDebajo, con letra temblorosa: «yo ahora»."
+  },
+  {
+   "id": "vhs", "tipo": "objeto", "titulo": "Cinta VHS: «Lucía cumple 8»",
+   "texto": "La etiqueta dice 14/08/1996. Recuerdas esa fiesta: el pastel de fresa, la caja musical que le regaló mamá.\n\nRecuerdas también que, al atardecer, la retaste a caminar por el borde de la fuente.\n\nLa cinta termina con agua. Mucha agua. Y tu propia voz, de niño, gritando su nombre."
+  },
+  {
+   "id": "carta", "tipo": "objeto", "titulo": "Carta de Elena",
+   "texto": "«Julián: no puedo seguir viéndote bajar al sótano cada noche. Lucía está muerta. Lo que haces allá abajo no es amor, es una profanación.\n\nMe llevo lo poco que queda de mí. Cuida a Tomás, aunque sea lo último que hagas por esta familia.\n\n— Elena»\n\nEstaba guardada en el cajón de papá. Nunca la abrió."
+  },
+  {
+   "id": "relicario", "tipo": "objeto", "titulo": "Relicario de Lucía",
+   "texto": "Un relicario de plata con un mechón de cabello rubio. Lucía nunca se lo quitaba, ni para bañarse.\n\nEstaba en el suelo de la cripta, junto a un ataúd abierto. El forro de seda está rasgado desde adentro."
+  },
+  {
+   "id": "diario", "tipo": "objeto", "titulo": "Diario del Proyecto Lázaro",
+   "texto": "Última entrada del Dr. Julián Albarrán:\n\n«Día 212. Ya no cabe en su cama. Ya no cabe en esta habitación. Hoy volvió a decir 'papá', pero lo dijo con demasiados dientes.\n\nTengo que terminar lo que empecé.\n\nSi estás leyendo esto, Tomás, no dejes que salga de la casa.»"
+  },
+  {
+   "id": "periodico", "tipo": "documento", "titulo": "Recorte de periódico",
+   "texto": "EL HERALDO, 16 de agosto de 1996.\n\n«TRAGEDIA EN LA MANSIÓN ALBARRÁN. Muere ahogada la hija del célebre neurocientífico Julián Albarrán, premiado el año pasado por sus investigaciones en regeneración neuronal. La menor, de 8 años, cayó a la fuente del jardín durante su fiesta de cumpleaños. Su hermano de 12 años intentó sacarla del agua.»"
+  },
+  {
+   "id": "receta", "tipo": "documento", "titulo": "Receta médica de Elena",
+   "texto": "Clonazepam y sertralina. Dosis dobles.\n\nEn el margen, con la letra de mamá:\n\n«Él ya no duerme. Lo escucho hablarle a alguien en el sótano. Y algo le contesta.»"
+  },
+  {
+   "id": "internado", "tipo": "documento", "titulo": "Carta del internado",
+   "texto": "Internado San Gabriel, noviembre de 1996.\n\n«Dr. Albarrán: su hijo Tomás pregunta todas las noches por su hermana y por qué no puede volver a casa.»\n\nAbajo, la respuesta de papá, que nunca envió:\n\n«Porque si vuelve, ella lo va a reconocer.»"
+  },
+  {
+   "id": "bitacora", "tipo": "documento", "titulo": "Bitácora de laboratorio, día 12",
+   "texto": "«Suero Lázaro-4 combinado con médula de donante compatible (T. A.). Actividad cardiaca a los 40 minutos. Los dedos se movieron.\n\nElena dice que soy un monstruo. Elena no la escuchó respirar.»"
+  },
+  {
+   "id": "exhumacion", "tipo": "documento", "titulo": "Acta de exhumación",
+   "texto": "Registro de la cripta familiar Albarrán.\n\n«Exhumación privada autorizada por el Dr. J. Albarrán. 3 de septiembre de 1996.»\n\nNota del sepulturero, a lápiz: «Me pagó el triple por no preguntar por qué la niña seguía tibia.»"
+  },
+  {
+   "id": "renuncia", "tipo": "documento", "titulo": "Renuncia del ama de llaves",
+   "texto": "«Señor Albarrán: me voy esta misma noche.\n\nLas niñas no crecen dos metros en un mes. Lo que camina en el sótano rasca las paredes buscando el cuarto de la niña, y llora igual que ella.\n\nQue Dios lo perdone.\n\n— Rosa»"
+  },
+  {
+   "id": "grabacion", "tipo": "documento", "titulo": "Última grabación transcrita",
+   "texto": "Transcripción a máquina, última página:\n\n«No es Lucía. Pero tiene su risa, y me llama papá. Usé la médula de Tomás porque era la única compatible, y ahora lo busca. Lo huele en su ropa vieja, en sus juguetes.\n\nSi algún día vuelve, lo va a reconocer como yo nunca reconocí lo que había hecho.\n\nMe encerré aquí arriba. Escucho sus uñas en la escalera.»"
+  }
+ ],
+ "finales": [
+  {
+   "id": "final_escape", "tipo": "final", "titulo": "ESCAPE",
+   "texto": "Empujas la reja oxidada y corres sin mirar atrás.\n\nEn una ventana del primer piso, una silueta demasiado alta pega las manos al vidrio.\n\nNunca sabrás qué trajo de vuelta tu padre. Pero esa noche, y todas las que siguen, algo raspa la puerta de tu departamento.\n\nY te llama Tomi."
+  },
+  {
+   "id": "final_verdad", "tipo": "final", "titulo": "LA VERDAD",
+   "texto": "Sales de la mansión con los papeles de tu padre apretados contra el pecho.\n\nAhora lo sabes todo: la fuente, el suero Lázaro, tu propia médula corriendo dentro de esa cosa. Mamá no huyó de papá. Huyó de lo que crecía en el sótano.\n\nDetrás de ti, la reja se cierra sola.\n\nAlgunas verdades no te dejan ir. Solo te dejan salir."
+  },
+  {
+   "id": "final_mansion", "tipo": "final", "titulo": "LA MANSIÓN",
+   "texto": "Abres el ataúd vacío de Lucía y dejas dentro la foto, el dibujo y el relicario.\n\nLos pasos se detienen detrás de ti. No corres.\n\nLa criatura se inclina, enorme, y apoya la frente deforme en tu hombro, como hacía Lucía cuando le daban miedo las tormentas.\n\n«Tomi», dice, con demasiados dientes.\n\nAfuera amanece. Nadie vuelve a ver a Tomás Albarrán. En el pueblo dicen que la mansión, por fin, está en silencio."
+  }
+ ]
+}

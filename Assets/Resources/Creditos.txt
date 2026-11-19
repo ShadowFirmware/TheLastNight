@@ -1,0 +1,42 @@
+<size=46>THE LAST NIGHT</size>
+La mansión Albarrán
+
+
+<b>UN JUEGO DE</b>
+[Nombre del equipo]
+
+<b>DIRECCIÓN Y DISEÑO</b>
+[Nombres]
+
+<b>PROGRAMACIÓN</b>
+[Nombres]
+
+<b>ARTE Y MODELADO</b>
+[Nombres]
+
+<b>HISTORIA</b>
+[Nombres]
+
+
+<b>RECURSOS DE TERCEROS</b>
+
+Texturas — ambientCG.com
+Licencia CC0 (dominio público)
+
+Fuente «Special Elite» — Astigmatic
+Apache License 2.0
+
+Fuente «Creepster» — Sideshow
+SIL Open Font License 1.1
+
+Canción de cuna — Johannes Brahms
+«Wiegenlied», Op. 49 n.º 4 (dominio público)
+
+Modelo de la criatura — [origen y licencia]
+
+Hecho con Unity y Blender
+
+
+<b>GRACIAS POR JUGAR</b>
+
+Para Lucía.
