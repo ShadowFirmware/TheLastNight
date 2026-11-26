@@ -255,7 +255,7 @@ Los scripts se corren con Blender en modo batch, por ejemplo:
 blender -b --python Tools/Audio/puertas.py -- Tools/Audio/puerta_original.mp3 Assets/Resources/Sonidos
 ```
 
-> **Pendiente:** los archivos fuente de Blender (`mansion_gen.py`, `mansion.blend` y `AnimacionMonstruo_anim.blend`) todavía no están en este repositorio; los tiene el equipo. Sin ellos se puede jugar, compilar y probar, pero no regenerar la mansión ni las animaciones.
+Los archivos fuente de Blender (`mansion_gen.py`, `mansion.blend`, `casa_abandonada.blend` y `AnimacionMonstruo_anim.blend` con todas las animaciones) están en **`Tools/Blender/Fuentes`**. Su [LEEME](Tools/Blender/Fuentes/LEEME.md) explica cómo descargar las texturas de ambientCG (no se suben: 262 MB, CC0) y los comandos para regenerar y exportar la mansión y la criatura.
 
 ---
 
@@ -281,6 +281,7 @@ Assets/
   Shaders/          CCTV y espejo
 Tools/
   Blender/          scripts de exportación y generación de contenido
+    Fuentes/        archivos originales: generador de la mansión, .blend de la mansión, casa y criatura
   Audio/            grabaciones originales y scripts de audio
   Referencias/      modelos de referencia del equipo (no se usan en el juego)
 ```
