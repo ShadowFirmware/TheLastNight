@@ -76,6 +76,9 @@ namespace TheLastNight
 
         public void MarkUnlocked(string doorName) { UnlockedDoors.Add(doorName); Changed?.Invoke(); }
 
+        /// <summary>Something else worth a checkpoint changed (what the player carries).</summary>
+        public void NotifyChanged() => Changed?.Invoke();
+
         /// <summary>Pickups removed from the world, so a loaded save can remove them again.</summary>
         public void MarkConsumed(string objectName) => Consumed.Add(objectName);
     }

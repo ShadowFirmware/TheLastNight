@@ -184,7 +184,7 @@ namespace TheLastNight.EditorTools
                 int bar = clip.name.LastIndexOf('|');
                 if (bar >= 0)
                     clip.name = clip.name.Substring(bar + 1);
-                clip.loopTime = !clip.name.StartsWith("Salto");
+                clip.loopTime = !clip.name.StartsWith("Salto") && !clip.name.StartsWith("Matar");
                 if (clip.loopTime)
                     clip.lastFrame -= 1;  // last baked frame repeats the first one
             }
@@ -205,6 +205,7 @@ namespace TheLastNight.EditorTools
             ctrl.AddParameter("Velocidad", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Bipedo", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Saltar", AnimatorControllerParameterType.Trigger);
+            ctrl.AddParameter("Matar", AnimatorControllerParameterType.Trigger);
             var sm = ctrl.layers[0].stateMachine;
 
             AnimatorState Locomotion(string name, params (string clip, float speed)[] motions)
@@ -234,6 +235,13 @@ namespace TheLastNight.EditorTools
             anyJump.hasExitTime = false; anyJump.duration = 0.1f; anyJump.canTransitionToSelf = false;
             var land = jump.AddTransition(four);
             land.hasExitTime = true; land.exitTime = 0.9f; land.duration = 0.2f;
+
+            // the kill (MonsterAI.Kill): from anything, once, and it stays on its last frame
+            var kill = sm.AddState("Matar");
+            kill.motion = Clip("Matar");
+            var anyKill = sm.AddAnyStateTransition(kill);
+            anyKill.AddCondition(AnimatorConditionMode.If, 0, "Matar");
+            anyKill.hasExitTime = false; anyKill.duration = 0.12f; anyKill.canTransitionToSelf = false;
 
             AssetDatabase.SaveAssets();
             return ctrl;

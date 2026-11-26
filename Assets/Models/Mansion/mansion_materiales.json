@@ -141,6 +141,34 @@
    "emission": null
   },
   {
+   "name": "AB_Cromo",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.6000000238418579,
+    0.6000000238418579,
+    0.5799999833106995,
+    1.0
+   ],
+   "smoothness": 0.8199999928474426,
+   "emission": null
+  },
+  {
+   "name": "AB_Cuero",
+   "color": "AB_Cuero_Color.png",
+   "normal": "Fabric028_1K-JPG_NormalGL.jpg",
+   "ms": "Fabric028_1K-JPG_MS.png",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 1.0,
+   "emission": null
+  },
+  {
    "name": "AB_Escalera",
    "color": "Concrete036_1K-JPG_Color.jpg",
    "normal": "Concrete036_1K-JPG_NormalGL.jpg",
@@ -152,6 +180,34 @@
     1
    ],
    "smoothness": 1.0,
+   "emission": null
+  },
+  {
+   "name": "AB_Esmalte",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.7400000095367432,
+    0.699999988079071,
+    0.5799999833106995,
+    1.0
+   ],
+   "smoothness": 0.6500000059604645,
+   "emission": null
+  },
+  {
+   "name": "AB_Espejo",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.30000001192092896,
+    0.3199999928474426,
+    0.3199999928474426,
+    1.0
+   ],
+   "smoothness": 0.9400000013411045,
    "emission": null
   },
   {
@@ -167,6 +223,94 @@
    ],
    "smoothness": 1.0,
    "emission": null
+  },
+  {
+   "name": "AB_FotoFamilia",
+   "color": "FotoFamilia.png",
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.5,
+   "emission": null
+  },
+  {
+   "name": "AB_FotoLucia",
+   "color": "FotoLucia.png",
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.5,
+   "emission": null
+  },
+  {
+   "name": "AB_Hierro",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.07000000029802322,
+    0.07000000029802322,
+    0.07500000298023224,
+    1.0
+   ],
+   "smoothness": 0.3999999761581421,
+   "emission": null
+  },
+  {
+   "name": "AB_Hueco",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.012000000104308128,
+    0.009999999776482582,
+    0.00800000037997961,
+    1.0
+   ],
+   "smoothness": 0.050000011920928955,
+   "emission": null
+  },
+  {
+   "name": "AB_Hueso",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.6200000047683716,
+    0.550000011920929,
+    0.41999998688697815,
+    1.0
+   ],
+   "smoothness": 0.3500000238418579,
+   "emission": null
+  },
+  {
+   "name": "AB_Led",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.20000000298023224,
+    0.019999999552965164,
+    0.009999999776482582,
+    1.0
+   ],
+   "smoothness": 0.5,
+   "emission": [
+    0.8333333333333334,
+    0.09999999776482582,
+    0.041666667287548385
+   ]
   },
   {
    "name": "AB_Llave",
@@ -215,6 +359,20 @@
    "color": "PaintedWood009C_1K-JPG_Color.jpg",
    "normal": "PaintedWood009C_1K-JPG_NormalGL.jpg",
    "ms": "PaintedWood009C_1K-JPG_MS.png",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 1.0,
+   "emission": null
+  },
+  {
+   "name": "AB_MaderaTallada",
+   "color": "AB_MaderaTallada_Color.png",
+   "normal": "WoodFloor043_2K-JPG_NormalGL.jpg",
+   "ms": "WoodFloor043_2K-JPG_MS.png",
    "baseColor": [
     1,
     1,
@@ -309,6 +467,20 @@
    "emission": null
   },
   {
+   "name": "AB_Oro",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.550000011920929,
+    0.4000000059604645,
+    0.1599999964237213,
+    1.0
+   ],
+   "smoothness": 0.550000011920929,
+   "emission": null
+  },
+  {
    "name": "AB_PanelMadera",
    "color": "AB_PanelMadera_Color.png",
    "normal": "WoodSiding008_1K-JPG_NormalGL.jpg",
@@ -339,6 +511,20 @@
     0.44999998807907104,
     0.30000001192092896
    ]
+  },
+  {
+   "name": "AB_PantallaLampara",
+   "color": "AB_PantallaLampara_Color.png",
+   "normal": "Fabric028_1K-JPG_NormalGL.jpg",
+   "ms": "Fabric028_1K-JPG_MS.png",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 1.0,
+   "emission": null
   },
   {
    "name": "AB_PapelRojo",
@@ -467,17 +653,31 @@
    "emission": null
   },
   {
-   "name": "AB_Puerta",
-   "color": "PaintedWood005_1K-JPG_Color.jpg",
-   "normal": "PaintedWood005_1K-JPG_NormalGL.jpg",
-   "ms": "PaintedWood005_1K-JPG_MS.png",
+   "name": "AB_Porcelana",
+   "color": null,
+   "normal": null,
+   "ms": null,
    "baseColor": [
-    1,
-    1,
-    1,
-    1
+    0.800000011920929,
+    0.7799999713897705,
+    0.7200000286102295,
+    1.0
    ],
-   "smoothness": 1.0,
+   "smoothness": 0.8199999928474426,
+   "emission": null
+  },
+  {
+   "name": "AB_Rojo",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.44999998807907104,
+    0.03999999910593033,
+    0.029999999329447746,
+    1.0
+   ],
+   "smoothness": 0.550000011920929,
    "emission": null
   },
   {
@@ -492,6 +692,20 @@
     1
    ],
    "smoothness": 1.0,
+   "emission": null
+  },
+  {
+   "name": "AB_Sangre",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.23999999463558197,
+    0.02500000037252903,
+    0.014999999664723873,
+    1.0
+   ],
+   "smoothness": 0.699999988079071,
    "emission": null
   },
   {
@@ -593,6 +807,34 @@
    "emission": null
   },
   {
+   "name": "AB_Terciopelo",
+   "color": "AB_Terciopelo_Color.png",
+   "normal": "Fabric028_1K-JPG_NormalGL.jpg",
+   "ms": "Fabric028_1K-JPG_MS.png",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 1.0,
+   "emission": null
+  },
+  {
+   "name": "AB_TerciopeloOsc",
+   "color": "AB_TerciopeloOsc_Color.png",
+   "normal": "Fabric028_1K-JPG_NormalGL.jpg",
+   "ms": "Fabric028_1K-JPG_MS.png",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 1.0,
+   "emission": null
+  },
+  {
    "name": "AB_Terreno",
    "color": "Ground037_2K-JPG_Color.jpg",
    "normal": "Ground037_2K-JPG_NormalGL.jpg",
@@ -661,9 +903,32 @@
    ],
    "smoothness": 0.44999998807907104,
    "emission": null
+  },
+  {
+   "name": "AB_VidrioVerde",
+   "color": null,
+   "normal": null,
+   "ms": null,
+   "baseColor": [
+    0.029999999329447746,
+    0.20000000298023224,
+    0.07000000029802322,
+    1.0
+   ],
+   "smoothness": 0.8499999940395355,
+   "emission": null
   }
  ],
  "lights": [
+  {
+   "name": "LuzPos_Antesala",
+   "color": [
+    0.800000011920929,
+    0.8500000238418579,
+    1.0
+   ],
+   "energy": 20.0
+  },
   {
    "name": "LuzPos_AticoEste",
    "color": [
@@ -690,6 +955,15 @@
     0.20000000298023224
    ],
    "energy": 60.0
+  },
+  {
+   "name": "LuzPos_Celda",
+   "color": [
+    1.0,
+    0.44999998807907104,
+    0.30000001192092896
+   ],
+   "energy": 35.0
   },
   {
    "name": "LuzPos_Cocina",
@@ -744,6 +1018,24 @@
     1.0
    ],
    "energy": 45.0
+  },
+  {
+   "name": "LuzPos_Laboratorio",
+   "color": [
+    0.75,
+    1.0,
+    0.800000011920929
+   ],
+   "energy": 45.0
+  },
+  {
+   "name": "LuzPos_Mausoleo",
+   "color": [
+    1.0,
+    0.6000000238418579,
+    0.30000001192092896
+   ],
+   "energy": 12.0
   },
   {
    "name": "LuzPos_Monitoreo",

@@ -69,6 +69,8 @@ namespace TheLastNight
                     p += 0.25f;
                 proximity = Mathf.Max(proximity, p * Mathf.Lerp(0.7f, 1.15f, threat / 6f));
             }
+            if (GameManager.Instance != null && GameManager.Instance.Phase == GamePhase.Capture)
+                proximity *= 0.15f;   // being killed: its face must be seen, only the bursts (impale) tear the image
             if (Time.time > burstUntil)
                 burst = Mathf.MoveTowards(burst, 0f, Time.deltaTime * 2f);
             StaticLevel = Mathf.Clamp01(Mathf.Max(proximity, burst));
@@ -88,7 +90,8 @@ namespace TheLastNight
             chroma.intensity.Override(Mathf.Clamp01(StaticLevel * 0.9f + distortion * 0.5f));
             lens.intensity.Override(-distortion * 0.4f * (0.6f + 0.4f * Mathf.Sin(Time.time * 0.7f)));
             vignette.intensity.Override(0.38f + StaticLevel * 0.2f + distortion * 0.2f);
-            color.saturation.Override(-30f - distortion * 45f);
+            bool dying = GameManager.Instance != null && GameManager.Instance.Phase == GamePhase.Capture;
+            color.saturation.Override(dying ? -5f : -30f - distortion * 45f);   // dying: the blood must stay red
             color.postExposure.Override(-StaticLevel * 0.3f + Settings.Brightness * 0.8f);
         }
 

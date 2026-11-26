@@ -37,6 +37,8 @@ namespace TheLastNight
                 return;
             bool chasing = ai.State == MonsterState.Persiguiendo || ai.State == MonsterState.Atacando;
             float target = ai.IsVisible ? (chasing ? 1f : 0.7f) * breathVolume : 0f;
+            if (GameManager.Instance != null && GameManager.Instance.Phase == GamePhase.Capture)
+                target *= 0.25f;   // killing the player: his scream must be heard over its breathing
             breath.volume = Mathf.MoveTowards(breath.volume, target, Time.deltaTime * 1.5f);
             breath.pitch = Mathf.Lerp(breath.pitch, chasing ? 1.25f : 0.95f, Time.deltaTime * 2f);
 
@@ -44,7 +46,8 @@ namespace TheLastNight
                 return;
             float scale = chasing ? 0.45f : 1f;
             nextVocal = Time.time + Random.Range(vocalInterval.x, vocalInterval.y) * scale;
-            var sound = Random.value < 0.55f ? Sound.Chasquidos : Sound.Grunido;
+            float roll = Random.value;
+            var sound = roll < 0.45f ? Sound.Chasquidos : Sound.Grunido;
             AudioManager.Instance.PlayAt(sound, transform.position + Vector3.up * 2f, chasing ? 1f : 0.75f);
         }
     }

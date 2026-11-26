@@ -12,7 +12,7 @@
  "entradas": [
   {
    "id": "foto", "tipo": "objeto", "titulo": "Fotografía familiar",
-   "texto": "Los cuatro Albarrán frente a la fuente, verano de 1996. Papá todavía con la bata del laboratorio, Lucía sobre tus hombros, sonriendo sin un diente.\n\nAlguien rayó la cara de mamá con tanta fuerza que rompió el papel.\n\nAl reverso, con la letra de papá: «Ella se fue. Nosotros no.»"
+   "texto": "Los cuatro Albarrán en el sillón de esta misma sala, con las velas encendidas detrás. Papá de chaleco, con la mano en tu hombro. Tú, con tus tirantes de los domingos. Lucía con su vestido rojo, abrazada a Conejo, el peluche del que nunca se separaba.\n\nMamá ya no tiene cara. Alguien la rayó con algo afilado, una y otra vez, hasta romper el papel. Las manchas oscuras de las orillas no son de humedad.\n\nAl reverso, con la letra de papá: «Ella se fue. Nosotros no.»"
   },
   {
    "id": "dibujo", "tipo": "objeto", "titulo": "Dibujo de Lucía",
@@ -28,7 +28,7 @@
   },
   {
    "id": "relicario", "tipo": "objeto", "titulo": "Relicario de Lucía",
-   "texto": "Un relicario de plata con un mechón de cabello rubio. Lucía nunca se lo quitaba, ni para bañarse.\n\nEstaba en el suelo de la cripta, junto a un ataúd abierto. El forro de seda está rasgado desde adentro."
+   "texto": "Un relicario de plata con un mechón de cabello castaño oscuro. Lucía nunca se lo quitaba, ni para bañarse.\n\nEstaba en el suelo de la cripta, junto a un ataúd abierto. El forro de seda está rasgado desde adentro."
   },
   {
    "id": "diario", "tipo": "objeto", "titulo": "Diario del Proyecto Lázaro",
@@ -61,6 +61,10 @@
   {
    "id": "grabacion", "tipo": "documento", "titulo": "Última grabación transcrita",
    "texto": "Transcripción a máquina, última página:\n\n«No es Lucía. Pero tiene su risa, y me llama papá. Usé la médula de Tomás porque era la única compatible, y ahora lo busca. Lo huele en su ropa vieja, en sus juguetes.\n\nSi algún día vuelve, lo va a reconocer como yo nunca reconocí lo que había hecho.\n\nMe encerré aquí arriba. Escucho sus uñas en la escalera.»"
+  },
+  {
+   "id": "nota_julian", "tipo": "documento", "titulo": "Nota de Julián",
+   "texto": "Un papel arrugado en la mano del esqueleto, bajo el mausoleo. La letra apenas se sostiene:\n\n«No sé qué día es. Dejó de rascar la escalera y bajé con la última dosis de sedante. Me estaba esperando.\n\nNo me mató. Me arrastró aquí adentro, a su jaula, y me acarició la cara con esas manos que ya no son suyas. Tarareó la canción de la caja musical. Después arrancó los barrotes como si nunca hubieran servido de nada, y se fue a buscarte.\n\nYa no siento las piernas. Me quedo aquí, donde la tuve encerrada. Es lo justo.\n\nTomás: no te odia. Te extraña. Eso es peor.\n\nPerdóname. — J.»"
   }
  ],
  "finales": [
@@ -75,6 +79,18 @@
   {
    "id": "final_mansion", "tipo": "final", "titulo": "LA MANSIÓN",
    "texto": "Abres el ataúd vacío de Lucía y dejas dentro la foto, el dibujo y el relicario.\n\nLos pasos se detienen detrás de ti. No corres.\n\nLa criatura se inclina, enorme, y apoya la frente deforme en tu hombro, como hacía Lucía cuando le daban miedo las tormentas.\n\n«Tomi», dice, con demasiados dientes.\n\nAfuera amanece. Nadie vuelve a ver a Tomás Albarrán. En el pueblo dicen que la mansión, por fin, está en silencio."
+  },
+  {
+   "id": "final_mansion_muerte", "tipo": "final", "titulo": "LA MANSIÓN",
+   "texto": "Una garra demasiado larga te atraviesa el pecho y te levanta del suelo. Gritas hasta que la sangre no te deja.\n\nLo último que ves son sus fauces abriéndose frente a tu cara. Lo último que oyes, entre el crujido, es una voz que imita la de tu hermana:\n\n«Tomi... ya no te vas a ir.»\n\nNadie vuelve a ver a Tomás Albarrán. En el pueblo dicen que, algunas noches, en la mansión se oyen dos risas de niño."
+  },
+  {
+   "id": "final_mansion_locura", "tipo": "final", "titulo": "LA MANSIÓN",
+   "texto": "Las paredes respiran. La risa de Lucía sale de todas partes y de ninguna.\n\nTe sientas en el suelo del pasillo y cuentas hasta cien, como cuando ella se escondía y tú tenías que buscarla.\n\nCuando la criatura llega, ya no tienes miedo. Ya no te queda nada.\n\nNadie vuelve a ver a Tomás Albarrán. La mansión, por fin, tiene a toda su familia."
+  },
+  {
+   "id": "final_demo", "tipo": "final", "titulo": "FIN DE LA DEMO",
+   "texto": "Bajo tus pies, algo rasca la escalera del sótano. Arriba, en el ático, una puerta cerrada por dentro espera su llave.\n\nLucía todavía te está esperando.\n\nGRACIAS POR JUGAR LA DEMO DE THE LAST NIGHT.\n\nEl sótano, el ático, la cripta y la verdad sobre Lucía te esperan en el juego completo.\n\nSi te gustó, compra el juego o apóyanos con una donación: cada aporte nos ayuda a terminar la mansión.\n\n— AXOLOTL"
   }
  ]
 }

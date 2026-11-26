@@ -8,11 +8,16 @@ namespace TheLastNight
     /// Hinged door leaf (pivot at the hinge). Swings away from whoever opens it; unlocked doors open by
     /// themselves when the monster reaches them. Locked doors carve the NavMesh until unlocked.
     /// An exit door (the main gate) ends the game when opened.
+    /// Sounds (the team's recording, Tools/Audio/puertas.py) come from the door itself: the handle and the hinges
+    /// when it opens; when it closes, the hinges started early enough that the latch hits as the leaf shuts;
+    /// a rattling handle when it is locked.
     /// </summary>
     public class Door : MonoBehaviour, IInteractable
     {
         public string keyId;
         public bool isExit;
+        [Tooltip("In the demo this door stays shut: what is behind it (\"El sótano\") is for the full game")]
+        public string demoArea;
         public float openAngle = 100f;
         public float swingSpeed = 220f;
         public float monsterOpenDistance = 2.2f;
@@ -20,13 +25,19 @@ namespace TheLastNight
         public static readonly List<Door> All = new List<Door>();
 
         public bool IsOpen { get; private set; }
-        public bool Locked => !string.IsNullOrEmpty(keyId);
+        public bool Locked => !string.IsNullOrEmpty(keyId) || DemoClosed;
+        /// <summary>Closed for the demo (Edition.IsDemo): no key opens it, the creature doesn't either.</summary>
+        public bool DemoClosed => Edition.IsDemo && !string.IsNullOrEmpty(demoArea);
 
         Quaternion closedRotation;
         Quaternion targetRotation;
         Vector3 leafDirection;
         NavMeshObstacle obstacle;
         bool slamming;
+        AudioSource voice;
+
+        /// <summary>Where the latch hits the frame in the PuertaCerrar recording, seconds.</summary>
+        const float LatchAt = 1.70f;
 
         void Awake()
         {
@@ -36,6 +47,8 @@ namespace TheLastNight
             leafDirection = leaf != null ? leaf.bounds.center - transform.position : transform.right;
             leafDirection.y = 0f;
             obstacle = GetComponent<NavMeshObstacle>();
+            if (DemoClosed && obstacle != null)
+                obstacle.enabled = true;   // the creature's paths go round it too
         }
 
         void OnEnable() => All.Add(this);
@@ -43,6 +56,8 @@ namespace TheLastNight
 
         public string Prompt(PlayerInteractor player)
         {
+            if (DemoClosed)
+                return $"{demoArea} · Disponible en el juego completo";
             if (Locked)
                 return player.HasKey(keyId) ? $"E - Abrir con la {KeyNames.Get(keyId)}" : $"Cerrada con llave (necesitas la {KeyNames.Get(keyId)})";
             return IsOpen ? "E - Cerrar" : "E - Abrir";
@@ -50,11 +65,18 @@ namespace TheLastNight
 
         public void Interact(PlayerInteractor player)
         {
+            if (DemoClosed)
+            {
+                player.Message($"No cede: está atrancada. {demoArea} estará disponible en el juego completo.", 4f);
+                PlaySound(Sound.PuertaTrabada, 0.7f);
+                return;
+            }
             if (Locked)
             {
                 if (!player.HasKey(keyId))
                 {
                     player.Message("Está cerrada con llave.");
+                    PlaySound(Sound.PuertaTrabada, 0.7f);   // the handle rattles, it won't give
                     return;
                 }
                 player.Message($"Usaste la {KeyNames.Get(keyId)}.");
@@ -76,14 +98,14 @@ namespace TheLastNight
         void ReleaseLock()
         {
             keyId = null;
-            if (obstacle != null)
+            if (obstacle != null && !DemoClosed)
                 obstacle.enabled = false;
         }
 
         /// <summary>Unlock without a key (loading a saved run).</summary>
         public void ForceUnlock()
         {
-            if (Locked)
+            if (!string.IsNullOrEmpty(keyId))
                 Unlock();
         }
 
@@ -92,7 +114,7 @@ namespace TheLastNight
         {
             if (!IsOpen)
                 return;
-            Close();
+            Close(false);
             slamming = true;
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlayAt(Sound.Portazo, transform.position, 1f);
@@ -109,16 +131,61 @@ namespace TheLastNight
             float sign = Vector3.Dot(plus, away) < 0f ? 1f : -1f;
             targetRotation = Quaternion.AngleAxis(sign * openAngle, Vector3.up) * closedRotation;
             IsOpen = true;
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlayAt(Sound.Rechinido, transform.position, 0.35f);
+            PlaySound(Sound.PuertaAbrir, 0.75f);
             if (isExit && EndingManager.Instance != null)
                 EndingManager.Instance.Escape();
         }
 
-        public void Close()
+        public void Close() => Close(true);
+
+        void Close(bool withSound)
         {
             targetRotation = closedRotation;
             IsOpen = false;
+            if (!withSound)
+                return;
+            // start the recording so that its latch lands when the leaf reaches the frame
+            float swing = SwingSeconds(Quaternion.Angle(transform.rotation, closedRotation));
+            var src = PlaySound(Sound.PuertaCerrar, 0.75f);
+            if (src != null && src.clip != null)
+                src.time = Mathf.Clamp(LatchAt - swing * src.pitch, 0f, src.clip.length - 0.05f);   // pitch plays it faster or slower
+        }
+
+        /// <summary>How long the eased swing (see Update) takes to cover <paramref name="angle"/> degrees.</summary>
+        float SwingSeconds(float angle)
+        {
+            float t = 0f;
+            const float dt = 1f / 60f;
+            while (angle > 0.01f && t < 5f)
+            {
+                angle -= Mathf.Max(25f, Mathf.Min(swingSpeed, angle * 4f)) * dt;
+                t += dt;
+            }
+            return t;
+        }
+
+        /// <summary>Play a door sound from the door, cutting whatever it was playing.</summary>
+        AudioSource PlaySound(Sound sound, float volume)
+        {
+            if (AudioManager.Instance == null)
+                return null;
+            if (voice == null)
+            {
+                voice = gameObject.AddComponent<AudioSource>();
+                voice.playOnAwake = false;
+                voice.spatialBlend = 1f;
+                voice.rolloffMode = AudioRolloffMode.Linear;
+                voice.minDistance = 1.5f;
+                voice.maxDistance = 22f;
+                voice.dopplerLevel = 0f;
+            }
+            voice.Stop();
+            voice.clip = AudioManager.Instance.Get(sound);
+            voice.volume = volume;
+            voice.pitch = Random.Range(0.94f, 1.06f);   // no two doors (or two openings) sound the same
+            voice.time = 0f;
+            voice.Play();
+            return voice;
         }
 
         void Update()

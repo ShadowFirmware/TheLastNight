@@ -7,7 +7,7 @@ namespace TheLastNight
     {
         public string keyId;
 
-        void Start() => Glow.Add(transform, new Color(1f, 0.8f, 0.4f));
+        void Start() => Glow.Add(transform, Glow.Key);
 
         public string Prompt(PlayerInteractor player) => $"E - Tomar la {KeyNames.Get(keyId)}";
 

@@ -145,10 +145,93 @@ namespace TheLastNight
                 agent.SetDestination(position);
         }
 
+        // ------------------------------------------------------------------ the kill
+        /// <summary>Kill animation timeline (clip "Matar", see Tools/Blender/monster_kill_anim.py), seconds.</summary>
+        public const float ImpaleTime = 12f / 24f, BiteTime = 71f / 24f, KillLength = 105f / 24f;
+        /// <summary>From here until <see cref="LungeTime"/> it holds you up and stares, face to face, jaws opening.</summary>
+        public const float StareTime = 23f / 24f, LungeTime = 65f / 24f;
+        /// <summary>Distance from the creature's feet to the player's in the kill (model units × scale).</summary>
+        public float KillDistance => 0.8f * standHeight;   // standHeight is 1 model unit × the model scale
+
+        static readonly int MatarId = Animator.StringToHash("Matar");
+        Transform handBone, headBone, jawBone, faceBone;
+
+        /// <summary>Seconds into the kill animation (0 until the "Matar" state is actually playing).</summary>
+        public float KillClock
+        {
+            get
+            {
+                var st = animator.GetCurrentAnimatorStateInfo(0);
+                return st.IsName("Matar") ? Mathf.Min(st.normalizedTime, 1f) * st.length : 0f;
+            }
+        }
+
+        /// <summary>The claw that goes through the player.</summary>
+        public Transform Hand => handBone;
+        /// <summary>Centre of its face (bone "Cara", made by monster_kill_anim.py), where the kill camera looks.</summary>
+        public Vector3 Face => faceBone != null ? faceBone.position : Mouth;
+        /// <summary>Roughly the centre of the open mouth (the jaw hinge pushed forward along the jaw).</summary>
+        public Vector3 Mouth => jawBone != null && headBone != null
+            ? jawBone.position + (jawBone.position - headBone.position) * 0.9f
+            : transform.position + Vector3.up * standHeight * 0.8f;
+
+        /// <summary>
+        /// The final attack: stand in front of the player (at <see cref="KillDistance"/>, where there is room),
+        /// face them, and play "Matar": the right claw goes through their chest, then it bites their head.
+        /// The AI stops for good; GameManager drives the camera from the bones.
+        /// </summary>
+        public void Kill(Transform victim)
+        {
+            if (handBone == null)
+            {
+                foreach (var t in animator.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name == "Hand.R") handBone = t;
+                    else if (t.name == "Head") headBone = t;
+                    else if (t.name == "Jaw") jawBone = t;
+                    else if (t.name == "Cara") faceBone = t;
+                }
+            }
+            if (agent.enabled && agent.isOnNavMesh)
+                agent.isStopped = true;
+            agent.enabled = false;            // placed by hand from here on
+            enabled = false;
+            State = MonsterState.Atacando;
+            foreach (var twitch in GetComponentsInChildren<MonsterTwitch>())
+                twitch.enabled = false;       // it edits the head after the animation
+
+            Vector3 feet = victim.position;
+            Vector3 from = transform.position - feet;
+            from.y = 0f;
+            if (from.sqrMagnitude < 0.01f)
+                from = victim.forward;
+            float d = KillDistance;
+            // keep the side it came from, unless a wall is in the way: then the first open side
+            Vector3 dir = from.normalized;
+            for (int i = 0; i < 8; i++)
+            {
+                var test = Quaternion.Euler(0f, (i % 2 == 0 ? 1 : -1) * 45f * ((i + 1) / 2), 0f) * from.normalized;
+                if (!Physics.Raycast(feet + Vector3.up * 1.2f, test, d + 0.4f, sightMask, QueryTriggerInteraction.Ignore))
+                {
+                    dir = test;
+                    break;
+                }
+            }
+            transform.position = feet + dir * d;
+            transform.rotation = Quaternion.LookRotation(-dir);
+            SetVisible(true);
+            animator.speed = 1f;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;   // the camera reads its bones every frame
+            animator.ResetTrigger(SaltarId);
+            animator.SetFloat(VelocidadId, 0f);
+            animator.SetTrigger(MatarId);
+        }
+
         /// <summary>Stops everything (endings, capture).</summary>
         public void Freeze()
         {
-            agent.isStopped = true;
+            if (agent.enabled && agent.isOnNavMesh)
+                agent.isStopped = true;
             animator.SetFloat(VelocidadId, 0f);
             enabled = false;
         }
@@ -240,16 +323,20 @@ namespace TheLastNight
                     {
                         onCatch?.Invoke();
                         if (GameManager.Instance != null)
-                            GameManager.Instance.CapturePlayer();
+                            GameManager.Instance.CapturePlayer();   // the run ends: it stays, looming over the player
                         else
+                        {
                             Debug.Log("El monstruo atrapó al jugador");
-                        if (!standalone)
-                            Vanish();
-                        else
-                            Enter(MonsterState.Siguiendo);
+                            if (!standalone)
+                                Vanish();
+                            else
+                                Enter(MonsterState.Siguiendo);
+                        }
                     }
                     break;
             }
+            if (!enabled)   // the catch just started the kill (Kill): the animation is in charge now
+                return;
             stateTime += Time.deltaTime;
             UpdateAnimator();
         }
@@ -262,12 +349,14 @@ namespace TheLastNight
             {
                 animator.SetTrigger(SaltarId);
                 if (AudioManager.Instance != null)
-                    AudioManager.Instance.PlayAt(Sound.Grunido, transform.position, 1f);
+                    AudioManager.Instance.PlayAt(Sound.Grito, transform.position + Vector3.up * 2f, 1f);   // its roar, as it catches you
             }
         }
 
         void StartChase()
         {
+            if (LuciaVoices.Instance != null && Random.value < 0.6f)   // her voice, through it
+                LuciaVoices.Instance.Say(new[] { "donde", "ver", "saludo", "jugar" }[Random.Range(0, 4)], transform.position + Vector3.up * 2f, 1f, true);
             var settings = ThreatManager.Instance != null ? ThreatManager.Instance.Current : null;
             chaseLimit = settings != null ? settings.chaseDuration : 0f;
             lastSeen = Time.time;
@@ -276,7 +365,7 @@ namespace TheLastNight
             animator.SetTrigger(SaltarId);
             Enter(MonsterState.Persiguiendo);
             if (AudioManager.Instance != null)
-                AudioManager.Instance.PlayAt(Sound.Grunido, transform.position, 0.9f);
+                AudioManager.Instance.PlayAt(Sound.Grito, transform.position + Vector3.up * 2f, 1f);   // the same roar as when it is enraged
         }
 
         void LoseTrack()

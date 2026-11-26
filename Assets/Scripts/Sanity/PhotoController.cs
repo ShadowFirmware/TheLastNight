@@ -4,9 +4,10 @@ using UnityEngine.InputSystem;
 namespace TheLastNight
 {
     /// <summary>
-    /// Photos of Lucía the player carries (design doc §5: +15 sanity). Press Q to take one out: it rises into
-    /// view, sanity comes back while you look at it, and after <see cref="lookSeconds"/> that photo is spent.
-    /// Q again puts it away early (nothing spent). You walk slowly and can't interact while holding it.
+    /// Photos of Lucía the player carries in the <see cref="Inventory"/> (design doc §5: +15 sanity). Use one from
+    /// its slot with E, or press Q: it rises into view, sanity comes back while you look at it, and after
+    /// <see cref="lookSeconds"/> that photo is spent. Once taken out it can't be put back early.
+    /// You walk slowly while holding it.
     /// </summary>
     public class PhotoController : MonoBehaviour
     {
@@ -15,7 +16,8 @@ namespace TheLastNight
 
         public static PhotoController Instance { get; private set; }
 
-        public int Charges { get; private set; }
+        /// <summary>Photos in the inventory.</summary>
+        public int Charges => Inventory.Instance != null ? Inventory.Instance.Count(ResourceType.Fotografia) : 0;
         public bool IsOut { get; private set; }
 
         Texture2D image;
@@ -27,10 +29,10 @@ namespace TheLastNight
             image = Resources.Load<Texture2D>("Imagenes/foto_lucia");
         }
 
-        public void AddCharge() => Charges++;
-
         public void TakeOut()
         {
+            if (IsOut)
+                return;
             if (Charges <= 0)
             {
                 if (UIManager.Instance != null)
@@ -38,6 +40,8 @@ namespace TheLastNight
                 return;
             }
             IsOut = true;
+            if (LuciaVoices.Instance != null && Random.value < 0.5f)   // looking at her, she answers
+                LuciaVoices.Instance.Say(Random.value < 0.5f ? "frio" : "no_te_vayas", null, 0.6f);
             lookedFor = 0f;
         }
 
@@ -47,10 +51,10 @@ namespace TheLastNight
         {
             var kb = Keyboard.current;
             bool blocked = GameManager.IsBusy || (UIManager.Instance != null && UIManager.Instance.BlocksInput);
-            if (kb != null && kb.qKey.wasPressedThisFrame && !blocked)
+            if (kb != null && Controls.Pressed(GameAction.FotoLucia) && !blocked)
             {
-                if (IsOut) PutAway();
-                else TakeOut();
+                if (!IsOut)   // once out, you look at her until the end: it can't be put back
+                    TakeOut();
             }
             raise = Mathf.MoveTowards(raise, IsOut ? 1f : 0f, Time.deltaTime * 2.5f);
             if (!IsOut || raise < 0.95f || Charges <= 0)
@@ -63,7 +67,7 @@ namespace TheLastNight
             lookedFor += Time.deltaTime;
             if (lookedFor >= lookSeconds)
             {
-                Charges--;
+                Inventory.Instance.Remove(ResourceType.Fotografia);
                 IsOut = false;
                 if (UIManager.Instance != null)
                     UIManager.Instance.Message("Lucía, sonriendo sin un diente. Guardas la foto, arrugada de tanto mirarla.");

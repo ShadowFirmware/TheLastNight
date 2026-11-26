@@ -49,7 +49,7 @@ namespace TheLastNight
         CharacterController controller;
         float pitch, verticalVelocity, hideYaw, stepDistance, airTime;
         float eye, bobPhase, bobAmount, landDip;
-        bool crouchToggle, wasGrounded = true;
+        bool crouchToggle, wasGrounded = true, walking;
         HidingSpot hidingSpot;
 
         void Awake()
@@ -79,18 +79,18 @@ namespace TheLastNight
             if (IsHidden)
                 return;
 
-            if (keyboard.cKey.wasPressedThisFrame)
+            if (Controls.Pressed(GameAction.Agacharse))
                 crouchToggle = !crouchToggle;
-            bool wantCrouch = crouchToggle || keyboard.leftCtrlKey.isPressed;
+            bool wantCrouch = crouchToggle || Controls.Held(GameAction.AgacharseMantener);
             if (!wantCrouch && IsCrouching && !RoomToStand())
                 wantCrouch = true;   // something overhead: stay down
             IsCrouching = wantCrouch;
 
             Vector2 input = new Vector2(
-                (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f),
-                (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f));
+                (Controls.Held(GameAction.Derecha) ? 1f : 0f) - (Controls.Held(GameAction.Izquierda) ? 1f : 0f),
+                (Controls.Held(GameAction.Adelante) ? 1f : 0f) - (Controls.Held(GameAction.Atras) ? 1f : 0f));
             bool photoOut = PhotoController.Instance != null && PhotoController.Instance.IsOut;
-            IsSprinting = keyboard.leftShiftKey.isPressed && input.y > 0f && !IsCrouching && !photoOut;
+            IsSprinting = Controls.Held(GameAction.Correr) && input.y > 0f && !IsCrouching && !photoOut;
             float speed = IsCrouching ? crouchSpeed : IsSprinting ? sprintSpeed : walkSpeed;
             if (photoOut)
                 speed *= 0.6f;
@@ -101,11 +101,14 @@ namespace TheLastNight
             if (grounded)
             {
                 if (!wasGrounded && airTime > 0.3f)
+                {
                     landDip = Mathf.Min(0.12f, airTime * 0.15f);
+                    Step(1.6f);   // landing
+                }
                 airTime = 0f;
                 // a firm push into the ground keeps the player glued to stairs and slopes going down
                 verticalVelocity = -GroundSnap;
-                if (keyboard.spaceKey.wasPressedThisFrame && !IsCrouching)
+                if (Controls.Pressed(GameAction.Saltar) && !IsCrouching)
                     verticalVelocity = Mathf.Sqrt(2f * jumpHeight * -gravity);
             }
             else
@@ -117,7 +120,9 @@ namespace TheLastNight
             controller.Move(move * Time.deltaTime);
 
             UpdateBody(horizontal.magnitude, grounded);
-            Footsteps(horizontal.magnitude * Time.deltaTime);
+            Vector3 actual = controller.velocity;   // what really moved: walking into a wall makes no steps
+            actual.y = 0f;
+            Footsteps(actual.magnitude * Time.deltaTime, actual.magnitude);
 
             bool legacyToggle = flashlight != null && flashlight.GetComponent<FlashlightController>() == null;
             if (legacyToggle && keyboard.fKey.wasPressedThisFrame)
@@ -133,10 +138,16 @@ namespace TheLastNight
             pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
             if (IsHidden)
             {
-                // peeking out of a hiding place: limited head turn, no movement
-                float yaw = Mathf.Clamp(Mathf.DeltaAngle(hideYaw, transform.eulerAngles.y), -60f, 60f);
-                transform.rotation = Quaternion.Euler(0f, hideYaw + yaw, 0f);
-                pitch = Mathf.Clamp(pitch, -30f, 30f);
+                // peeking out of a hiding place, no movement. In a wardrobe only through the doors; lying under a
+                // bed you can turn your head all the way round to see which side it comes from and where it goes
+                if (hidingSpot.underBed)
+                    pitch = Mathf.Clamp(pitch, -12f, 18f);
+                else
+                {
+                    float yaw = Mathf.Clamp(Mathf.DeltaAngle(hideYaw, transform.eulerAngles.y), -60f, 60f);
+                    transform.rotation = Quaternion.Euler(0f, hideYaw + yaw, 0f);
+                    pitch = Mathf.Clamp(pitch, -30f, 30f);
+                }
             }
             cameraPivot.localEulerAngles = new Vector3(pitch, 0f, cameraPivot.localEulerAngles.z);
         }
@@ -170,17 +181,42 @@ namespace TheLastNight
             return !Physics.SphereCast(bottom, r, Vector3.up, out _, standHeight - r - 0.05f, ~0, QueryTriggerInteraction.Ignore);
         }
 
-        void Footsteps(float travelled)
+        /// <summary>
+        /// One footstep per stride, in time with the body: the first lands as soon as you set off, none follow
+        /// once you stop (only the foot that catches you if you stopped mid-stride).
+        /// </summary>
+        void Footsteps(float travelled, float speed)
         {
-            if (!controller.isGrounded || travelled <= 0f)
+            bool onFloor = airTime < 0.2f;
+            bool moving = onFloor && speed > 0.3f;
+            float stride = IsSprinting ? 1.4f : IsCrouching ? 0.7f : 0.95f;
+            if (moving && !walking)
+                stepDistance = stride * 0.85f;          // the first step comes almost at once
+            else if (!moving && walking && stepDistance > stride * 0.45f)
+                Step(0.6f);                             // the foot that stops you
+            walking = moving;
+            if (!moving)
+            {
+                stepDistance = 0f;
                 return;
+            }
             stepDistance += travelled;
-            float stride = IsSprinting ? 1.6f : IsCrouching ? 0.8f : 1.1f;
             if (stepDistance < stride)
                 return;
-            stepDistance = 0f;
+            stepDistance -= stride;
+            Step(1f);
+        }
+
+        void Step(float strength)
+        {
             if (AudioManager.Instance != null)
-                AudioManager.Instance.PlayAt(Sound.Pasos, transform.position, IsSprinting ? 0.25f : IsCrouching ? 0.04f : 0.12f);
+            {
+                // what the foot lands on: floorboards, stone or grass
+                var ground = SurfaceTags.Under(transform.position, transform);
+                var sound = ground == Surface.Piedra ? Sound.PasoPiedra : ground == Surface.Hierba ? Sound.PasoHierba : Sound.Paso;
+                float loud = ground == Surface.Hierba ? 0.8f : ground == Surface.Piedra ? 1.1f : 1f;
+                AudioManager.Instance.PlayVaried(sound, (IsSprinting ? 0.55f : IsCrouching ? 0.12f : 0.32f) * strength * loud, 0.1f);
+            }
             if (IsSprinting)
                 GameEvents.MakeNoise(transform.position, sprintNoiseRadius);
         }
@@ -211,14 +247,14 @@ namespace TheLastNight
         }
 
         /// <summary>Move the player (checkpoints): the CharacterController must be off while teleporting.</summary>
-        public void Teleport(Vector3 position, float yaw)
+        public void Teleport(Vector3 position, float yaw, float lookPitch = 0f)
         {
             hidingSpot = null;
             controller.enabled = false;
             transform.SetPositionAndRotation(position + Vector3.up * 0.05f, Quaternion.Euler(0f, yaw, 0f));
             controller.enabled = true;
             verticalVelocity = 0f;
-            pitch = 0f;
+            pitch = lookPitch;
         }
     }
 }

@@ -6,7 +6,8 @@ using UnityEngine;
 namespace TheLastNight
 {
     /// <summary>
-    /// Checkpoints: one is taken at the start and every time progress changes (key, object, document, unlocked door).
+    /// Checkpoints: one is taken at the start and every time progress changes (key, object, document, unlocked door,
+    /// inventory).
     /// It is written to disk so the run continues after closing the game. F9 wipes it and restarts.
     /// </summary>
     public class SaveManager : MonoBehaviour
@@ -17,7 +18,7 @@ namespace TheLastNight
             public float[] position;
             public float yaw;
             public float sanity;
-            public string[] keys, objects, documents, unlocked, consumed;
+            public string[] keys, objects, documents, unlocked, consumed, inventory;
         }
 
         public static SaveManager Instance { get; private set; }
@@ -73,6 +74,7 @@ namespace TheLastNight
                 sanity = checkpointSanity,
                 keys = s.Keys.ToArray(), objects = s.Objects.ToArray(), documents = s.Documents.ToArray(),
                 unlocked = s.UnlockedDoors.ToArray(), consumed = s.Consumed.ToArray(),
+                inventory = Inventory.Instance != null ? Inventory.Instance.Save() : null,
             };
             try { File.WriteAllText(SavePath, JsonUtility.ToJson(data)); }
             catch (IOException e) { Debug.LogWarning("No se pudo guardar la partida: " + e.Message); }
@@ -104,7 +106,7 @@ namespace TheLastNight
             {
                 s.Consumed.Add(c);
                 var go = GameObject.Find(c);
-                if (go != null) Destroy(go);
+                if (go != null && !go.TryGetComponent<StoryItem>(out _)) Destroy(go);   // story items always stay
             }
             foreach (var u in data.unlocked)
             {
@@ -112,6 +114,8 @@ namespace TheLastNight
                 var go = GameObject.Find(u);
                 if (go != null && go.TryGetComponent<Door>(out var door)) door.ForceUnlock();
             }
+            if (Inventory.Instance != null)
+                Inventory.Instance.Load(data.inventory);
             checkpointPosition = new Vector3(data.position[0], data.position[1], data.position[2]);
             checkpointYaw = data.yaw;
             checkpointSanity = data.sanity;

@@ -7,6 +7,7 @@ namespace TheLastNight
     ///   final_escape   leave through the gate.
     ///   final_verdad   leave through the gate with all 6 objects and every secret document.
     ///   final_mansion  with everything collected, open Lucía's empty coffin in the crypt instead of leaving.
+    ///                  Dying is also "La mansión": final_mansion_muerte (caught) / final_mansion_locura (sanity 0).
     /// </summary>
     public class EndingManager : MonoBehaviour
     {
@@ -29,6 +30,12 @@ namespace TheLastNight
         public void OpenLuciasCoffin()
         {
             Finish("final_mansion");
+        }
+
+        /// <summary>Death ends the run too: "La mansión" keeps Tomás (caught by the creature, or lost to madness).</summary>
+        public void Die(bool madness)
+        {
+            Finish(madness ? "final_mansion_locura" : "final_mansion_muerte");
         }
 
         void Finish(string id)

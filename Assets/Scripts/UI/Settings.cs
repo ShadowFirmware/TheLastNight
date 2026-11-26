@@ -12,6 +12,8 @@ namespace TheLastNight
         /// <summary>-1..1, added to the post-processing exposure.</summary>
         public static float Brightness { get => Get("bright", 0f); set => Set("bright", value); }
         public static bool InvertY { get => Get("invy", 0f) > 0.5f; set => Set("invy", value ? 1f : 0f); }
+        /// <summary>First-time tips (TutorialHints). Switching them back on shows them all again.</summary>
+        public static bool Hints { get => Get("hints", 1f) > 0.5f; set { if (value && !Hints) TutorialHints.ResetSeen(); Set("hints", value ? 1f : 0f); } }
         public static bool Fullscreen
         {
             get => Get("full", 1f) > 0.5f;

@@ -6,7 +6,8 @@ namespace TheLastNight
 {
     /// <summary>
     /// Plays every game sound. Clips come from <see cref="overrides"/> when assigned (drag your recordings there
-    /// in the Inspector) and fall back to <see cref="ProceduralAudio"/>.
+    /// in the Inspector), then from a recording in Resources/Sonidos named like the sound, and fall back to
+    /// <see cref="ProceduralAudio"/>.
     /// Also runs the tension loops: ambience, proximity static and a heartbeat that rises as sanity falls.
     /// </summary>
     public class AudioManager : MonoBehaviour
@@ -61,10 +62,43 @@ namespace TheLastNight
             foreach (var o in overrides)
                 if (o.sound == sound && o.clip != null)
                     return cache[sound] = o.clip;
-            return cache[sound] = ProceduralAudio.Create(sound);
+            // a real recording named after the sound (Resources/Sonidos/GritoAgonia.wav...) beats the generated one
+            var recorded = Resources.Load<AudioClip>("Sonidos/" + sound);
+            return cache[sound] = recorded != null ? recorded : ProceduralAudio.Create(sound);
         }
 
         public void Play2D(Sound sound, float volume = 1f) => oneShots.PlayOneShot(Get(sound), volume);
+
+        AudioSource varied;
+
+        /// <summary>
+        /// A short 2D sound with a slightly different pitch every time (footsteps, typewriter keys), so repeating it
+        /// never sounds like a loop.
+        /// </summary>
+        public void PlayVaried(Sound sound, float volume, float pitchSpread = 0.08f)
+        {
+            if (varied == null)
+            {
+                varied = gameObject.AddComponent<AudioSource>();
+                varied.ignoreListenerPause = true;   // the typewriter also types on paused screens
+            }
+            varied.pitch = 1f + UnityEngine.Random.Range(-pitchSpread, pitchSpread);
+            varied.PlayOneShot(Get(sound), volume);
+        }
+
+        /// <summary>A 2D sound on its own source, so it can be cut off (the protagonist's own voice).</summary>
+        public AudioSource Play2DSource(Sound sound, float volume = 1f)
+        {
+            var go = new GameObject("Voz_" + sound);
+            go.transform.SetParent(transform, false);
+            var src = go.AddComponent<AudioSource>();
+            src.clip = Get(sound);
+            src.volume = volume;
+            src.spatialBlend = 0f;
+            src.Play();
+            Destroy(go, src.clip.length + 0.1f);
+            return src;
+        }
 
         /// <summary>3D sound at a point, fading with distance.</summary>
         public AudioSource PlayAt(Sound sound, Vector3 position, float volume = 1f)
@@ -97,10 +131,12 @@ namespace TheLastNight
         {
             float s = ScreenEffects.Instance != null ? ScreenEffects.Instance.StaticLevel : 0f;
             float sanity = SanitySystem.Instance != null ? SanitySystem.Instance.Value : 100f;
-            ambience.volume = ambienceVolume;
-            staticLoop.volume = Mathf.Lerp(staticLoop.volume, s * s * 0.6f, Time.deltaTime * 6f);
+            // while the player is being killed everything else steps back so his scream is heard
+            float duck = GameManager.Instance != null && GameManager.Instance.Phase == GamePhase.Capture ? 0.3f : 1f;
+            ambience.volume = Mathf.Lerp(ambience.volume, ambienceVolume * duck, Time.deltaTime * 6f);
+            staticLoop.volume = Mathf.Lerp(staticLoop.volume, s * s * 0.6f * duck, Time.deltaTime * 6f);
             float fear = Mathf.Max(Mathf.InverseLerp(70f, 10f, sanity), s);
-            heartbeat.volume = Mathf.Lerp(heartbeat.volume, fear * 0.8f, Time.deltaTime * 2f);
+            heartbeat.volume = Mathf.Lerp(heartbeat.volume, fear * 0.8f * duck, Time.deltaTime * 2f);
             heartbeat.pitch = 0.9f + fear * 0.6f;
         }
     }

@@ -9,8 +9,8 @@ namespace TheLastNight
     public enum GamePhase { Menu, Playing, Paused, Capture, Ending }
 
     /// <summary>
-    /// Run flow: main menu (with its own camera over the garden), new game / continue, pause (Esc), capture
-    /// sequence (fade to black, collapse, back to the last checkpoint keeping progress) and endings.
+    /// Run flow: main menu (with its own camera over the garden), new game / continue, pause (Esc), death
+    /// (caught by the creature or sanity at zero: the run ends with "La mansión") and the other endings.
     /// Runs before the UI so Esc pauses only when no panel is open.
     /// </summary>
     [DefaultExecutionOrder(-50)]
@@ -58,7 +58,10 @@ namespace TheLastNight
             if (continueSaved)
                 UIManager.Instance.Message("Partida continuada desde el último punto de control.", 4f);
             else
-                UIManager.Instance.ShowReading("THE LAST NIGHT", StoryDatabase.Data.intro);
+            {
+                UIManager.Instance.ShowTyped("THE LAST NIGHT", StoryDatabase.Data.intro);
+                UIManager.Instance.QueueReading("CÓMO JUGAR", Guide.HowToPlay());   // then what to do and how
+            }
         }
 
         public void Pause()
@@ -114,55 +117,109 @@ namespace TheLastNight
             var kb = Keyboard.current;
             var ui = UIManager.Instance;
             bool panel = ui != null && ui.BlocksInput;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame && !panel)
+            if (kb != null && kb.escapeKey.wasPressedThisFrame && !panel && (MenuManager.Instance == null || !MenuManager.Instance.CapturingKey))
             {
                 if (Phase == GamePhase.Playing) Pause();
                 else if (Phase == GamePhase.Paused && MenuManager.Instance != null) MenuManager.Instance.Back();
             }
             if (Phase == GamePhase.Ending && ui != null && ui.EndingReadyToClose && kb != null
-                && (kb.enterKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame))
+                && (kb.enterKey.wasPressedThisFrame || Controls.Pressed(GameAction.Interactuar)))
                 QuitToMenu();
+            if (Phase == GamePhase.Ending && Edition.IsDemo && !string.IsNullOrEmpty(Edition.StoreUrl) && ui != null && ui.EndingReadyToClose
+                && kb != null && kb.spaceKey.wasPressedThisFrame)
+                Application.OpenURL(Edition.StoreUrl);   // the end of the demo: the store / donation page
 
-            bool locked = Phase == GamePhase.Playing && !panel;
+            bool locked = (Phase == GamePhase.Playing && !panel) || Phase == GamePhase.Capture;   // no cursor over a death
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
         }
 
-        // ------------------------------------------------------------------ capture and endings
+        // ------------------------------------------------------------------ death and endings
+        /// <summary>The creature caught the player: the run ends ("La mansión", killed).</summary>
         public void CapturePlayer()
         {
             if (Phase == GamePhase.Playing)
-                StartCoroutine(Capture("Despiertas en el suelo. Te duele la cabeza... no fue un sueño."));
+                StartCoroutine(Death(false));
         }
 
-        /// <summary>Sanity reached zero: the mind gives out, same penalty as being caught.</summary>
+        /// <summary>Sanity reached zero: the mind gives out and the run ends ("La mansión", madness).</summary>
         public void SanityCollapse()
         {
             if (Phase == GamePhase.Playing)
-                StartCoroutine(Capture("Tu mente no lo soportó. Despiertas temblando, sin saber cuánto tiempo pasó."));
+                StartCoroutine(Death(true));
         }
 
-        IEnumerator Capture(string wakeMessage)
+        IEnumerator Death(bool madness)
         {
             Phase = GamePhase.Capture;
             Captures++;
             player.enabled = false;
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.Play2D(Sound.Colapso, 1f);
-            yield return UIManager.Instance.Fade(1f, 0.35f);
-            yield return new WaitForSeconds(captureBlackout);
-            if (player.IsHidden)
-                player.Unhide();
-            foreach (var monster in MonsterAI.All)
-                if (monster.IsVisible)
-                    monster.Vanish();
-            SaveManager.Instance.RespawnAtCheckpoint();
-            if (MonsterSpawnManager.Instance != null)
-                MonsterSpawnManager.Instance.Cooldown(25f);
-            player.enabled = true;
-            UIManager.Instance.Message(wakeMessage, 5f);
-            Phase = GamePhase.Playing;
-            yield return UIManager.Instance.Fade(0f, 1.5f);
+            var killer = madness ? null : MonsterAI.All.FirstOrDefault(m => m.IsVisible);
+            if (killer != null)
+                yield return KilledBy(killer);
+            else
+            {
+                if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.Scream(madness ? 0.55f : 1f);
+                    AudioManager.Instance.Play2D(Sound.Colapso, 1f);
+                }
+                yield return new WaitForSeconds(0.8f);
+                yield return UIManager.Instance.Fade(1f, madness ? 1.8f : 0.2f);
+                yield return new WaitForSeconds(captureBlackout * 0.6f);
+            }
+            Phase = GamePhase.Playing;   // EndGame takes it from here
+            if (EndingManager.Instance != null)
+                EndingManager.Instance.Die(madness);
+            else
+                EndGame(StoryDatabase.Get(madness ? "final_mansion_locura" : "final_mansion_muerte"));
+        }
+
+        /// <summary>
+        /// Caught by the creature (clip "Matar"): it rears up in front of you, its claw goes through your chest
+        /// and lifts you, it brings its face to yours and opens its jaws while you bleed and scream; then it
+        /// lunges, the jaws close over your head and everything goes black. Only the protagonist's dying screams and the chewing are heard in the dark.
+        /// The camera is carried by the claw and looks where the bones are, so it always matches the animation.
+        /// </summary>
+        IEnumerator KilledBy(MonsterAI monster)
+        {
+            var audio = AudioManager.Instance;
+            var ui = UIManager.Instance;
+            if (player.TryGetComponent<CharacterController>(out var cc))
+                cc.enabled = false;           // the claw moves the body from here on
+            if (PhotoController.Instance != null)
+                PhotoController.Instance.PutAway();
+
+            monster.Kill(player.transform);
+            Vector3 toMonster = monster.transform.position - player.transform.position;
+            toMonster.y = 0f;
+            player.transform.rotation = Quaternion.LookRotation(toMonster);
+            Vector3 eye0 = player.transform.position + Vector3.up * player.standEye;
+            Vector3 down = player.transform.forward * 0.22f - Vector3.up * 0.75f;   // your own chest, the claw in it
+            if (audio != null)
+                audio.PlayAt(Sound.Grito, monster.transform.position + Vector3.up * 2f, 0.4f);   // its roar (low: his scream must be heard)
+            if (LuciaVoices.Instance != null)
+                LuciaVoices.Instance.Say("ver", monster.Mouth, 0.45f, true);   // "ya te encontré", in her voice
+
+            // the camera follows the bones after the animation each frame (KillCamera.LateUpdate)
+            var view = gameObject.AddComponent<KillCamera>();
+            view.monster = monster;
+            view.eye0 = eye0;
+            view.down = down;
+            while (!view.Bitten)
+                yield return null;
+
+            // the bite: black at once; in the dark, bones giving way, chewing and the last of his voice
+            ui.Blackout();
+            if (view.Voice != null)
+                view.Voice.Stop();
+            Destroy(view);
+            if (audio != null)
+            {
+                audio.Play2D(Sound.Mordida, 1f);
+                audio.Play2DSource(Sound.Ahogo, 0.9f);
+            }
+            yield return new WaitForSeconds(3.2f);
         }
 
         public void EndGame(StoryEntry ending)

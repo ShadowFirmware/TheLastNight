@@ -3,22 +3,53 @@ La mansión Albarrán
 
 
 <b>UN JUEGO DE</b>
-[Nombre del equipo]
+AXOLOTL
 
-<b>DIRECCIÓN Y DISEÑO</b>
-[Nombres]
+<b>DIRECCIÓN Y DISEÑO DE JUEGO</b>
+Luis Pablo Pérez Fuentes
 
-<b>PROGRAMACIÓN</b>
-[Nombres]
+<b>PROGRAMACIÓN Y DESARROLLO</b>
+Luis Pablo Pérez Fuentes
 
-<b>ARTE Y MODELADO</b>
-[Nombres]
+<b>ARTE Y DISEÑO VISUAL</b>
+Ximena Flores Soto
+Vanessa Negrete Juarez
+Lluvia Gonzalez Luviano
 
-<b>HISTORIA</b>
-[Nombres]
+<b>MODELADO 3D</b>
+Luis Pablo Pérez Fuentes
+Alexis Jesus Apaez Sotelo
+Diego Daniel Gomez Nava
+
+<b>HISTORIA Y NARRATIVA</b>
+Luis Pablo Pérez Fuentes
+Ximena Flores Soto
+
+<b>PRUEBAS Y CONTROL DE CALIDAD (QA)</b>
+Ximena Flores Soto
+Vanessa Negrete Juarez
+Lluvia Gonzalez Luviano
+
+
+<b>RECURSOS ORIGINALES</b>
+
+Diseño y arte conceptual de la criatura
+Creación original de AXOLOTL
+
+Rig y animaciones de la criatura
+Creación original de AXOLOTL
+Desarrollado en Blender
 
 
 <b>RECURSOS DE TERCEROS</b>
+
+Modelo 3D de la criatura
+Generado con inteligencia artificial (CGTrader AI)
+a partir del arte conceptual de AXOLOTL
+
+Grito — «Male Horror Scream 08», de Universfield
+Puerta — «Squeaky Bathroom Door», de freesound_community
+Pixabay · Licencia de contenido de Pixabay
 
 Texturas — ambientCG.com
 Licencia CC0 (dominio público)
@@ -30,13 +61,44 @@ Fuente «Creepster» — Sideshow
 SIL Open Font License 1.1
 
 Canción de cuna — Johannes Brahms
-«Wiegenlied», Op. 49 n.º 4 (dominio público)
+«Wiegenlied», Op. 49 n.º 4
+Composición de dominio público
 
-Modelo de la criatura — [origen y licencia]
+
+<b>HERRAMIENTAS DE DESARROLLO</b>
+
+Unity — Motor de videojuegos
+Blender — Modelado 3D
+
+
+<b>AGRADECIMIENTOS ESPECIALES</b>
+
+A nuestros docentes, compañeros y a todas las
+personas que contribuyeron al desarrollo
+de este proyecto.
+
+Gracias por formar parte de esta experiencia.
+
+
+<b>AVISO LEGAL</b>
+
+© 2026 AXOLOTL
+THE LAST NIGHT: La mansión Albarrán
+
+Todos los derechos reservados sobre
+el contenido original.
+
+Los recursos de terceros conservan
+sus respectivas licencias.
+
 
 Hecho con Unity y Blender
 
 
+
 <b>GRACIAS POR JUGAR</b>
 
-Para Lucía.
+
+
+<i>Todo terminó...</i>
+<i>¿o apenas comienza?</i>

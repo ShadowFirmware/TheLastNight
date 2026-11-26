@@ -30,6 +30,8 @@ namespace TheLastNight
             playing = AudioManager.Instance.PlayAt(Sound.CajaMusical, transform.position, 0.9f);
             readyAt = Time.time + cooldown;
             UIManager.Instance.Message("La canción de cuna de Lucía. Algo en la casa también la está escuchando.");
+            if (LuciaVoices.Instance != null)   // she giggles along
+                LuciaVoices.Instance.Say("risa", transform.position + Vector3.up * 0.4f, 0.8f);
         }
 
         void Update()

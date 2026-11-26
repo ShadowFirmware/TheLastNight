@@ -57,13 +57,63 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AB_Cromo
+    second: {fileID: 2100000, guid: edc22b5587f88c14489afc30a9bceca1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Cuero
+    second: {fileID: 2100000, guid: 4b51601802da4d24a97aa03fbb9893aa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AB_Escalera
     second: {fileID: 2100000, guid: 0f7c4b47f932706499170105292bfafd, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AB_Esmalte
+    second: {fileID: 2100000, guid: ad863fe79077a4144a26102d24d74e96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Espejo
+    second: {fileID: 2100000, guid: 76f1cad2337311040a5fe1b777b5dbfb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AB_FollajeSeco
     second: {fileID: 2100000, guid: 19e55e5a8d238ff4ebe51b9009797c59, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_FotoFamilia
+    second: {fileID: 2100000, guid: 1bddd5bfbd73d2d459641ded58272b78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_FotoLucia
+    second: {fileID: 2100000, guid: 78fde5bd59297e34ea6cdf6c575b021c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Hierro
+    second: {fileID: 2100000, guid: 90ced0300bec75c4a803a3d82afb47e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Hueco
+    second: {fileID: 2100000, guid: 670ea50fe5bbf464f9b63b5773c17d57, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Hueso
+    second: {fileID: 2100000, guid: 51b0edea37498ed4f8a34ab74d2d0a36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Led
+    second: {fileID: 2100000, guid: be3f2b3dcb3d7e541b25ee1c5e01e102, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -84,6 +134,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: AB_MaderaPintada
     second: {fileID: 2100000, guid: 1fe3450d3f74ba84f8ec96b3d4de024d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_MaderaTallada
+    second: {fileID: 2100000, guid: a64d2ef870b44b94c87043781f3d6488, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -117,6 +172,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AB_Oro
+    second: {fileID: 2100000, guid: e9c5d78b79d0b794d93cf7b5d840455a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AB_PanelMadera
     second: {fileID: 2100000, guid: 0f546738b264f084ba1c298048068d10, type: 2}
   - first:
@@ -124,6 +184,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: AB_Pantalla
     second: {fileID: 2100000, guid: 76d0cabab5aced14f98edd1c431e23fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_PantallaLampara
+    second: {fileID: 2100000, guid: 069e02fd8ae9c33498c06967f56fab4e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -172,13 +237,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AB_Porcelana
+    second: {fileID: 2100000, guid: a7626f724a1af404d8d0f335d861e533, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AB_Puerta
     second: {fileID: 2100000, guid: ca11ac280a975b342a714ded054a592b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AB_Rojo
+    second: {fileID: 2100000, guid: 3d443a266b82606428d91f1392eec3d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AB_Sabana
     second: {fileID: 2100000, guid: e0ccec8619e9eab47966f1f7d3b613e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_Sangre
+    second: {fileID: 2100000, guid: 85119018237b41742a297bc7a03aa4bf, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -217,6 +297,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AB_Terciopelo
+    second: {fileID: 2100000, guid: ab943e1ec182d4f47895156ee263cb6c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_TerciopeloOsc
+    second: {fileID: 2100000, guid: b9fa540cd95289045aa926a98d58a942, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AB_Terreno
     second: {fileID: 2100000, guid: 802c18e192352f643a0a47fd2959a29c, type: 2}
   - first:
@@ -239,6 +329,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: AB_Vidrio
     second: {fileID: 2100000, guid: b5fb99fc10223ea4ea7bb4df8e78b225, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AB_VidrioVerde
+    second: {fileID: 2100000, guid: a4ebe80b7c55803499e61b03660c013f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

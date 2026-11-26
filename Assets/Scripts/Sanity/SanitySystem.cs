@@ -7,8 +7,8 @@ namespace TheLastNight
 
     /// <summary>
     /// Sanity 0..100 replaces health (design doc §5). Drops while seeing or being near the creature, after staying
-    /// in the dark, and with disturbing events; resources restore it. A little comes back on its own in lit rooms,
-    /// never above <see cref="regenCap"/>.
+    /// in the dark, and with disturbing events; resources restore it. A little comes back on its own in lit rooms
+    /// or while hidden with nothing close, never above <see cref="regenCap"/>; a lit candle restores more.
     /// </summary>
     public class SanitySystem : MonoBehaviour
     {
@@ -50,7 +50,8 @@ namespace TheLastNight
 
         FirstPersonController player;
         SanityStage lastStage;
-        float lossMultiplier = 1f, multiplierUntil, darkTime, recoverRate, recoverUntil, lightCheck;
+        float lossMultiplier = 1f, multiplierUntil, darkTime, recoverRate, recoverUntil, lightCheck, candleRecover;
+        Light flame;
 
         void Awake()
         {
@@ -67,6 +68,31 @@ namespace TheLastNight
             lossMultiplier = multiplier;
             multiplierUntil = Time.time + seconds;
         }
+
+        /// <summary>
+        /// A candle lit from the inventory: a flame in the hand for <paramref name="seconds"/>; sanity comes back at
+        /// <paramref name="perSecond"/> (also while hidden) and losses are multiplied by <paramref name="lossFactor"/>.
+        /// </summary>
+        public void LightCandle(float seconds, float perSecond, float lossFactor)
+        {
+            ReduceLosses(lossFactor, seconds);
+            candleRecover = perSecond;
+            if (flame == null)
+            {
+                var cam = FirstPersonController.View != null ? FirstPersonController.View.transform : transform;
+                flame = new GameObject("Llama_Vela").AddComponent<Light>();
+                flame.transform.SetParent(cam, false);
+                flame.transform.localPosition = new Vector3(0.28f, -0.3f, 0.45f);
+                flame.type = LightType.Point;
+                flame.color = new Color(1f, 0.68f, 0.35f);
+                flame.range = 5f;
+                flame.shadows = LightShadows.None;
+            }
+            flame.enabled = true;
+        }
+
+        /// <summary>Seconds left on the lit candle (0 when none).</summary>
+        public float CandleLeft => Mathf.Max(0f, multiplierUntil - Time.time);
 
         /// <summary>Music box: restores <paramref name="perSecond"/> while it lasts.</summary>
         public void RecoverOverTime(float perSecond, float seconds)
@@ -107,8 +133,17 @@ namespace TheLastNight
 
             if (loss > 0f)
                 Value -= loss * LossMultiplier * dt;
-            else if (!InDarkness && value < regenCap)
+            else if ((!InDarkness || player.IsHidden) && value < regenCap)   // a lit room, or safe in a hiding place
                 Value += regenInLight * dt;
+            if (CandleActive)
+                Value += candleRecover * dt;
+            if (flame != null)
+            {
+                float left = CandleLeft;
+                flame.enabled = left > 0f;
+                // flickers, and gutters out over the last seconds
+                flame.intensity = Mathf.Clamp01(left / 6f) * (1.4f + Mathf.PerlinNoise(Time.time * 7f, 0.3f) * 0.6f);
+            }
             if (Time.time < recoverUntil)
                 Value += recoverRate * dt;
             if (value <= 0f && GameManager.Instance != null)

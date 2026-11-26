@@ -1,8 +1,9 @@
 """Preview images for the story items, rendered in Blender.
 
 Usage: blender -b --factory-startup --python story_images.py -- <unity_project>
-Writes Assets/Resources/Imagenes/<id>.png: the family photo, Lucía's drawing, the VHS tape, Elena's letter,
-the locket, the diary, the seven documents and the carried photo of Lucía (foto_lucia).
+Writes Assets/Resources/Imagenes/<id>.png: Lucía's drawing, the VHS tape, Elena's letter,
+the locket, the diary and the seven documents. The family photo (foto) and the carried photo of Lucía
+(foto_lucia) are copied from the team's illustrations in Tools/Blender/Fotos.
 Paper texts come from Assets/Resources/Historia.json so the images always match the story.
 """
 import bpy, sys, os, json, math, random
@@ -362,6 +363,26 @@ def make_transcript():
     finish_paper("grabacion", 1.2, 3, 1)
 
 # ---------------------------------------------------------------- 3D renders
+def make_julian_note():
+    """Julián's last note: a torn page from his notebook, written in a hand that is giving out, with bloody
+    fingerprints and smears."""
+    w, h = 1.0, 1.3
+    paper(w, h, (0.9, 0.86, 0.74))
+    for k in range(1, 25):
+        rect(0.04, k * 0.052, w - 0.04, k * 0.052 + 0.0015, (0.7, 0.75, 0.82), z=0.001)
+    rect(0.12, 0, 0.123, h, (0.85, 0.5, 0.5), z=0.001)
+    ink = (0.1, 0.09, 0.12)
+    note = body("nota_julian").split("\n\n", 1)[-1].strip("«»")
+    text(note, 0.15, 1.22, 0.036, "segoesc.ttf", ink, width=0.8, rot=0.012)
+    blood = (0.32, 0.03, 0.02)
+    rng = random.Random(9)
+    for (cx, cy, r) in ((0.85, 0.12, 0.07), (0.09, 0.95, 0.05), (0.8, 1.15, 0.035)):       # fingerprints and smears
+        pts = circle_pts(cx, cy, r, 18, r * 1.4)
+        for k in range(5):
+            stroke([(x + rng.uniform(-0.01, 0.01), y + k * 0.012 - 0.02) for x, y in pts[:12]], blood, 0.006, z=0.004)
+    stroke([(0.6, 0.0), (0.68, 0.18), (0.71, 0.33), (0.74, 0.4)], blood, 0.02, z=0.004)
+    finish_paper("nota_julian", 1.4, 4, 3)
+
 def area_light(loc, energy, size=1.0, color=(1, 0.95, 0.85)):
     l = bpy.data.lights.new("l", 'AREA'); l.energy = energy; l.size = size; l.color = color
     ob = bpy.data.objects.new("l", l); ob.location = loc
@@ -429,7 +450,7 @@ def make_locket():
     cyl((0.032, 0, 0.003), 0.03, 0.006, gold)
     cyl((-0.032, 0, 0.0062), 0.024, 0.001, mat((0.6, 0.45, 0.4)))
     sphere((-0.032, 0.004, 0.0065), 0.008, mat((0.85, 0.75, 0.65)), (1, 1.2, 0.3))
-    hair = mat((0.85, 0.7, 0.35), rough=0.5)
+    hair = mat((0.2, 0.11, 0.06), rough=0.5)   # Lucía's dark brown hair
     for k in range(9):
         bpy.ops.curve.primitive_bezier_curve_add(location=(0.032, 0, 0.0065))
         c = bpy.context.object
@@ -471,79 +492,14 @@ def make_diary():
     render_eevee(path)
     print("IMAGE diario")
 
-def silhouette(x, y, height, m, skirt=False, z0=0.0, arms=((-25, 0), (25, 0)), pigtails=False):
-    """Person with legs, arms and head, made to read well against the light."""
-    hip = z0 + height * 0.48
-    for dx in (-0.06, 0.06):
-        if not skirt:
-            cyl((x + dx * height, y, z0 + height * 0.24), height * 0.045, height * 0.48, m, verts=12)
-    if skirt:
-        bpy.ops.mesh.primitive_cone_add(radius1=height * 0.17, radius2=height * 0.09, depth=height * 0.5, location=(x, y, z0 + height * 0.3), vertices=24)
-        bpy.context.object.data.materials.append(m)
-        for dx in (-0.05, 0.05):
-            cyl((x + dx * height, y, z0 + height * 0.06), height * 0.03, height * 0.12, m, verts=10)
-    sphere((x, y, hip + height * 0.18), height * 0.11, m, (1.1, 0.8, 1.9))   # torso
-    sphere((x, y, z0 + height * 0.92), height * 0.075, m)                      # head
-    if pigtails:
-        for dx in (-1, 1):
-            sphere((x + dx * height * 0.09, y, z0 + height * 0.9), height * 0.03, m, (0.8, 0.8, 1.6))
-    for (ang, _), side in zip(arms, (-1, 1)):
-        a = math.radians(ang)
-        sx = x + side * height * 0.07
-        top = z0 + height * 0.8
-        end = (sx + math.sin(a) * height * 0.34 * side, y, top - math.cos(a) * height * 0.34)
-        mid = ((sx + end[0]) / 2, y, (top + end[2]) / 2)
-        length = math.dist((sx, y, top), end)
-        cyl(mid, height * 0.03, length, m, rot=(0, -side * a, 0), verts=10)
-
-def make_family_photo():
-    """Backlit at sunset, as old photos often are: four silhouettes by the fountain."""
-    clear()
-    world((1.0, 0.82, 0.55), 2.2)
-    dark = mat((0.02, 0.02, 0.02), rough=1)
-    cube((0, 6, -0.05), (40, 30, 0.1), dark)
-    cube((0, 14, 4), (22, 0.5, 8), mat((0.05, 0.05, 0.05)))   # the mansion far behind
-    for xw in (-8, -5, 5, 8):
-        cube((xw, 13.7, 4.5), (1.2, 0.1, 1.8), mat((0.6, 0.45, 0.25), emission=(1, 0.7, 0.35)))
-    cyl((0, 4.5, 0.35), 2.2, 0.7, dark)
-    cyl((0, 4.5, 1.0), 0.25, 1.4, dark)
-    cyl((0, 4.5, 1.75), 0.9, 0.2, dark)
-    heads = {}
-    silhouette(-0.95, 1.2, 1.85, dark, arms=((15, 0), (-30, 0)))
-    heads["papa"] = Vector((-0.95, 1.2, 1.85 * 0.92))
-    silhouette(-0.3, 1.2, 1.65, dark, skirt=True, arms=((30, 0), (20, 0)))
-    heads["mama"] = Vector((-0.3, 1.2, 1.65 * 0.92))
-    silhouette(0.4, 1.25, 1.4, dark, arms=((150, 0), (150, 0)))          # Tomás holding Lucía's legs
-    silhouette(0.4, 1.3, 0.95, dark, skirt=True, z0=1.18, arms=((120, 0), (60, 0)), pigtails=True)
-    cam = persp_camera((0.0, -3.4, 1.2), (0.0, 1.2, 1.25), 42)
-    path = os.path.join(OUT, "foto.png")
-    render_eevee(path, (1024, 683), exposure=-0.6)
-    a = sepia(load(path), 0.9)
-    co = world_to_camera_view(scene, cam, heads["mama"])
-    rng = np.random.default_rng(7)
-    a = scratch_out(a, co.x * a.shape[1], co.y * a.shape[0], 38, rng)
-    a = border(age(a, 1.2, 1, 1), 40)
-    save(a, path)
-    print("IMAGE foto")
-
-def make_lucia_photo():
-    """The last picture taken of her: Lucía balancing on the rim of the fountain, arms out, against the sunset."""
-    clear()
-    world((1.0, 0.78, 0.5), 2.4)
-    dark = mat((0.02, 0.02, 0.02), rough=1)
-    cube((0, 6, -0.05), (40, 30, 0.1), dark)
-    cyl((0, 1.5, 0.35), 2.2, 0.7, dark, verts=48)
-    cyl((0, 1.5, 0.75), 0.22, 1.0, dark)
-    cyl((0, 1.5, 1.3), 0.8, 0.15, dark)
-    for x in (-6, -4.5, 5, 6.5):   # trees far behind
-        cyl((x, 12, 2), 0.15, 4, dark)
-        sphere((x, 12, 4.2), 1.3, dark, (1, 1, 0.8))
-    silhouette(-0.9, -0.55, 0.95, dark, skirt=True, z0=0.7, arms=((85, 0), (95, 0)), pigtails=True)
-    cam = persp_camera((-0.6, -4.2, 1.0), (-0.5, 0.0, 1.1), 50)
-    path = os.path.join(OUT, "foto_lucia.png")
-    render_eevee(path, (640, 800), exposure=-0.4)
-    save(border(age(sepia(load(path), 0.85), 1.0, 1, 0), 30), path)
-    print("IMAGE foto_lucia")
+def copy_team_photos():
+    """The family photo and Lucía's photo are the team's illustrations (Tools/Blender/Fotos), used as they are;
+    mansion_gen.py puts the same pictures in their frames inside the house."""
+    import shutil
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Fotos")
+    shutil.copyfile(os.path.join(src, "FotoFamilia.png"), os.path.join(OUT, "foto.png"))
+    shutil.copyfile(os.path.join(src, "FotoLucia.png"), os.path.join(OUT, "foto_lucia.png"))
+    print("IMAGE foto, foto_lucia (ilustraciones del equipo)")
 
 make_drawing()
 make_letter()
@@ -554,9 +510,9 @@ make_lab_log()
 make_exhumation()
 make_resignation()
 make_transcript()
+make_julian_note()
 make_vhs()
 make_locket()
 make_diary()
-make_family_photo()
-make_lucia_photo()
+copy_team_photos()
 print("DONE", sorted(os.listdir(OUT)))

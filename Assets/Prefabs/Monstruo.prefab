@@ -73,7 +73,7 @@ MonoBehaviour:
   wanderSpeed: 0.90000004
   searchSpeed: 2
   chaseSpeed: 4
-  sightRange: 14
+  sightRange: 16
   sightAngle: 120
   hearingRange: 4
   sprintHearingRange: 9
@@ -81,10 +81,12 @@ MonoBehaviour:
   sightMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  wanderRadius: 10
+  wanderRadius: 25
   pounceDuration: 1.1
   loseTime: 6
   catchDistance: 2.25
+  vanishDistance: 6
+  followDistance: 10
   onCatch:
     m_PersistentCalls:
       m_Calls: []

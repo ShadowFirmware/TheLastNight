@@ -27,10 +27,7 @@ namespace TheLastNight
             view = FirstPersonController.View;
             if (apparitionModel != null)
             {
-                apparition = Instantiate(apparitionModel);
-                apparition.name = "Alucinacion";
-                foreach (var c in apparition.GetComponentsInChildren<Collider>())
-                    Destroy(c);
+                apparition = CreatureCopy.Make(apparitionModel, "Alucinacion");   // facing the player, not away
                 apparition.SetActive(false);
             }
             nextEvent = Time.time + 30f;
