@@ -34,6 +34,18 @@ namespace TheLastNight
             yield return Shot("0_aviso_audifonos", 1.6f);
             MenuManager.Instance.CloseNotice();
             yield return Shot("1_menu", 3f);
+            if (!Edition.IsDemo)   // the co-op pages: Multijugador and a room (direct, no internet needed)
+            {
+                MenuManager.Instance.OpenOnline();
+                yield return Shot("1b_multijugador", 1f);
+                var coop = CoopNetwork.Ensure();
+                coop.UseDirect();
+                coop.Host();
+                MenuManager.Instance.OpenOnline(true);
+                yield return Shot("1c_sala", 2f);
+                var leaving = coop.LeaveAsync();
+                while (!leaving.IsCompleted) yield return null;
+            }
             GameManager.Instance.StartGame(false);
             yield return Shot("2_intro", 3f);          // half typed
             UIManager.Instance.CloseReading();

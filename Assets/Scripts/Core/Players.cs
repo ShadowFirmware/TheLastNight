@@ -78,11 +78,21 @@ namespace TheLastNight
         /// <summary>Playing with other people over the network.</summary>
         public static bool IsOnline { get; private set; }
 
+        /// <summary>Online and this computer is the host (it decides what happens in the house).</summary>
+        public static bool IsHost { get; private set; }
+
+        /// <summary>CoopNetwork: a co-op run begins (online) or ends.</summary>
+        internal static void Set(bool online, bool host)
+        {
+            IsOnline = online;
+            IsHost = online && host;
+        }
+
         /// <summary>Reading and the pause menu may freeze time (only when playing alone).</summary>
         public static bool PausesWorld => !IsOnline;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => IsOnline = false;
+        static void ResetStatics() => IsOnline = IsHost = false;
     }
 
     /// <summary>

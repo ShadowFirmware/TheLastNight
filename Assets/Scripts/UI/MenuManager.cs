@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 namespace TheLastNight
@@ -9,7 +10,7 @@ namespace TheLastNight
     [DefaultExecutionOrder(-40)]
     public class MenuManager : MonoBehaviour
     {
-        enum Page { None, Main, ConfirmNew, Options, Controls, Credits, Pause, HowTo, Notice }
+        enum Page { None, Main, ConfirmNew, Options, Controls, Credits, Pause, HowTo, Notice, Online, Join, Lobby }
 
         public static MenuManager Instance { get; private set; }
 
@@ -34,7 +35,8 @@ namespace TheLastNight
             }
         }
         Texture2D headphones;
-        GUIStyle noticeText, noticeBody;
+        GUIStyle noticeText, noticeBody, codeField, roomCode;
+        string joinCode = "";
 
         /// <summary>The "use headphones" notice opens the game once per launch (not when coming back to the menu).</summary>
         static bool noticeShown;
@@ -97,7 +99,29 @@ namespace TheLastNight
                 case Page.Pause:
                     Resume();
                     break;
+                case Page.Online:
+                    Show(Page.Main);
+                    break;
+                case Page.Join:
+                    Show(Page.Online);
+                    break;
+                case Page.Lobby:
+                    LeaveRoom();
+                    break;
             }
+        }
+
+        /// <summary>Capture runs: the Multijugador page, or the room once one is open.</summary>
+        public void OpenOnline(bool room = false) => Show(room ? Page.Lobby : Page.Online);
+
+        /// <summary>A co-op run is starting: the menu gets out of the way.</summary>
+        public void CloseForRun() => page = Page.None;
+
+        void LeaveRoom()
+        {
+            if (CoopNetwork.Instance != null)
+                CoopNetwork.Instance.Leave();
+            Show(Page.Online);
         }
 
         /// <summary>Opens Opciones (from the pause menu; capture runs).</summary>
@@ -182,7 +206,8 @@ namespace TheLastNight
             }
             if (page == Page.Controls || page == Page.HowTo)
                 Darken(vw, 0.9f);
-            else if (page == Page.Main || page == Page.ConfirmNew || (optionsReturn == Page.Main && (page == Page.Options || page == Page.Credits)))
+            else if (page == Page.Main || page == Page.ConfirmNew || page == Page.Online || page == Page.Join || page == Page.Lobby
+                     || (optionsReturn == Page.Main && (page == Page.Options || page == Page.Credits)))
                 DrawTitleBackdrop(vw);
             else
                 Darken(vw, 0.75f);
@@ -197,6 +222,9 @@ namespace TheLastNight
                 case Page.Controls: ControlsPage(vw); break;
                 case Page.HowTo: HowToPage(vw); break;
                 case Page.Credits: CreditsPage(vw); break;
+                case Page.Online: OnlinePage(); break;
+                case Page.Join: JoinPage(); break;
+                case Page.Lobby: LobbyPage(); break;
             }
             GUI.color = Color.white;
             GUI.matrix = old;
@@ -247,6 +275,15 @@ namespace TheLastNight
                 else GameManager.Instance.StartGame(false);
             }
             y += 76;
+            if (!Edition.IsDemo)   // co-op is a mode of its own, only in the full game
+            {
+                if (Button(new Rect(120, y, 520, 64), Loc.T("menu.multiplayer")))
+                {
+                    CoopNetwork.Notice = null;
+                    Show(Page.Online);
+                }
+                y += 76;
+            }
             if (Button(new Rect(120, y, 520, 64), Loc.T("menu.options"))) { optionsReturn = Page.Main; Show(Page.Options); }
             y += 76;
             if (Button(new Rect(120, y, 520, 64), Loc.T("menu.credits"))) { optionsReturn = Page.Main; Show(Page.Credits); }
@@ -308,6 +345,104 @@ namespace TheLastNight
         {
             Vector2 q = new Vector2(Mathf.Abs(p.x), Mathf.Abs(p.y)) - half + new Vector2(r, r);
             return new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f)).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - r;
+        }
+
+        // ------------------------------------------------------------------ co-op
+        /// <summary>Multijugador: make a room or join one with its code.</summary>
+        void OnlinePage()
+        {
+            GUI.Label(new Rect(120, 180, 1100, 90), Loc.T("net.title"), subtitleBig);
+            GUI.Label(new Rect(120, 268, 1100, 50), Loc.T("net.subtitle"), label);
+            float y = 370;
+            if (Button(new Rect(120, y, 520, 64), Loc.T("net.host")))
+            {
+                CoopNetwork.Notice = null;
+                CoopNetwork.Ensure().Host();
+                Show(Page.Lobby);
+            }
+            y += 76;
+            if (Button(new Rect(120, y, 520, 64), Loc.T("net.join")))
+            {
+                CoopNetwork.Notice = null;
+                joinCode = "";
+                Show(Page.Join);
+            }
+            y += 76;
+            if (Button(new Rect(120, y, 520, 64), Loc.T("common.back"))) Show(Page.Main);
+            if (!string.IsNullOrEmpty(CoopNetwork.Notice))
+                Warning(new Rect(120, y + 110, 1100, 80), CoopNetwork.Notice);
+        }
+
+        /// <summary>Type the room code (letters and digits, shown in capitals).</summary>
+        void JoinPage()
+        {
+            GUI.Label(new Rect(120, 180, 1100, 90), Loc.T("net.join"), subtitleBig);
+            GUI.Label(new Rect(120, 300, 1100, 50), Loc.T("net.codeLabel"), label);
+            var e = Event.current;
+            bool enter = e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter);
+            GUI.SetNextControlName("codigo");
+            string typed = GUI.TextField(new Rect(120, 360, 520, 80), joinCode, 8, codeField);
+            joinCode = new string(typed.ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
+            GUI.FocusControl("codigo");
+            bool ready = joinCode.Length > 0 || (CoopNetwork.Instance != null && CoopNetwork.Instance.Direct);
+            if ((Button(new Rect(120, 470, 520, 64), Loc.T("net.joinButton")) || enter) && ready)
+            {
+                CoopNetwork.Ensure().Join(joinCode);
+                Show(Page.Lobby);
+            }
+            if (Button(new Rect(120, 546, 520, 64), Loc.T("common.back"))) Show(Page.Online);
+        }
+
+        /// <summary>The room: its code to share, who is in, and the host's button to start.</summary>
+        void LobbyPage()
+        {
+            var coop = CoopNetwork.Instance;
+            GUI.Label(new Rect(120, 180, 1100, 90), Loc.T("net.room"), subtitleBig);
+            if (coop == null || coop.Status == CoopNetwork.State.Failed)
+            {
+                Warning(new Rect(120, 290, 1100, 120), coop != null ? coop.Error : CoopNetwork.Notice ?? "");
+                if (Button(new Rect(120, 450, 520, 64), Loc.T("common.back")))
+                    LeaveRoom();
+                return;
+            }
+            if (coop.Status != CoopNetwork.State.InRoom)
+            {
+                GUI.Label(new Rect(120, 290, 1100, 60), Loc.T("net.connecting"), label);
+                if (Button(new Rect(120, 450, 520, 64), Loc.T("common.back")))
+                    LeaveRoom();
+                return;
+            }
+            GUI.Label(new Rect(120, 280, 1100, 80), coop.Direct ? Loc.T("net.lan") : Loc.F("net.code", coop.Code), roomCode);
+            if (!coop.Direct)
+                GUI.Label(new Rect(120, 360, 1100, 40), Loc.T("net.codeHint"), small);
+            float y = 430;
+            GUI.Label(new Rect(120, y, 900, 50), Loc.F("net.players", coop.PlayerCount, CoopNetwork.MaxPlayers), label);
+            y += 56;
+            for (int i = 0; i < NetAvatar.All.Count; i++)
+            {
+                var a = NetAvatar.All[i];
+                string who = Loc.F("net.player", i + 1) + (i == 0 ? " " + Loc.T("net.hostTag") : "") + (a.IsOwner ? " " + Loc.T("net.youTag") : "");
+                GUI.Label(new Rect(150, y, 900, 46), "·  " + who, label);
+                y += 48;
+            }
+            y = Mathf.Max(y + 30, 760);
+            if (coop.IsHost)
+            {
+                if (Button(new Rect(120, y, 520, 64), Loc.T("net.start")))
+                    coop.StartRun();
+            }
+            else
+                GUI.Label(new Rect(120, y, 1100, 64), Loc.T("net.waiting"), label);
+            if (Button(new Rect(120, y + 76, 520, 64), Loc.T("net.leave")))
+                LeaveRoom();
+        }
+
+        void Warning(Rect r, string text)
+        {
+            var c = GUI.color;
+            GUI.color = new Color(0.95f, 0.45f, 0.4f, c.a);
+            GUI.Label(r, text, label);
+            GUI.color = c;
         }
 
         void ConfirmPage(float vw)
@@ -516,6 +651,10 @@ namespace TheLastNight
             keyStyle = new GUIStyle(GUI.skin.label) { font = bodyFont, fontSize = 28, alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Overflow };
             keyStyle.normal.textColor = new Color(0.95f, 0.9f, 0.82f);
             keyStyle.hover.textColor = new Color(1f, 0.85f, 0.8f);
+            codeField = new GUIStyle(GUI.skin.textField) { font = bodyFont, fontSize = 44, alignment = TextAnchor.MiddleCenter };
+            codeField.normal.textColor = codeField.focused.textColor = codeField.hover.textColor = new Color(0.95f, 0.9f, 0.82f);
+            roomCode = new GUIStyle(subtitleBig) { fontSize = 52 };
+            roomCode.normal.textColor = new Color(0.95f, 0.85f, 0.6f);
         }
     }
 }

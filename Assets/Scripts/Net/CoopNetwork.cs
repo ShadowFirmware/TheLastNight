@@ -1,0 +1,292 @@
+using System;
+using System.Threading.Tasks;
+using Unity.Collections;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Multiplayer;
+using UnityEngine;
+
+namespace TheLastNight
+{
+    /// <summary>
+    /// The co-op mode's connection (the single-player mode never creates it). The host makes a room and gets a
+    /// six-letter code (Unity Relay through Multiplayer Services: works over the internet without opening
+    /// ports); the others type the code to join; up to 4 players. The host starts the run for everyone.
+    /// For tests and LAN parties a direct connection by IP also exists ("-red directo [ip]" on the command line).
+    /// The host is the authority: from phase 2 on it decides what happens in the house.
+    /// </summary>
+    public class CoopNetwork : MonoBehaviour
+    {
+        public enum State { Idle, Connecting, InRoom, Failed }
+
+        public const int MaxPlayers = 4;
+        const ushort DirectPort = 7979;
+        const string StartMessage = "tln_empezar";
+
+        public static CoopNetwork Instance { get; private set; }
+
+        /// <summary>Something to tell the player on the menu after leaving a room (the host closed it...).</summary>
+        public static string Notice;
+
+        public State Status { get; private set; } = State.Idle;
+        /// <summary>Room code to share (empty for a direct connection).</summary>
+        public string Code { get; private set; } = "";
+        /// <summary>Why the last attempt failed, ready to show.</summary>
+        public string Error { get; private set; } = "";
+        public bool IsHost => net != null && net.IsHost;
+        public bool Direct => direct;
+        public int PlayerCount => NetAvatar.All.Count;
+
+        NetworkManager net;
+        ISession session;
+        bool direct, leaving, started;
+        string directAddress = "127.0.0.1";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Instance = null;
+            Notice = null;
+        }
+
+        /// <summary>The connection object, created the first time the co-op menu needs it.</summary>
+        public static CoopNetwork Ensure()
+        {
+            if (Instance != null)
+                return Instance;
+            var prefab = Resources.Load<GameObject>("Red/Avatar");
+            var go = new GameObject("Red");
+            go.SetActive(false);
+            var transport = go.AddComponent<UnityTransport>();
+            var nm = go.AddComponent<NetworkManager>();
+            nm.NetworkConfig = new NetworkConfig
+            {
+                NetworkTransport = transport,
+                PlayerPrefab = prefab,
+                EnableSceneManagement = false,   // everyone already has the mansion loaded
+                ConnectionApproval = false,
+            };
+            var coop = go.AddComponent<CoopNetwork>();
+            coop.net = nm;
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-red");
+            if (i >= 0 && i + 1 < args.Length && args[i + 1] == "directo")
+            {
+                coop.direct = true;
+                if (i + 2 < args.Length && !args[i + 2].StartsWith("-"))
+                    coop.directAddress = args[i + 2];
+            }
+            go.SetActive(true);
+            if (prefab != null)
+                nm.AddNetworkPrefab(prefab);
+            else
+                Debug.LogError("[Red] falta Resources/Red/Avatar (TheLastNight → Armar prefab de multijugador)");
+            nm.OnClientStarted += coop.OnStarted;
+            nm.OnClientDisconnectCallback += coop.OnDisconnected;
+            Instance = coop;
+            return coop;
+        }
+
+        /// <summary>Tests: connect by IP instead of a room code.</summary>
+        public void UseDirect(string address = "127.0.0.1")
+        {
+            direct = true;
+            directAddress = address;
+        }
+
+        // ------------------------------------------------------------------ rooms
+        public async void Host()
+        {
+            if (Status == State.Connecting || Status == State.InRoom)
+                return;
+            Begin();
+            try
+            {
+                if (direct)
+                {
+                    net.GetComponent<UnityTransport>().SetConnectionData("0.0.0.0", DirectPort, "0.0.0.0");
+                    if (!net.StartHost())
+                        throw new Exception("StartHost");
+                }
+                else
+                {
+                    await SignIn();
+                    var options = new SessionOptions { MaxPlayers = MaxPlayers }.WithRelayNetwork();
+                    session = await MultiplayerService.Instance.CreateSessionAsync(options);
+                    Code = session.Code;
+                }
+                Status = State.InRoom;
+                Debug.Log($"[Red] sala creada{(direct ? " (directa)" : ": " + Code)}");
+            }
+            catch (Exception e) { Fail(e); }
+        }
+
+        public async void Join(string code)
+        {
+            if (Status == State.Connecting || Status == State.InRoom)
+                return;
+            Begin();
+            try
+            {
+                if (direct)
+                {
+                    net.GetComponent<UnityTransport>().SetConnectionData(directAddress, DirectPort);
+                    if (!net.StartClient())
+                        throw new Exception("StartClient");
+                    for (float t = 0f; !net.IsConnectedClient; t += 0.1f)
+                    {
+                        if (t > 15f || !net.IsListening)
+                            throw new Exception("timeout");
+                        await Task.Delay(100);
+                    }
+                }
+                else
+                {
+                    code = (code ?? "").Trim().ToUpperInvariant();
+                    if (code.Length == 0)
+                        throw new ArgumentException("code");
+                    await SignIn();
+                    session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
+                    Code = session.Code;
+                }
+                Status = State.InRoom;
+                Debug.Log($"[Red] unido a la sala{(direct ? " (directa)" : ": " + Code)}");
+            }
+            catch (Exception e) { Fail(e); }
+        }
+
+        /// <summary>Leave the room (the host closes it for everyone) and stop the network.</summary>
+        public void Leave() => _ = LeaveAsync();
+
+        /// <summary>
+        /// Leave and wait until the network has really stopped: NGO shuts down over the next frames, and
+        /// destroying it in the middle of that disconnects twice and crashes the game.
+        /// </summary>
+        public async Task LeaveAsync()
+        {
+            if (leaving)
+                return;
+            leaving = true;
+            Session.Set(false, false);
+            try
+            {
+                if (session != null)
+                    await session.LeaveAsync();
+            }
+            catch (Exception e) { Debug.LogWarning("[Red] al salir de la sala: " + e.Message); }
+            session = null;
+            if (net != null && net.IsListening)
+                net.Shutdown();
+            for (int frames = 0; net != null && net.ShutdownInProgress && frames < 300; frames++)
+                await Task.Yield();   // Unity resumes this on the next frame
+            Status = State.Idle;
+            Code = "";
+            NetAvatar.All.Clear();
+            if (Instance == this)
+                Instance = null;
+            Destroy(gameObject);
+        }
+
+        void Begin()
+        {
+            Status = State.Connecting;
+            Error = "";
+            Code = "";
+        }
+
+        static async Task SignIn()
+        {
+            if (UnityServices.State != ServicesInitializationState.Initialized)
+            {
+                // a profile per running copy, so two copies on one computer are two players
+                var options = new InitializationOptions().SetProfile("p" + System.Diagnostics.Process.GetCurrentProcess().Id);
+                await UnityServices.InitializeAsync(options);
+            }
+            if (!AuthenticationService.Instance.IsSignedIn)
+                await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+
+        void Fail(Exception e)
+        {
+            Debug.LogWarning("[Red] no se pudo conectar: " + e);
+            string m = e.Message ?? "";
+            Error = Loc.F("net.error",
+                e is ServicesInitializationException || m.Contains("project") || m.Contains("Project") ? Loc.T("net.noServices")
+                : e is ArgumentException || e is SessionException ? Loc.T("net.badCode")
+                : m == "timeout" || m == "StartClient" ? Loc.T("net.badCode")
+                : m);
+            Status = State.Failed;
+            session = null;
+            if (net != null && net.IsListening)
+                net.Shutdown();
+        }
+
+        // ------------------------------------------------------------------ the run
+        /// <summary>Host: everyone in the room starts playing.</summary>
+        public void StartRun()
+        {
+            if (!IsHost || started)
+                return;
+            using (var writer = new FastBufferWriter(1, Allocator.Temp))
+            {
+                writer.WriteValueSafe((byte)1);
+                net.CustomMessagingManager.SendNamedMessageToAll(StartMessage, writer);
+            }
+            if (session != null)   // nobody joins halfway through
+            {
+                var hosted = session.AsHost();
+                hosted.IsLocked = true;
+                _ = hosted.SavePropertiesAsync();
+            }
+            BeginRun();
+        }
+
+        void OnStarted()
+        {
+            net.CustomMessagingManager.RegisterNamedMessageHandler(StartMessage, (sender, reader) =>
+            {
+                if (!net.IsHost)
+                    BeginRun();
+            });
+        }
+
+        void BeginRun()
+        {
+            if (started)
+                return;
+            started = true;
+            int slot = 0;
+            for (int i = 0; i < NetAvatar.All.Count; i++)
+                if (NetAvatar.All[i].IsOwner)
+                    slot = i;
+            Session.Set(true, IsHost);
+            Debug.Log($"[Red] empieza la partida: jugador {slot + 1} de {NetAvatar.All.Count}");
+            if (MenuManager.Instance != null)
+                MenuManager.Instance.CloseForRun();
+            GameManager.Instance.StartOnline(slot);
+        }
+
+        void OnDisconnected(ulong clientId)
+        {
+            if (leaving || net == null || net.IsServer || clientId != net.LocalClientId)
+                return;
+            // the host closed the room or the connection dropped: back to the title screen
+            Notice = Loc.T(started ? "net.disconnected" : "net.hostLeft");
+            bool playing = started;
+            Leave();
+            if (playing && GameManager.Instance != null)
+                GameManager.Instance.QuitToMenu();
+        }
+
+        void OnDestroy()
+        {
+            if (net != null)
+            {
+                net.OnClientStarted -= OnStarted;
+                net.OnClientDisconnectCallback -= OnDisconnected;
+            }
+        }
+    }
+}

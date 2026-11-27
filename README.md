@@ -16,6 +16,7 @@ Esta noche Tomás vuelve a la mansión Albarrán: tiene que descubrir qué le pa
 2. [Requisitos](#requisitos)
 3. [Funcionalidades](#funcionalidades)
 4. [Idiomas](#idiomas)
+4b. [Multijugador (en desarrollo)](#multijugador-en-desarrollo)
 5. [Juego completo y demo](#juego-completo-y-demo)
 6. [Abrir el proyecto en Unity](#abrir-el-proyecto-en-unity)
 7. [Compilar](#compilar)
@@ -149,6 +150,25 @@ Para agregar otro idioma: copiar `es.txt`, `Historia.json` y `Creditos.txt` con 
 No se traducen: las ilustraciones de los documentos (el periódico y las cartas tienen texto en español dibujado, pero su texto completo aparece traducido debajo) (las voces de Lucía todavía no existen en ninguna versión).
 
 ---
+
+## Multijugador (en desarrollo)
+
+Modo **cooperativo de 2 a 4 jugadores**, aparte del modo de un jugador (que no cambia): botón **Multijugador** en el menú principal, solo en el juego completo. Se trabaja en la rama `multijugador`; el plan completo está en el documento del equipo.
+
+- **Fase 0 (lista):** registro de jugadores (`Players`), `Session` (en red, leer y pausar no detienen el mundo), un solo punto de interacción y la criatura elige objetivo entre los jugadores.
+- **Fase 1 (lista):** el anfitrión crea una sala y comparte un código de 6 letras (Unity Relay con *Multiplayer Services*); los demás lo escriben en «Unirse con código». Cada jugador sigue usando su personaje de siempre y los demás lo ven como un avatar en red (`Resources/Red/Avatar`, hecho por `Editor/MultiplayerBuilder`). En esta fase la criatura no aparece y no se toca la partida guardada de un jugador.
+- **Siguientes:** casa compartida (fase 2), criatura en grupo con rescate (fase 3), cordura por jugador y chat de voz (fase 4), pruebas y balance (fase 5).
+
+**Para jugar por internet** el proyecto debe estar vinculado a Unity Gaming Services (Unity: *Edit → Project Settings → Services*) con Relay y Lobby activados; sin eso, el juego avisa que el multijugador por internet no está activado.
+
+**Prueba automática de red** (dos copias del juego en la misma computadora, conexión directa, sin internet):
+
+```
+TheLastNight.exe -pruebaRed anfitrion <carpeta>
+TheLastNight.exe -pruebaRed invitado  <carpeta>
+```
+
+Cada una registra `[PruebaRed] PASS/FAIL` y `RESULTADO`, y guarda una captura de lo que ve. Para una partida por red local sin internet: `-red directo <ip del anfitrión>`.
 
 ## Juego completo y demo
 

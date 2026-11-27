@@ -64,6 +64,24 @@ namespace TheLastNight
             }
         }
 
+        /// <summary>
+        /// A co-op run begins (CoopNetwork, on every computer at once). Phase 1: everyone walks the house together
+        /// and sees each other; the shared house (phase 2) and the creature (phase 3) come later, so it stays away,
+        /// and nothing touches the single-player save. <paramref name="slot"/> 0-3 spreads the players out.
+        /// </summary>
+        public void StartOnline(int slot)
+        {
+            ShowMenuView(false);
+            Phase = GamePhase.Playing;
+            if (MonsterSpawnManager.Instance != null)
+                MonsterSpawnManager.Instance.enabled = false;
+            var me = Players.LocalController;
+            if (me != null)
+                me.Teleport(me.transform.position + me.transform.right * (slot - 1.5f) * 1.3f, me.transform.eulerAngles.y);
+            UIManager.Instance.ShowTyped("THE LAST NIGHT", StoryDatabase.Data.intro);
+            UIManager.Instance.QueueReading(Loc.T("howto.heading"), Guide.HowToPlay());
+        }
+
         public void Pause()
         {
             if (Phase != GamePhase.Playing)
@@ -89,6 +107,8 @@ namespace TheLastNight
         public void QuitToMenu()
         {
             Debug.Log("[GameManager] Volver al menú desde la fase " + Phase);
+            if (CoopNetwork.Instance != null)   // leaving a co-op run leaves its room
+                CoopNetwork.Instance.Leave();
             Time.timeScale = 1f;
             AudioListener.pause = false;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
