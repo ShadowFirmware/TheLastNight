@@ -30,7 +30,7 @@ namespace TheLastNight
 
         void Start()
         {
-            player = FindAnyObjectByType<FirstPersonController>().transform;
+            player = Players.LocalTransform;
             // room bulbs only: not the flashlight, the moon or the little glows on pickups
             roomLights.AddRange(FindObjectsByType<Light>()
                 .Where(l => l.type == LightType.Point && l.range > 3f && l.GetComponentInParent<FirstPersonController>() == null));
@@ -99,7 +99,7 @@ namespace TheLastNight
         /// <summary>Closes an open door near the player that he isn't looking at, with a bang.</summary>
         public void SlamNearbyDoor(Vector3 around, float radius)
         {
-            var cam = FirstPersonController.View;
+            var cam = Players.LocalView;
             var door = Door.All
                 .Where(d => d.IsOpen && !d.isExit && Vector3.Distance(d.transform.position, around) < radius)
                 .Where(d => cam == null || Vector3.Angle(cam.transform.forward, d.transform.position - cam.transform.position) > 50f)

@@ -119,7 +119,7 @@ Idioma: español. Plataforma: solo Windows.
 ### Sonido
 - Pasos según lo que pisas (madera, piedra o pasto).
 - Latido y estática que suben con el miedo; grito de la criatura con eco por toda la casa.
-- Voz de Lucía en la casa y a través de la criatura (juego completo).
+- Voz de Lucía en la casa y a través de la criatura: el código está listo, pero **por ahora ninguna versión trae voz** (se grabarán voces reales; ver [Créditos y licencias](#créditos-y-licencias)).
 - Cualquier sonido puede reemplazarse con una grabación dejándola en `Assets/Resources/Sonidos/` con el nombre del sonido (`Grito.wav`, `PuertaAbrir.wav`…); si no hay grabación, el juego genera uno por código.
 
 ### Partida, menús y accesibilidad
@@ -146,7 +146,7 @@ Los archivos de interfaz tienen una línea `clave = texto` por texto; `{0}`, `{1
 
 Para agregar otro idioma: copiar `es.txt`, `Historia.json` y `Creditos.txt` con el sufijo nuevo, traducirlos y añadir el código y su nombre a `Loc.Codes` / `Loc.Names`.
 
-No se traducen: las ilustraciones de los documentos (el periódico y las cartas tienen texto en español dibujado, pero su texto completo aparece traducido debajo) y las voces de Lucía (solo en el juego completo).
+No se traducen: las ilustraciones de los documentos (el periódico y las cartas tienen texto en español dibujado, pero su texto completo aparece traducido debajo) (las voces de Lucía todavía no existen en ninguna versión).
 
 ---
 
@@ -160,7 +160,7 @@ El mismo proyecto genera dos versiones:
 | Sótano, ático, subterráneo del mausoleo | Abiertos | Cerrados («Disponible en el juego completo») |
 | Contenido | 6 recuerdos, 8 documentos, 3 finales | 4 recuerdos y 4 documentos |
 | Final | Según lo descubierto | «FIN DE LA DEMO» al reunir todo, con invitación a comprar o donar |
-| Voz de Lucía | Sí | No (sus archivos ni siquiera se incluyen) |
+| Voz de Lucía | No por ahora (se grabarán voces reales) | No (sus archivos ni siquiera se incluyen) |
 | Ejecutable | `Builds/Windows/TheLastNight.exe` | `Builds/Demo/TheLastNight_Demo.exe` |
 
 El demo se compila con el símbolo `TLN_DEMO` (ver `Assets/Scripts/Core/Edition.cs` y `DemoMode.cs`). Guarda su partida y sus opciones aparte del juego completo. El enlace de la tienda o de donaciones del final del demo se configura en `Edition.StoreUrl`.
@@ -261,7 +261,7 @@ Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.Smok
 - que cada objeto se pueda tomar apuntando aproximadamente;
 - recuerdos: suben la amenaza una sola vez, se pueden volver a ver, la criatura grita y aparece;
 - llaves y puertas, guardado de partida, inventario (medicamento, foto, vela, inventario lleno);
-- espejos, pasos según la superficie, voces de Lucía, grabaciones de sonido;
+- espejos, pasos según la superficie, que no se incluyan las voces provisionales de Lucía, grabaciones de sonido;
 - los tres caminos que terminan la partida: escapar («La verdad»), cordura en cero y ser atrapado, con la animación de muerte (posición, huesos y cámara verificados).
 
 **Demo (`RunDemo`)** comprueba que pide exactamente los 4 recuerdos y 4 documentos de los dos pisos, que el ático, el sótano y el mausoleo **no se pueden cruzar caminando**, que no aparece la llave del sótano, que no hay voz de Lucía, que los avisos cambian al pasar a inglés y que reunirlo todo termina en «FIN DE LA DEMO».
@@ -290,7 +290,7 @@ Unity: TheLastNight → Armar escena Mansión (SceneBuilder) ◄─────�
 - **La mansión** la genera `mansion_gen.py` en Blender (habitaciones, puertas, llaves, escaleras, mobiliario victoriano, texturas CC0). Los nombres de los objetos de Blender definen la jugabilidad en Unity: `Puerta__*`, `Llave__*`, `Objeto__*`, `Documento__*`, `Recurso__*`, `Escondite__*`, `Aparicion__*`, `Espejo__*`…
 - **La criatura**: modelo generado con CGTrader AI a partir del arte conceptual del equipo; rig y animaciones hechos en Blender. `Tools/Blender/monster_kill_anim.py` crea la animación de muerte («Matar»).
 - **Otras herramientas de Blender** (`Tools/Blender`): `export_unity.py` (exportar a Unity), `story_images.py` (ilustraciones de recuerdos y documentos), `inventory_icons.py` (íconos del inventario), `mirror_face.py` (cara de los espejos).
-- **Audio** (`Tools/Audio`): `grito_jugador.py` y `puertas.py` preparan las grabaciones (recorte, compresión, golpes de pestillo sintetizados); `lucia_tts.ps1` y `lucia_voices.py` generan las voces provisionales de Lucía.
+- **Audio** (`Tools/Audio`): `grito_jugador.py` y `puertas.py` preparan las grabaciones (recorte, compresión, golpes de pestillo sintetizados); `lucia_tts.ps1` y `lucia_voices.py` generan voces provisionales de Lucía **solo para pruebas locales**: quedan en `Tools/Audio/Voces_TTS_provisionales` (ignorada por git) y nunca entran al juego. Las grabaciones reales van en `Assets/Resources/Voces/Lucia` con los mismos nombres de archivo.
 
 Los scripts se corren con Blender en modo batch, por ejemplo:
 ```
@@ -355,7 +355,7 @@ Recursos de terceros:
 | Fuente «Creepster» | Sideshow | SIL Open Font License 1.1 |
 | Canción de cuna | Johannes Brahms, «Wiegenlied», Op. 49 n.º 4 | Dominio público |
 
-Las voces de Lucía del juego completo son **provisionales** (generadas con la voz de texto a voz de Windows) y se reemplazarán por grabaciones reales; no se incluyen en el demo.
+Ninguna versión incluye voz de Lucía: las voces provisionales hechas con el texto a voz de Windows no tienen una licencia clara para usarse en un juego, así que se sacaron del juego y del repositorio. Se reemplazarán por grabaciones reales.
 
 Hecho con **Unity** y **Blender**.
 

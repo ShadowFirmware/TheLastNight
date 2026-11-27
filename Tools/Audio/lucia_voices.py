@@ -3,7 +3,9 @@ and synthesises her giggles. Run with Blender's Python (it has numpy):
 
     blender -b --factory-startup --python Tools/Audio/lucia_voices.py -- <unity_project>
 
-Writes Assets/Resources/Voces/Lucia/*.wav (44.1 kHz mono). Placeholders: a recorded line with the same file
+Writes Tools/Audio/Voces_TTS_provisionales/procesadas/*.wav (44.1 kHz mono), LOCAL ONLY: the Windows voice has no clear
+license for a game, so these never go into Assets/Resources (the game) or the repo. To try them in the editor, copy them to
+Assets/Resources/Voces/Lucia and take them out before building. Placeholders: a recorded line with the same file
 name replaces any of them.
 
 - Child voice: resampling raises pitch AND formants together (an adult's vocal tract becomes a small one),
@@ -16,8 +18,8 @@ import numpy as np
 
 PROJECT = sys.argv[sys.argv.index("--") + 1]
 HERE = os.path.dirname(os.path.abspath(__file__))
-RAW = os.path.join(HERE, "tts_raw")
-OUT = os.path.join(PROJECT, "Assets", "Resources", "Voces", "Lucia")
+RAW = os.path.join(HERE, "Voces_TTS_provisionales", "tts_raw")
+OUT = os.path.join(HERE, "Voces_TTS_provisionales", "procesadas")
 os.makedirs(OUT, exist_ok=True)
 SR = 44100
 rng = np.random.default_rng(7)

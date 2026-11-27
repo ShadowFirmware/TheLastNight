@@ -42,8 +42,8 @@ namespace TheLastNight
 
         void Start()
         {
-            player = FindAnyObjectByType<FirstPersonController>();
-            playerCamera = FirstPersonController.View;
+            player = Players.LocalController;
+            playerCamera = Players.LocalView;
             ShowMenuView(true);
         }
 
@@ -69,8 +69,11 @@ namespace TheLastNight
             if (Phase != GamePhase.Playing)
                 return;
             Phase = GamePhase.Paused;
-            Time.timeScale = 0f;
-            AudioListener.pause = true;
+            if (Session.PausesWorld)   // online the house keeps going while your menu is open
+            {
+                Time.timeScale = 0f;
+                AudioListener.pause = true;
+            }
         }
 
         public void Resume()

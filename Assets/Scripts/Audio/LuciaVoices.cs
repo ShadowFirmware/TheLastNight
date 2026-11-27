@@ -50,7 +50,7 @@ namespace TheLastNight
         {
             if (GameManager.IsBusy || clips.Length == 0)
                 return;
-            var view = FirstPersonController.View;
+            var view = Players.LocalView;
             var player = view != null ? view.GetComponentInParent<FirstPersonController>() : null;
             if (player == null)
                 return;
@@ -106,7 +106,7 @@ namespace TheLastNight
                 pos = at.Value;
             else
             {
-                var view = FirstPersonController.View;
+                var view = Players.LocalView;
                 pos = view != null ? view.transform.position - view.transform.forward * 0.6f + view.transform.right * 0.3f : Vector3.zero;
             }
             return Play(Pick(options), pos, volume, distorted);

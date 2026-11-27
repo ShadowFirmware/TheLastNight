@@ -1,0 +1,101 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace TheLastNight
+{
+    /// <summary>
+    /// Who is playing. <see cref="Local"/> is the player at this computer (its camera, HUD, sanity, inventory,
+    /// scares); <see cref="All"/> is everyone in the house (what the creature hunts). In single player both are
+    /// the same one player. Systems ask here instead of searching the scene, so the co-op mode only has to
+    /// register more players (PlayerInteractor does it, and marks which one is local).
+    /// </summary>
+    public static class Players
+    {
+        static readonly List<PlayerInteractor> all = new List<PlayerInteractor>();
+
+        /// <summary>Everyone in the house, the local player included.</summary>
+        public static IReadOnlyList<PlayerInteractor> All => all;
+
+        /// <summary>The player at this computer (null in scenes without one).</summary>
+        public static PlayerInteractor Local { get; private set; }
+
+        public static FirstPersonController LocalController => Local != null ? Local.Controller : null;
+
+        /// <summary>The local player's camera, also while the menu camera is showing.</summary>
+        public static Camera LocalView => Local != null ? Local.Controller.Eye : null;
+
+        public static Transform LocalTransform => Local != null ? Local.transform : null;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()   // domain reload is off in the editor
+        {
+            all.Clear();
+            Local = null;
+        }
+
+        internal static void Register(PlayerInteractor player)
+        {
+            if (!all.Contains(player))
+                all.Add(player);
+            if (player.IsLocal)
+                Local = player;
+        }
+
+        internal static void Unregister(PlayerInteractor player)
+        {
+            all.Remove(player);
+            if (Local == player)
+                Local = null;
+        }
+
+        /// <summary>The player nearest to <paramref name="position"/> that <paramref name="valid"/> accepts (all when null).</summary>
+        public static PlayerInteractor Nearest(Vector3 position, System.Predicate<PlayerInteractor> valid = null)
+        {
+            PlayerInteractor best = null;
+            float bestSqr = float.MaxValue;
+            foreach (var p in all)
+            {
+                if (p == null || (valid != null && !valid(p)))
+                    continue;
+                float d = (p.transform.position - position).sqrMagnitude;
+                if (d < bestSqr)
+                {
+                    bestSqr = d;
+                    best = p;
+                }
+            }
+            return best;
+        }
+    }
+
+    /// <summary>
+    /// The kind of run: alone, or online with other players (the co-op mode, not built yet — always alone for
+    /// now). Online, the world never stops: reading a document or opening the pause menu leaves the house and
+    /// the creature running for everyone.
+    /// </summary>
+    public static class Session
+    {
+        /// <summary>Playing with other people over the network.</summary>
+        public static bool IsOnline { get; private set; }
+
+        /// <summary>Reading and the pause menu may freeze time (only when playing alone).</summary>
+        public static bool PausesWorld => !IsOnline;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => IsOnline = false;
+    }
+
+    /// <summary>
+    /// The one door every interaction goes through (E on a door, a key, a memory...). Alone it acts at once;
+    /// online the host will check the request and apply it for everyone (co-op phase 2).
+    /// </summary>
+    public static class Interactions
+    {
+        public static void Use(PlayerInteractor player, IInteractable target)
+        {
+            if (player == null || target == null)
+                return;
+            target.Interact(player);
+        }
+    }
+}

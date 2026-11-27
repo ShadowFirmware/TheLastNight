@@ -1,10 +1,11 @@
 ﻿# Raw voice lines for Lucía, spoken by the Windows Spanish (Mexico) voice "Sabina".
 # Usage: powershell -ExecutionPolicy Bypass -File Tools/Audio/lucia_tts.ps1
-# Writes Tools/Audio/tts_raw/<name>.wav; Tools/Audio/lucia_voices.py turns them into a little girl's voice
-# (Assets/Resources/Voces/Lucia). These are placeholders: a recorded voice can replace any file with the same name.
+# Writes Tools/Audio/Voces_TTS_provisionales/tts_raw/<name>.wav; lucia_voices.py turns them into a little girl's voice
+# (Tools/Audio/Voces_TTS_provisionales/procesadas). LOCAL PLACEHOLDERS ONLY: the Windows voice has no clear license for a
+# game, so these never go into the game or the repo (.gitignore). Real recordings go in Assets/Resources/Voces/Lucia.
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Speech
-$out = Join-Path $PSScriptRoot "tts_raw"
+$out = Join-Path $PSScriptRoot "Voces_TTS_provisionales/tts_raw"
 New-Item -ItemType Directory -Force $out | Out-Null
 
 # name = text  ("Tomi" is how a Spanish voice says the nickname Tommy)

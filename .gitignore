@@ -112,3 +112,6 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Voces provisionales de Lucía hechas con la voz de Windows (sin licencia clara para un juego): solo locales, nunca al repo ni al juego
+Tools/Audio/Voces_TTS_provisionales/

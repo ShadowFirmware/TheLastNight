@@ -72,7 +72,7 @@ namespace TheLastNight
                 glitch[i] = Mathf.MoveTowards(glitch[i], 0f, Time.deltaTime * 1.5f);
             }
 
-            var view = FirstPersonController.View;
+            var view = Players.LocalView;
             bool near = view != null && Vector3.Distance(view.transform.position, screensCentre) < activeDistance;
             if (near && t >= next && cameras.Length > 0)
             {

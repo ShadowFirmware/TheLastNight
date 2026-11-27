@@ -13,7 +13,8 @@ namespace TheLastNight
     {
         public const int Size = 4;
 
-        public static Inventory Instance { get; private set; }
+        /// <summary>The local player's (each player carries its own).</summary>
+        public static Inventory Instance => Players.Local != null ? Players.Local.Inventory : null;
 
         /// <summary>Selected slot, or -1 for empty hands.</summary>
         public int Selected { get; private set; } = -1;
@@ -22,7 +23,6 @@ namespace TheLastNight
 
         void Awake()
         {
-            Instance = this;
         }
 
         public ResourceType? this[int slot] => slots[slot];

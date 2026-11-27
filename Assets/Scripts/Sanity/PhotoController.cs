@@ -14,7 +14,8 @@ namespace TheLastNight
         public float sanityPerPhoto = 15f;
         public float lookSeconds = 3f;
 
-        public static PhotoController Instance { get; private set; }
+        /// <summary>The local player's (each player carries its own).</summary>
+        public static PhotoController Instance => Players.Local != null ? Players.Local.Photo : null;
 
         /// <summary>Photos in the inventory.</summary>
         public int Charges => Inventory.Instance != null ? Inventory.Instance.Count(ResourceType.Fotografia) : 0;
@@ -25,7 +26,6 @@ namespace TheLastNight
 
         void Awake()
         {
-            Instance = this;
             image = Resources.Load<Texture2D>("Imagenes/foto_lucia");
         }
 

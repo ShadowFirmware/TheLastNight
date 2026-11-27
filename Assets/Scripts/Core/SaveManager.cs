@@ -41,7 +41,7 @@ namespace TheLastNight
         /// <summary>Called when the run starts from the menu: continue the saved run or start over.</summary>
         public void Begin(bool continueSaved)
         {
-            player = FindAnyObjectByType<FirstPersonController>();
+            player = Players.LocalController;
             if (continueSaved && HasSave)
                 Load();
             else

@@ -25,7 +25,8 @@ namespace TheLastNight
         public float regenInLight = 0.4f;
         public float regenCap = 60f;
 
-        public static SanitySystem Instance { get; private set; }
+        /// <summary>The local player's (each player carries its own).</summary>
+        public static SanitySystem Instance => Players.Local != null ? Players.Local.Sanity : null;
         public static event Action<SanityStage> StageChanged;
 
         public float Value
@@ -49,7 +50,6 @@ namespace TheLastNight
 
         void Awake()
         {
-            Instance = this;
             player = GetComponent<FirstPersonController>();
         }
 
@@ -73,7 +73,7 @@ namespace TheLastNight
             candleRecover = perSecond;
             if (flame == null)
             {
-                var cam = FirstPersonController.View != null ? FirstPersonController.View.transform : transform;
+                var cam = Players.LocalView != null ? Players.LocalView.transform : transform;
                 flame = new GameObject("Llama_Vela").AddComponent<Light>();
                 flame.transform.SetParent(cam, false);
                 flame.transform.localPosition = new Vector3(0.28f, -0.3f, 0.45f);

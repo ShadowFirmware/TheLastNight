@@ -12,7 +12,8 @@ namespace TheLastNight
         [Tooltip("Static level from which the flashlight starts failing")]
         public float failFrom = 0.6f;
 
-        public static FlashlightController Instance { get; private set; }
+        /// <summary>The local player's (each player carries its own).</summary>
+        public static FlashlightController Instance => Players.Local != null ? Players.Local.Flashlight : null;
 
         [Tooltip("How fast the beam catches up with the view (lower = heavier hand)")]
         public float follow = 10f;
@@ -25,7 +26,6 @@ namespace TheLastNight
 
         void Awake()
         {
-            Instance = this;
             lamp = GetComponent<Light>();
             baseIntensity = lamp.intensity;
             player = GetComponentInParent<FirstPersonController>();

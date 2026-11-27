@@ -30,7 +30,7 @@ namespace TheLastNight
 
         void Start()
         {
-            view = FirstPersonController.View;
+            view = Players.LocalView;
             cam = view.transform;
             look = cam.rotation;
             fov0 = view.fieldOfView;

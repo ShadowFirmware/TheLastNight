@@ -69,7 +69,7 @@ namespace TheLastNight
 
         void Update()
         {
-            var view = FirstPersonController.View;
+            var view = Players.LocalView;
             if (view == null || Scaring)
                 return;
             var player = view.GetComponentInParent<FirstPersonController>();
@@ -119,7 +119,7 @@ namespace TheLastNight
         IEnumerator Scare(Mirror m)
         {
             Scaring = true;
-            var view = FirstPersonController.View;
+            var view = Players.LocalView;
             var player = view != null ? view.GetComponentInParent<FirstPersonController>() : null;
             if (player != null)
                 player.enabled = false;                       // it has you: you cannot step back

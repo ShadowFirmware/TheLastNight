@@ -45,7 +45,7 @@ namespace TheLastNight
 
         void Start()
         {
-            interactor = FindAnyObjectByType<PlayerInteractor>();
+            interactor = Players.Local;
         }
 
         public void SetPrompt(string text) => prompt = Controls.Localize(text);
@@ -106,7 +106,8 @@ namespace TheLastNight
             readingType = null;
             readingOpened = Time.unscaledTime;
             scroll = Vector2.zero;
-            Time.timeScale = 0f;
+            if (Session.PausesWorld)   // online, reading leaves you exposed: the house keeps going
+                Time.timeScale = 0f;
         }
 
         public void CloseReading()
@@ -114,7 +115,8 @@ namespace TheLastNight
             closedFrame = Time.frameCount;
             reading = null;
             readingImage = null;
-            Time.timeScale = 1f;
+            if (Session.PausesWorld)
+                Time.timeScale = 1f;
             if (queued.Count > 0)
                 ShowReading(queued.Dequeue());
         }

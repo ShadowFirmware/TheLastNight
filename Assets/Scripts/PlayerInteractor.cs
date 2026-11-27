@@ -16,7 +16,15 @@ namespace TheLastNight
         [Tooltip("Degrees off the crosshair an object still counts when the ray misses it")]
         public float aimAssistAngle = 14f;
 
+        [Tooltip("The player at this computer (camera, HUD, input). Co-op: only the owner's is local.")]
+        public bool isLocal = true;
+        public bool IsLocal => isLocal;
+
         public FirstPersonController Controller { get; private set; }
+        public Inventory Inventory { get; private set; }
+        public SanitySystem Sanity { get; private set; }
+        public PhotoController Photo { get; private set; }
+        public FlashlightController Flashlight { get; private set; }
         /// <summary>Pointing at something in the house this frame (E acts on it rather than on the inventory).</summary>
         public bool HasTarget { get; private set; }
         /// <summary>What the crosshair is on this frame (null when nothing).</summary>
@@ -28,7 +36,14 @@ namespace TheLastNight
         void Awake()
         {
             Controller = GetComponent<FirstPersonController>();
+            Inventory = GetComponent<Inventory>();
+            Sanity = GetComponent<SanitySystem>();
+            Photo = GetComponent<PhotoController>();
+            Flashlight = GetComponentInChildren<FlashlightController>(true);
+            Players.Register(this);
         }
+
+        void OnDestroy() => Players.Unregister(this);
 
         public bool HasKey(string id) => GameState.Instance != null && GameState.Instance.HasKey(id);
 
@@ -66,7 +81,7 @@ namespace TheLastNight
                     {
                         prompt = target.Prompt(this);
                         if (Controls.Pressed(GameAction.Interactuar))
-                            target.Interact(this);
+                            Interactions.Use(this, target);
                     }
                 }
             }

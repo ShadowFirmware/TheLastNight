@@ -31,8 +31,12 @@ namespace TheLastNight
         public float bobRun = 0.065f;
         public float bobCrouch = 0.02f;
 
-        /// <summary>The player's camera, also while the menu camera is showing.</summary>
-        public static Camera View { get; private set; }
+        /// <summary>The local player's camera, also while the menu camera is showing (see Players.LocalView).</summary>
+        public static Camera View => Players.LocalView;
+
+        Camera eyeCamera;
+        /// <summary>This player's own camera.</summary>
+        public Camera Eye => eyeCamera != null ? eyeCamera : eyeCamera = cameraPivot.GetComponent<Camera>();
 
         public bool IsSprinting { get; private set; }
         public bool IsCrouching { get; private set; }
@@ -55,7 +59,6 @@ namespace TheLastNight
         void Awake()
         {
             controller = GetComponent<CharacterController>();
-            View = cameraPivot.GetComponent<Camera>();
             eye = standEye;
         }
 

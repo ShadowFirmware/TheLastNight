@@ -66,7 +66,7 @@ namespace TheLastNight
             lastObjective = objective;
 
             string use = Controls.KeyName(GameAction.UsarObjeto), act = Controls.KeyName(GameAction.Interactuar);
-            var player = FindAnyObjectByType<PlayerInteractor>();
+            var player = Players.Local;
             var target = player != null ? player.Target : null;
             if (target is Door door && door.Locked && !door.DemoClosed && !player.HasKey(door.keyId))
                 Tip("puerta", Loc.T("tip.puerta"));

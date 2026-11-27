@@ -250,6 +250,15 @@ namespace TheLastNight.EditorTools
                 case 0:   // the title screen comes first; start a new game from it
                     if (Elapsed < 3) return;
                     Check(GameManager.Instance.Phase == GamePhase.Menu && MenuManager.Instance.IsOpen, "el juego abre en el menú principal");
+                    // co-op groundwork: one local player, its own systems, the creature hunting it, time may stop
+                    var local = Players.Local;
+                    Check(local != null && Players.All.Count == 1 && local.IsLocal && local == Player, "hay un solo jugador registrado y es el local");
+                    Check(local != null && Inventory.Instance == local.Inventory && SanitySystem.Instance == local.Sanity
+                          && PhotoController.Instance == local.Photo && FlashlightController.Instance == local.Flashlight
+                          && FirstPersonController.View == local.Controller.Eye,
+                        "inventario, cordura, foto, linterna y cámara son los del jugador local");
+                    Check(!Session.IsOnline && Session.PausesWorld, "una partida sola puede pausar el mundo");
+                    Check(MonsterAI.All.All(m => m.target == local.transform), "la criatura persigue al jugador");
                     Check(MenuManager.Instance.ShowingNotice, "al abrir el juego se pide usar audífonos");
                     MenuManager.Instance.CloseNotice();
                     Check(!Edition.IsDemo && Object.FindObjectsByType<DemoBarrier>().Length == 0 && !Door.All.Any(d => d.DemoClosed),
@@ -274,8 +283,10 @@ namespace TheLastNight.EditorTools
                     Check(ui.Typing, "la introducción se escribe a máquina");
                     Check(ThreatManager.Instance.Level == 0, "amenaza inicial 0");
                     Check(MonsterSpawnManager.Instance.points.Count > 50, "puntos de aparición cargados");
-                    Check(LuciaVoices.Instance != null && LuciaVoices.Instance.ClipCount >= 18, $"voces de Lucía cargadas ({(LuciaVoices.Instance != null ? LuciaVoices.Instance.ClipCount : 0)})");
-                    Check(LuciaVoices.Instance.Say("jugar") != null && LuciaVoices.Instance.Say("risa", null, 1f, true) != null, "Lucía puede hablar y reír (también a través del monstruo)");
+                    // the TTS placeholders have no clear license: until real recordings exist the full game, like the demo, has no voice
+                    // (when they are added to Resources/Voces/Lucia, check here that they load and that Say() plays them)
+                    Check(LuciaVoices.Instance != null && LuciaVoices.Instance.ClipCount == 0 && LuciaVoices.Instance.Say("jugar") == null,
+                        $"el juego completo no trae las voces provisionales de Lucía ({(LuciaVoices.Instance != null ? LuciaVoices.Instance.ClipCount : -1)})");
                     ui.CloseReading();
                     Check(ui.IsReading && !ui.Typing, "después de la introducción se explica cómo jugar");
                     ui.CloseAll();

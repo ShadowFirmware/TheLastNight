@@ -85,19 +85,39 @@ namespace TheLastNight
             if (animator == null)
                 animator = GetComponentInChildren<Animator>();
             renderers = GetComponentsInChildren<Renderer>(true);
-            if (target == null)
-            {
-                var p = GameObject.FindGameObjectWithTag("Player");
-                if (p != null)
-                    target = p.transform;
-            }
-            if (target != null)
-                player = target.GetComponent<FirstPersonController>();
         }
+
+        /// <summary>
+        /// Who it is after: the player nearest to it, kept while it is chasing or attacking (a hunt doesn't
+        /// switch prey halfway). Alone there is only one choice. An explicit target set in the scene stays.
+        /// </summary>
+        void ChooseTarget()
+        {
+            if (fixedTarget)
+                return;
+            bool committed = target != null && (State == MonsterState.Persiguiendo || State == MonsterState.Atacando);
+            if (committed && Players.All.Count > 0)
+                return;
+            var best = Players.Nearest(transform.position);
+            if (best != null && best.transform != target)
+            {
+                target = best.transform;
+                player = best.Controller;
+                view = player.Eye;
+            }
+        }
+
+        bool fixedTarget;
 
         void Start()
         {
-            view = FirstPersonController.View;
+            fixedTarget = target != null && target.GetComponent<PlayerInteractor>() == null;   // a test dummy, not a player
+            if (target != null)
+            {
+                player = target.GetComponent<FirstPersonController>();
+                view = player != null ? player.Eye : null;
+            }
+            ChooseTarget();
             // the agent starts disabled in the scene: by Start every NavMeshSurface has registered its data
             agent.enabled = true;
             standalone = MonsterSpawnManager.Instance == null || ThreatManager.Instance == null;
@@ -239,6 +259,7 @@ namespace TheLastNight
         // ------------------------------------------------------------------ state machine
         void Update()
         {
+            ChooseTarget();
             if (State == MonsterState.Oculto || GameManager.IsBusy)
             {
                 PlayerLooking = false;

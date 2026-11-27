@@ -33,8 +33,8 @@ namespace TheLastNight
 
         void Start()
         {
-            player = FindAnyObjectByType<FirstPersonController>().transform;
-            view = FirstPersonController.View;
+            player = Players.LocalTransform;
+            view = Players.LocalView;
             nextAppearance = Time.time + initialGrace;
         }
 
