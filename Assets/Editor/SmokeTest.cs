@@ -65,6 +65,8 @@ namespace TheLastNight.EditorTools
         static void Start()
         {
             SaveManager.DeleteSave();
+            Loc.Force = "es";   // the checks read the Spanish texts
+            Loc.Use("es");
             EditorSceneManager.OpenScene("Assets/Scenes/Mansion.unity");
             SessionState.SetBool(Flag, true);
             SessionState.SetString(Flag + "_shots", Arg("-shotDir") ?? "");
@@ -183,13 +185,18 @@ namespace TheLastNight.EditorTools
                     var bars = Object.FindObjectsByType<DemoBarrier>();
                     Check(bars.Length == 2, $"el ático está tapiado ({bars.Length} barreras)");
                     var closed = Door.All.Where(d => d.DemoClosed).ToList();
-                    Check(closed.Count(d => d.demoArea == "El sótano") == 2 && closed.Any(d => d.demoArea.Contains("mausoleo")),
+                    Check(closed.Count(d => d.demoArea == "sotano") == 2 && closed.Any(d => d.demoArea == "cripta"),
                         $"las puertas del sótano y del mausoleo están cerradas ({string.Join(", ", closed.Select(d => d.name))})");
                     foreach (var d in closed)
                         d.Interact(Player);
                     Check(closed.All(d => !d.IsOpen && d.Locked), "las puertas cerradas de la demo no se abren");
                     Check(closed.Count > 0 && closed[0].Prompt(Player).Contains("juego completo") && bars.All(b => b.Prompt(Player).Contains("juego completo")),
                         "avisan que esa zona está en el juego completo");
+                    Loc.Use("en");   // the same things, read in English
+                    Check(closed.Count > 0 && closed[0].Prompt(Player).Contains("full game") && bars.All(b => b.Prompt(Player).Contains("full game"))
+                          && Guide.Objective().StartsWith("Find") && StoryDatabase.Get("final_demo").titulo == "END OF THE DEMO",
+                        "en inglés, los avisos, el objetivo y la historia cambian de idioma");
+                    Loc.Use("es");
                     Check(!Object.FindObjectsByType<KeyPickup>().Any(k => k.keyId == "Sotano"), "la llave del sótano no está en la demo");
                     Check(LuciaVoices.Instance != null && LuciaVoices.Instance.ClipCount == 0 && LuciaVoices.Instance.Say("jugar") == null, "la demo no tiene la voz de Lucía");
                     // the player really can't get through (the real CharacterController against the colliders)
@@ -648,6 +655,7 @@ namespace TheLastNight.EditorTools
                 Debug.Log("[SmokeTest] ERROR " + e);
             Edition.ForceDemo = false;
             demoRun = false;
+            Loc.Force = null;
             bool ok = Failures.Count == 0 && Errors.Count == 0;
             Debug.Log($"[SmokeTest] RESULTADO: {(ok ? "OK" : "FALLÓ")} — {Failures.Count} fallos, {Errors.Count} errores");
             if (Application.isBatchMode)

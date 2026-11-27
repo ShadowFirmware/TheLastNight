@@ -1,0 +1,104 @@
+<size=46>THE LAST NIGHT</size>
+Le manoir Albarrán
+
+
+<b>UN JEU DE</b>
+AXOLOTL
+
+<b>DIRECTION ET GAME DESIGN</b>
+Luis Pablo Pérez Fuentes
+
+<b>PROGRAMMATION ET DÉVELOPPEMENT</b>
+Luis Pablo Pérez Fuentes
+
+<b>ART ET DESIGN VISUEL</b>
+Ximena Flores Soto
+Vanessa Negrete Juarez
+Lluvia Gonzalez Luviano
+
+<b>MODÉLISATION 3D</b>
+Luis Pablo Pérez Fuentes
+Alexis Jesus Apaez Sotelo
+Diego Daniel Gomez Nava
+
+<b>HISTOIRE ET NARRATION</b>
+Luis Pablo Pérez Fuentes
+Ximena Flores Soto
+
+<b>TESTS ET CONTRÔLE QUALITÉ (QA)</b>
+Ximena Flores Soto
+Vanessa Negrete Juarez
+Lluvia Gonzalez Luviano
+
+
+<b>RESSOURCES ORIGINALES</b>
+
+Design et concept art de la créature
+Création originale d'AXOLOTL
+
+Rig et animations de la créature
+Création originale d'AXOLOTL
+Réalisés avec Blender
+
+
+<b>RESSOURCES DE TIERS</b>
+
+Modèle 3D de la créature
+Généré par intelligence artificielle (CGTrader AI)
+à partir du concept art d'AXOLOTL
+
+Cri — « Male Horror Scream 08 », de Universfield
+Porte — « Squeaky Bathroom Door », de freesound_community
+Pixabay · Licence de contenu Pixabay
+
+Textures — ambientCG.com
+Licence CC0 (domaine public)
+
+Police « Special Elite » — Astigmatic
+Apache License 2.0
+
+Police « Creepster » — Sideshow
+SIL Open Font License 1.1
+
+Berceuse — Johannes Brahms
+« Wiegenlied », op. 49 n° 4
+Composition du domaine public
+
+
+<b>OUTILS DE DÉVELOPPEMENT</b>
+
+Unity — Moteur de jeu
+Blender — Modélisation 3D
+
+
+<b>REMERCIEMENTS</b>
+
+À nos professeurs, à nos camarades et à toutes
+les personnes qui ont contribué au développement
+de ce projet.
+
+Merci d'avoir fait partie de cette expérience.
+
+
+<b>MENTIONS LÉGALES</b>
+
+© 2026 AXOLOTL
+THE LAST NIGHT : Le manoir Albarrán
+
+Tous droits réservés sur
+le contenu original.
+
+Les ressources de tiers conservent
+leurs licences respectives.
+
+
+Fait avec Unity et Blender
+
+
+
+<b>MERCI D'AVOIR JOUÉ</b>
+
+
+
+<i>Tout est fini...</i>
+<i>ou est-ce seulement le début ?</i>

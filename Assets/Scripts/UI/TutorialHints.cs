@@ -18,7 +18,16 @@ namespace TheLastNight
 
         static readonly string[] Ids = { "brillo", "inventario", "cordura", "criatura", "puerta", "llave", "recuerdo", "escondite" };
 
-        void Awake() => Instance = this;
+        void Awake()
+        {
+            Instance = this;
+            Loc.Changed += ForgetObjective;
+        }
+
+        void OnDestroy() => Loc.Changed -= ForgetObjective;
+
+        /// <summary>The language changed: the objective reads differently but it is not a new one.</summary>
+        void ForgetObjective() => lastObjective = null;
 
         public static void ResetSeen()
         {
@@ -53,30 +62,30 @@ namespace TheLastNight
 
             string objective = Guide.Objective();
             if (lastObjective != null && objective != lastObjective)
-                ui.Message("Nuevo objetivo: " + objective, 5f);
+                ui.Message(Loc.F("tip.objective", objective), 5f);
             lastObjective = objective;
 
             string use = Controls.KeyName(GameAction.UsarObjeto), act = Controls.KeyName(GameAction.Interactuar);
-            string prompt = ui.Prompt ?? "";
-            if (prompt.Contains("Cerrada con llave"))
-                Tip("puerta", "Esta puerta está cerrada con llave. Las llaves brillan en amarillo; con la llave correcta se abre sola.");
-            else if (prompt.Length > 0 && !prompt.Contains("escondite") && !prompt.Contains("Esconderse"))
-                Tip("brillo", $"Puedes interactuar con lo que señalas: [{act}]. El brillo te dice qué es: azul recuerdo, naranja documento, amarillo llave, verde algo que te ayuda.");
+            var player = FindAnyObjectByType<PlayerInteractor>();
+            var target = player != null ? player.Target : null;
+            if (target is Door door && door.Locked && !door.DemoClosed && !player.HasKey(door.keyId))
+                Tip("puerta", Loc.T("tip.puerta"));
+            else if (target != null && !(target is HidingSpot))
+                Tip("brillo", Loc.F("tip.brillo", act));
             var inv = Inventory.Instance;
             if (inv != null && Enumerable.Range(0, Inventory.Size).Any(i => inv[i] != null))
-                Tip("inventario", $"Lo guardaste en tu inventario. Elige el espacio con {Controls.KeyName(GameAction.Espacio1)}-{Controls.KeyName(GameAction.Espacio4)} o la rueda, y úsalo con [{use}].");
+                Tip("inventario", Loc.F("tip.inventario", Controls.KeyName(GameAction.Espacio1), Controls.KeyName(GameAction.Espacio4), use));
             if (SanitySystem.Instance != null && SanitySystem.Instance.Value < 70f)
-                Tip("cordura", $"Tu cordura está bajando (abajo a la izquierda). La oscuridad y la criatura la consumen; velas, medicinas y fotos de Lucía la recuperan con [{use}].");
+                Tip("cordura", Loc.F("tip.cordura", use));
             if (MonsterAI.All.Any(m => m.IsVisible))
-                Tip("criatura", $"Algo está en la casa contigo. No te quedes mirándolo: aléjate y escóndete en un ropero o bajo una cama con [{act}].");
+                Tip("criatura", Loc.F("tip.criatura", act));
             var state = GameState.Instance;
             if (state != null && state.Keys.Count > 0)
-                Tip("llave", "Encontraste una llave: aparece en tu lista, arriba a la izquierda. Ve a su puerta y ábrela.");
+                Tip("llave", Loc.T("tip.llave"));
             if (state != null && state.Objects.Count > 0)
-                Tip("recuerdo", "Cada recuerdo de Lucía que encuentras la despierta más. Después de tomarlo, prepárate para correr.");
-            var player = FindAnyObjectByType<FirstPersonController>();
-            if (player != null && player.IsHidden)
-                Tip("escondite", $"Escondido no te encuentra... salvo que te haya visto entrar. Puedes mirar alrededor y salir con [{act}].");
+                Tip("recuerdo", Loc.T("tip.recuerdo"));
+            if (player != null && player.Controller.IsHidden)
+                Tip("escondite", Loc.F("tip.escondite", act));
         }
     }
 }

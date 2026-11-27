@@ -26,13 +26,8 @@ namespace TheLastNight
         {
             var inv = Inventory.Instance;
             if (inv != null && inv.IsFull)
-                return $"{Inventory.NameOf(type)} · Llevas los bolsillos llenos";
-            return type switch
-            {
-                ResourceType.Medicamento => "E - Guardar el medicamento",
-                ResourceType.Fotografia => "E - Guardar la foto de Lucía",
-                _ => "E - Guardar la vela",
-            };
+                return Loc.F("pickup.full", Inventory.NameOf(type));
+            return Loc.T("pickup.prompt." + type);
         }
 
         public void Interact(PlayerInteractor player)
@@ -40,17 +35,12 @@ namespace TheLastNight
             var inv = Inventory.Instance;
             if (inv == null || inv.IsFull)
             {
-                player.Message("No te cabe nada más. Usa algo antes de tomar esto.");
+                player.Message(Loc.T("pickup.noRoom"));
                 return;
             }
             GameState.Instance.MarkConsumed(name);   // before adding: adding takes the checkpoint
             inv.TryAdd(type);
-            player.Message(type switch
-            {
-                ResourceType.Medicamento => "Las pastillas de mamá. Las guardas para cuando las necesites.",
-                ResourceType.Fotografia => "Una foto de Lucía. La guardas en el bolsillo.",
-                _ => "Una vela y unos cerillos. Los guardas.",
-            });
+            player.Message(Loc.T("pickup.got." + type));
             if (AudioManager.Instance != null)
                 AudioManager.Instance.Play2D(Sound.Recoger, 0.5f);
             Destroy(gameObject);

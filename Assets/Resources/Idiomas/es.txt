@@ -1,0 +1,211 @@
+# THE LAST NIGHT — textos de la interfaz en ESPAÑOL (el idioma de referencia).
+# Una línea por texto:  clave = texto
+#   \n es un salto de línea; {0}, {1}... los rellena el juego (una tecla, un número, un nombre).
+#   Los avisos que empiezan con "E - " se muestran con la tecla que el jugador eligió para Interactuar.
+#   <b>, <color=...> dan formato; no los traduzcas.
+# Los demás idiomas (en.txt, pt.txt, fr.txt) deben tener las mismas claves.
+# La historia está en Historia.json (Historia_en.json...) y los créditos en Creditos.txt (Creditos_en.txt...).
+
+# ---------------------------------------------------------------- menú principal
+menu.subtitle = La mansión Albarrán
+menu.demo = DEMO
+menu.continue = Continuar
+menu.new = Nueva partida
+menu.options = Opciones
+menu.credits = Créditos
+menu.quit = Salir
+menu.footer = v{0}   ·   Usa audífonos.
+
+notice.title = USA AUDÍFONOS
+notice.body = Para una mejor experiencia, juega con audífonos\ny en un lugar oscuro.
+notice.warning = Este juego contiene escenas de terror, violencia, sangre y sonidos intensos.
+notice.continue = Presiona cualquier tecla para continuar
+
+confirm.text = ¿Empezar de nuevo?\nSe perderá la partida guardada.
+confirm.yes = Sí, empezar de nuevo
+confirm.cancel = Cancelar
+
+# ---------------------------------------------------------------- pausa
+pause.title = PAUSA
+pause.objective = Objetivo: {0}
+pause.resume = Reanudar
+pause.howto = Cómo jugar
+pause.menu = Volver al menú
+pause.quit = Salir del juego
+pause.saved = Tu progreso se guarda en cada llave, recuerdo y documento.
+
+# ---------------------------------------------------------------- opciones
+options.title = Opciones
+options.sensitivity = Sensibilidad del mouse
+options.volume = Volumen
+options.brightness = Brillo
+options.invert = Invertir eje Y
+options.fullscreen = Pantalla completa
+options.hints = Consejos para empezar
+options.quality = Calidad gráfica
+options.language = Idioma
+options.controls = Controles
+quality.Mobile = Baja
+quality.PC = Alta
+common.back = Volver
+common.yes = Sí
+common.no = No
+
+# ---------------------------------------------------------------- controles
+controls.title = Controles
+controls.waiting = Presiona la nueva tecla para «{0}»   ·   Esc cancela
+controls.help = Haz clic en una tecla para cambiarla. Si ya estaba en uso, las dos se intercambian.
+controls.wheel = Cambiar de espacio
+controls.wheelKey = Rueda del ratón
+controls.pause = Pausa / volver
+controls.reset = Restablecer predeterminados
+controls.default = predet.: {0}
+
+action.Adelante = Avanzar
+action.Atras = Retroceder
+action.Izquierda = Izquierda
+action.Derecha = Derecha
+action.Correr = Correr (mantener)
+action.Agacharse = Agacharse (alternar)
+action.AgacharseMantener = Agacharse (mantener)
+action.Saltar = Saltar
+action.Interactuar = Interactuar
+action.UsarObjeto = Usar objeto del inventario
+action.FotoLucia = Mirar la foto de Lucía
+action.slot = Espacio {0} del inventario
+
+key.Space = Espacio
+key.LeftShift = Shift izq.
+key.RightShift = Shift der.
+key.LeftCtrl = Ctrl izq.
+key.RightCtrl = Ctrl der.
+key.LeftAlt = Alt izq.
+key.RightAlt = Alt der.
+key.Tab = Tab
+key.Enter = Enter
+key.Backspace = Retroceso
+key.UpArrow = Flecha arriba
+key.DownArrow = Flecha abajo
+key.LeftArrow = Flecha izq.
+key.RightArrow = Flecha der.
+
+# ---------------------------------------------------------------- cómo jugar
+howto.title = Cómo jugar
+howto.heading = CÓMO JUGAR
+howto.goal = <b>TU META</b>\nDescubre qué le pasó a Lucía y sal de la mansión con vida.
+howto.memories = •  Busca los <b>6 recuerdos de Lucía</b> (brillan en <color=#8fb4ff>azul</color>). Cada uno cuenta parte de la historia... y despierta más a la criatura.
+howto.memories.demo = •  Busca los <b>recuerdos de Lucía</b> (brillan en <color=#8fb4ff>azul</color>) de la planta baja y el primer piso. Cada uno despierta más a la criatura.
+howto.keys = •  Las <b>llaves</b> (<color=#ffe14d>amarillo</color>) abren zonas nuevas de la casa.
+howto.documents = •  Los <b>documentos</b> (<color=#ff9640>naranja</color>) revelan la verdad completa.
+howto.escape = •  Escapa por la <b>reja del jardín</b> cuando tengas su llave. Lo que hayas descubierto decide tu final.
+howto.demo = •  <b>DEMO:</b> puedes explorar la planta baja, el primer piso y el jardín. Encuentra todos sus recuerdos y documentos para terminarla.
+howto.survive = <b>SOBREVIVIR</b>
+howto.hide = •  Si la criatura aparece, aléjate y <b>escóndete</b> en un ropero o bajo una cama {0}. Si te ve entrar, te encontrará.
+howto.sanity = •  Tu <b>cordura</b> baja en la oscuridad y cerca de la criatura. Si llega a cero, la casa gana.
+howto.resources = •  Medicinas, velas y fotos de Lucía (<color=#66ff70>verde</color>) la recuperan: guárdalas y úsalas con {0}.
+howto.run = •  Correr hace ruido. Ella oye.
+howto.controls = <b>CONTROLES</b>
+howto.line1 = {0}{1}{2}{3} moverte   {4} correr   {5} agacharte   {6} saltar
+howto.line2 = {0} tomar, leer, abrir, esconderte   {1} usar el objeto elegido
+howto.line3 = {0}-{1} o la rueda: elegir objeto   {2} mirar la foto de Lucía   [Esc] pausa
+
+# ---------------------------------------------------------------- objetivos
+goal.useKey = Usa la {0} en su puerta.
+goal.demo = Encuentra los recuerdos y documentos de la casa ({0}/{1}). Las llaves abren zonas nuevas.
+goal.demoDone = Lo encontraste todo. La casa guarda silencio...
+goal.everything = Lo sabes todo. Escapa por la reja del jardín... o abre el ataúd de Lucía en la cripta.
+goal.missingMemories = Ya puedes escapar por la reja del jardín, pero faltan recuerdos de Lucía ({0}/{1}).
+goal.missingDocuments = Escapa por la reja del jardín. Te faltan documentos para saber toda la verdad.
+goal.start = Explora la mansión y encuentra los recuerdos de Lucía (brillan en azul).
+goal.memories = Encuentra los recuerdos de Lucía ({0}/{1}). Las llaves abren zonas nuevas.
+goal.gateKey = Tienes los 6 recuerdos. Encuentra la llave de la reja para salir.
+
+# ---------------------------------------------------------------- consejos
+tip.objective = Nuevo objetivo: {0}
+tip.puerta = Esta puerta está cerrada con llave. Las llaves brillan en amarillo; con la llave correcta se abre sola.
+tip.brillo = Puedes interactuar con lo que señalas: [{0}]. El brillo te dice qué es: azul recuerdo, naranja documento, amarillo llave, verde algo que te ayuda.
+tip.inventario = Lo guardaste en tu inventario. Elige el espacio con {0}-{1} o la rueda, y úsalo con [{2}].
+tip.cordura = Tu cordura está bajando (abajo a la izquierda). La oscuridad y la criatura la consumen; velas, medicinas y fotos de Lucía la recuperan con [{0}].
+tip.criatura = Algo está en la casa contigo. No te quedes mirándolo: aléjate y escóndete en un ropero o bajo una cama con [{0}].
+tip.llave = Encontraste una llave: aparece en tu lista, arriba a la izquierda. Ve a su puerta y ábrela.
+tip.recuerdo = Cada recuerdo de Lucía que encuentras la despierta más. Después de tomarlo, prepárate para correr.
+tip.escondite = Escondido no te encuentra... salvo que te haya visto entrar. Puedes mirar alrededor y salir con [{0}].
+
+# ---------------------------------------------------------------- pantalla de juego
+hud.progress = Recuerdos {0}/{1}     Documentos {2}/{3}
+hud.objective = Objetivo: {0}
+hud.keys = Llaves:
+hud.sanity = Cordura · {0}
+hud.candle = vela encendida ({0} s)
+hud.tip = CONSEJO
+hud.photo = Mirando a Lucía...
+hud.use = [{0}] usar · {1}
+read.showAll = mostrar todo
+read.continue = continuar
+end.menu = [Enter]  volver al menú
+end.store = [Espacio]  abrir la página del juego
+game.continued = Partida continuada desde el último punto de control.
+
+sanity.Estable = estable
+sanity.Ansiedad = ansiedad
+sanity.Alteracion = alteración
+sanity.Alucinacion = alucinación
+
+# ---------------------------------------------------------------- objetos
+item.Medicamento = Medicamento
+item.Fotografia = Foto de Lucía
+item.Vela = Vela
+item.short.Medicamento = Pastillas
+item.short.Fotografia = Foto
+item.short.Vela = Vela
+pickup.prompt.Medicamento = E - Guardar el medicamento
+pickup.prompt.Fotografia = E - Guardar la foto de Lucía
+pickup.prompt.Vela = E - Guardar la vela
+pickup.got.Medicamento = Las pastillas de mamá. Las guardas para cuando las necesites.
+pickup.got.Fotografia = Una foto de Lucía. La guardas en el bolsillo.
+pickup.got.Vela = Una vela y unos cerillos. Los guardas.
+pickup.full = {0} · Llevas los bolsillos llenos
+pickup.noRoom = No te cabe nada más. Usa algo antes de tomar esto.
+use.notNeeded = Todavía no lo necesitas. Mejor guardarlo.
+use.pills = Las pastillas de mamá. El temblor de las manos se calma.
+use.candleLit = Ya tienes una vela encendida.
+use.candle = Enciendes la vela. La llama no da mucha luz, pero el miedo pesa menos.
+photo.none = No llevas ninguna foto de Lucía.
+photo.done = Lucía, sonriendo sin un diente. Guardas la foto, arrugada de tanto mirarla.
+
+# ---------------------------------------------------------------- llaves y puertas
+keyname.Despacho = llave del despacho
+keyname.Sotano = llave del sótano
+keyname.Nino = llave del cuarto del niño
+keyname.Atico = llave del ático
+keyname.Reja = llave de la reja
+keyname.other = llave {0}
+key.take = E - Tomar la {0}
+key.found = Encontraste la {0}.
+door.open = E - Abrir
+door.close = E - Cerrar
+door.openWith = E - Abrir con la {0}
+door.locked = Cerrada con llave (necesitas la {0})
+door.lockedMsg = Está cerrada con llave.
+door.used = Usaste la {0}.
+door.demo = {0} · Disponible en el juego completo
+door.demoMsg = No cede: está atrancada. {0} estará disponible en el juego completo.
+barrier.msg = Tablas clavadas, firmes. {0} estará disponible en el juego completo.
+area.sotano = El sótano
+area.cripta = La cripta del mausoleo
+area.atico = El ático
+
+# ---------------------------------------------------------------- otras cosas de la casa
+hide.bed = E - Esconderse debajo de la cama
+hide.wardrobe = E - Esconderse en el ropero
+hide.exit = E - Salir del escondite
+coffin.open = E - Abrir el ataúd de Lucía
+coffin.notYet = «LUCÍA ALBARRÁN · 1988–1996». La tapa está suelta... todavía no sabes lo suficiente.
+music.playing = La caja musical está sonando...
+music.loose = La cuerda está floja. Espera un poco.
+music.wind = E - Darle cuerda a la caja musical
+music.msg = La canción de cuna de Lucía. Algo en la casa también la está escuchando.
+story.examine = E - Examinar: {0}
+story.read = E - Leer: {0}
+story.seeAgain = E - Volver a ver: {0}
+story.readAgain = E - Volver a leer: {0}

@@ -1,0 +1,104 @@
+<size=46>THE LAST NIGHT</size>
+The Albarrán Mansion
+
+
+<b>A GAME BY</b>
+AXOLOTL
+
+<b>DIRECTION AND GAME DESIGN</b>
+Luis Pablo Pérez Fuentes
+
+<b>PROGRAMMING AND DEVELOPMENT</b>
+Luis Pablo Pérez Fuentes
+
+<b>ART AND VISUAL DESIGN</b>
+Ximena Flores Soto
+Vanessa Negrete Juarez
+Lluvia Gonzalez Luviano
+
+<b>3D MODELING</b>
+Luis Pablo Pérez Fuentes
+Alexis Jesus Apaez Sotelo
+Diego Daniel Gomez Nava
+
+<b>STORY AND NARRATIVE</b>
+Luis Pablo Pérez Fuentes
+Ximena Flores Soto
+
+<b>TESTING AND QUALITY ASSURANCE (QA)</b>
+Ximena Flores Soto
+Vanessa Negrete Juarez
+Lluvia Gonzalez Luviano
+
+
+<b>ORIGINAL ASSETS</b>
+
+Creature design and concept art
+Original work by AXOLOTL
+
+Creature rig and animations
+Original work by AXOLOTL
+Made in Blender
+
+
+<b>THIRD-PARTY ASSETS</b>
+
+Creature 3D model
+Generated with artificial intelligence (CGTrader AI)
+from AXOLOTL's concept art
+
+Scream — “Male Horror Scream 08”, by Universfield
+Door — “Squeaky Bathroom Door”, by freesound_community
+Pixabay · Pixabay Content License
+
+Textures — ambientCG.com
+CC0 License (public domain)
+
+“Special Elite” font — Astigmatic
+Apache License 2.0
+
+“Creepster” font — Sideshow
+SIL Open Font License 1.1
+
+Lullaby — Johannes Brahms
+“Wiegenlied”, Op. 49 No. 4
+Public domain composition
+
+
+<b>DEVELOPMENT TOOLS</b>
+
+Unity — Game engine
+Blender — 3D modeling
+
+
+<b>SPECIAL THANKS</b>
+
+To our teachers, classmates and everyone
+who contributed to the development
+of this project.
+
+Thank you for being part of this experience.
+
+
+<b>LEGAL NOTICE</b>
+
+© 2026 AXOLOTL
+THE LAST NIGHT: The Albarrán Mansion
+
+All rights reserved on
+the original content.
+
+Third-party assets keep
+their respective licenses.
+
+
+Made with Unity and Blender
+
+
+
+<b>THANK YOU FOR PLAYING</b>
+
+
+
+<i>It's all over...</i>
+<i>or is it just beginning?</i>

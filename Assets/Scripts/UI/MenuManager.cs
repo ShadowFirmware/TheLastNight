@@ -17,7 +17,22 @@ namespace TheLastNight
         float pageShownAt, creditsScroll, rebindDoneAt;
         Font bodyFont, titleFont;
         GUIStyle title, titleCentered, subtitle, subtitleBig, button, label, small, smallCentered, credits, keyStyle, howTo;
-        string creditsText;
+        string creditsText, creditsLang;
+
+        /// <summary>The credits in the player's language (Creditos.txt, Creditos_en.txt...).</summary>
+        string CreditsText
+        {
+            get
+            {
+                if (creditsText == null || creditsLang != Loc.Lang)
+                {
+                    var c = Loc.Resource("Creditos");
+                    creditsText = c != null ? c.text : "THE LAST NIGHT";
+                    creditsLang = Loc.Lang;
+                }
+                return creditsText;
+            }
+        }
         Texture2D headphones;
         GUIStyle noticeText, noticeBody;
 
@@ -47,8 +62,6 @@ namespace TheLastNight
             noticeShown = true;
             bodyFont = Resources.Load<Font>("Fuentes/SpecialElite-Regular");
             titleFont = Resources.Load<Font>("Fuentes/Creepster-Regular");
-            var c = Resources.Load<TextAsset>("Creditos");
-            creditsText = c != null ? c.text : "THE LAST NIGHT";
         }
 
         public bool IsOpen => page != Page.None;
@@ -85,6 +98,13 @@ namespace TheLastNight
                     Resume();
                     break;
             }
+        }
+
+        /// <summary>Opens Opciones (from the pause menu; capture runs).</summary>
+        public void OpenOptions()
+        {
+            optionsReturn = Page.Pause;
+            Show(Page.Options);
         }
 
         /// <summary>Opens Opciones → Controles (from the pause menu).</summary>
@@ -209,30 +229,30 @@ namespace TheLastNight
             GUI.color = new Color(0.85f, 0.82f, 0.78f, c.a * flicker);
             GUI.Label(new Rect(110, 150, 1100, 200), "THE LAST NIGHT", title);
             GUI.color = new Color(0.7f, 0.15f, 0.15f, c.a);
-            GUI.Label(new Rect(118, 340, 900, 50), "La mansión Albarrán", subtitle);
+            GUI.Label(new Rect(118, 340, 900, 50), Loc.T("menu.subtitle"), subtitle);
             if (Edition.IsDemo)
             {
                 GUI.color = new Color(0.85f, 0.82f, 0.78f, c.a * 0.8f);
-                GUI.Label(new Rect(118, 392, 900, 50), "DEMO", subtitle);
+                GUI.Label(new Rect(118, 392, 900, 50), Loc.T("menu.demo"), subtitle);
             }
             GUI.color = c;
 
             float y = 470;
-            if (SaveManager.HasSave && Button(new Rect(120, y, 520, 64), "Continuar"))
+            if (SaveManager.HasSave && Button(new Rect(120, y, 520, 64), Loc.T("menu.continue")))
                 GameManager.Instance.StartGame(true);
             if (SaveManager.HasSave) y += 76;
-            if (Button(new Rect(120, y, 520, 64), "Nueva partida"))
+            if (Button(new Rect(120, y, 520, 64), Loc.T("menu.new")))
             {
                 if (SaveManager.HasSave) Show(Page.ConfirmNew);
                 else GameManager.Instance.StartGame(false);
             }
             y += 76;
-            if (Button(new Rect(120, y, 520, 64), "Opciones")) { optionsReturn = Page.Main; Show(Page.Options); }
+            if (Button(new Rect(120, y, 520, 64), Loc.T("menu.options"))) { optionsReturn = Page.Main; Show(Page.Options); }
             y += 76;
-            if (Button(new Rect(120, y, 520, 64), "Créditos")) { optionsReturn = Page.Main; Show(Page.Credits); }
+            if (Button(new Rect(120, y, 520, 64), Loc.T("menu.credits"))) { optionsReturn = Page.Main; Show(Page.Credits); }
             y += 76;
-            if (Button(new Rect(120, y, 520, 64), "Salir")) GameManager.Instance.QuitGame();
-            GUI.Label(new Rect(120, 1020, 600, 40), "v" + Application.version + "   ·   Usa audífonos.", small);
+            if (Button(new Rect(120, y, 520, 64), Loc.T("menu.quit"))) GameManager.Instance.QuitGame();
+            GUI.Label(new Rect(120, 1020, 600, 40), Loc.F("menu.footer", Application.version), small);
         }
 
         /// <summary>Black screen at launch: headphones, a content warning, any key to go on.</summary>
@@ -246,15 +266,15 @@ namespace TheLastNight
             float cx = vw / 2f;
             GUI.color = new Color(0.85f, 0.82f, 0.78f, a);
             GUI.DrawTexture(new Rect(cx - 90f, 250f, 180f, 180f), headphones);
-            GUI.Label(new Rect(0, 470, vw, 80), "USA AUDÍFONOS", noticeText);
+            GUI.Label(new Rect(0, 470, vw, 80), Loc.T("notice.title"), noticeText);
             GUI.color = new Color(0.75f, 0.72f, 0.68f, a);
-            GUI.Label(new Rect(cx - 600f, 560, 1200, 90), "Para una mejor experiencia, juega con audífonos\ny en un lugar oscuro.", noticeBody);
+            GUI.Label(new Rect(cx - 600f, 560, 1200, 90), Loc.T("notice.body"), noticeBody);
             GUI.color = new Color(0.9f, 0.45f, 0.4f, a);
-            GUI.Label(new Rect(cx - 600f, 690, 1200, 60), "Este juego contiene escenas de terror, violencia, sangre y sonidos intensos.", smallCentered);
+            GUI.Label(new Rect(cx - 600f, 690, 1200, 60), Loc.T("notice.warning"), smallCentered);
             if (t > 1f)
             {
                 GUI.color = new Color(1f, 1f, 1f, a * (0.35f + 0.25f * Mathf.Sin(Time.unscaledTime * 3f)));
-                GUI.Label(new Rect(0, 960, vw, 40), "Presiona cualquier tecla para continuar", smallCentered);
+                GUI.Label(new Rect(0, 960, vw, 40), Loc.T("notice.continue"), smallCentered);
             }
             GUI.color = Color.white;
         }
@@ -292,50 +312,55 @@ namespace TheLastNight
 
         void ConfirmPage(float vw)
         {
-            GUI.Label(new Rect(120, 330, 1100, 120), "¿Empezar de nuevo?\nSe perderá la partida guardada.", label);
-            if (Button(new Rect(120, 500, 520, 64), "Sí, empezar de nuevo"))
+            GUI.Label(new Rect(120, 330, 1100, 120), Loc.T("confirm.text"), label);
+            if (Button(new Rect(120, 500, 520, 64), Loc.T("confirm.yes")))
                 GameManager.Instance.StartGame(false);
-            if (Button(new Rect(120, 576, 520, 64), "Cancelar"))
+            if (Button(new Rect(120, 576, 520, 64), Loc.T("confirm.cancel")))
                 Show(Page.Main);
         }
 
         void PausePage(float vw)
         {
             float x = vw / 2 - 260;
-            GUI.Label(new Rect(0, 200, vw, 160), "PAUSA", titleCentered);
+            GUI.Label(new Rect(0, 200, vw, 160), Loc.T("pause.title"), titleCentered);
             string goal = Guide.Objective();
             if (!string.IsNullOrEmpty(goal))
-                GUI.Label(new Rect(vw / 2 - 600, 350, 1200, 50), "Objetivo: " + goal, smallCentered);
-            if (Button(new Rect(x, 420, 520, 64), "Reanudar")) Resume();
-            if (Button(new Rect(x, 496, 520, 64), "Cómo jugar")) Show(Page.HowTo);
-            if (Button(new Rect(x, 572, 520, 64), "Opciones")) { optionsReturn = Page.Pause; Show(Page.Options); }
-            if (Button(new Rect(x, 648, 520, 64), "Volver al menú")) GameManager.Instance.QuitToMenu();
-            if (Button(new Rect(x, 724, 520, 64), "Salir del juego")) GameManager.Instance.QuitGame();
-            GUI.Label(new Rect(0, 830, vw, 40), "Tu progreso se guarda en cada llave, recuerdo y documento.", smallCentered);
+                GUI.Label(new Rect(vw / 2 - 600, 350, 1200, 50), Loc.F("pause.objective", goal), smallCentered);
+            if (Button(new Rect(x, 420, 520, 64), Loc.T("pause.resume"))) Resume();
+            if (Button(new Rect(x, 496, 520, 64), Loc.T("pause.howto"))) Show(Page.HowTo);
+            if (Button(new Rect(x, 572, 520, 64), Loc.T("menu.options"))) { optionsReturn = Page.Pause; Show(Page.Options); }
+            if (Button(new Rect(x, 648, 520, 64), Loc.T("pause.menu"))) GameManager.Instance.QuitToMenu();
+            if (Button(new Rect(x, 724, 520, 64), Loc.T("pause.quit"))) GameManager.Instance.QuitGame();
+            GUI.Label(new Rect(0, 830, vw, 40), Loc.T("pause.saved"), smallCentered);
         }
 
         void OptionsPage(float vw)
         {
             float x = optionsReturn == Page.Main ? 120 : vw / 2 - 400;
-            GUI.Label(new Rect(x, 180, 900, 90), "Opciones", subtitleBig);
+            GUI.Label(new Rect(x, 180, 900, 90), Loc.T("options.title"), subtitleBig);
             float y = 310;
-            Settings.Sensitivity = Slider(x, ref y, "Sensibilidad del mouse", Settings.Sensitivity, 0.03f, 0.4f, $"{Settings.Sensitivity / 0.12f:0.0}x");
-            Settings.Volume = Slider(x, ref y, "Volumen", Settings.Volume, 0f, 1f, $"{Settings.Volume * 100f:0}%");
-            Settings.Brightness = Slider(x, ref y, "Brillo", Settings.Brightness, -1f, 1f, Settings.Brightness >= 0 ? $"+{Settings.Brightness:0.0}" : $"{Settings.Brightness:0.0}");
-            bool inv = Toggle(x, ref y, "Invertir eje Y", Settings.InvertY);
+            Settings.Sensitivity = Slider(x, ref y, Loc.T("options.sensitivity"), Settings.Sensitivity, 0.03f, 0.4f, $"{Settings.Sensitivity / 0.12f:0.0}x");
+            Settings.Volume = Slider(x, ref y, Loc.T("options.volume"), Settings.Volume, 0f, 1f, $"{Settings.Volume * 100f:0}%");
+            Settings.Brightness = Slider(x, ref y, Loc.T("options.brightness"), Settings.Brightness, -1f, 1f, Settings.Brightness >= 0 ? $"+{Settings.Brightness:0.0}" : $"{Settings.Brightness:0.0}");
+            bool inv = Toggle(x, ref y, Loc.T("options.invert"), Settings.InvertY);
             if (inv != Settings.InvertY) Settings.InvertY = inv;
-            bool full = Toggle(x, ref y, "Pantalla completa", Settings.Fullscreen);
+            bool full = Toggle(x, ref y, Loc.T("options.fullscreen"), Settings.Fullscreen);
             if (full != Settings.Fullscreen) Settings.Fullscreen = full;
-            bool tips = Toggle(x, ref y, "Consejos para empezar", Settings.Hints);
+            bool tips = Toggle(x, ref y, Loc.T("options.hints"), Settings.Hints);
             if (tips != Settings.Hints) Settings.Hints = tips;
             string q = QualitySettings.names[Settings.Quality];
-            GUI.Label(new Rect(x, y, 420, 50), "Calidad gráfica", label);
+            q = Loc.T("quality." + q, q);
+            GUI.Label(new Rect(x, y, 420, 50), Loc.T("options.quality"), label);
             if (Button(new Rect(x + 430, y - 4, 370, 56), q))
                 Settings.Quality = (Settings.Quality + 1) % QualitySettings.names.Length;
+            y += 70;
+            GUI.Label(new Rect(x, y, 420, 50), Loc.T("options.language"), label);
+            if (Button(new Rect(x + 430, y - 4, 370, 56), Loc.Names[Loc.Index]))
+                Loc.Next();
             y += 80;
-            if (Button(new Rect(x, y, 520, 64), "Controles")) Show(Page.Controls);
+            if (Button(new Rect(x, y, 520, 64), Loc.T("options.controls"))) Show(Page.Controls);
             y += 76;
-            if (Button(new Rect(x, y, 520, 64), "Volver")) Show(optionsReturn);
+            if (Button(new Rect(x, y, 520, 64), Loc.T("common.back"))) Show(optionsReturn);
         }
 
         /// <summary>
@@ -345,10 +370,9 @@ namespace TheLastNight
         void ControlsPage(float vw)
         {
             float colW = 820f, left = vw / 2 - colW - 20, right = vw / 2 + 20;
-            GUI.Label(new Rect(left, 120, 1200, 90), "Controles", subtitleBig);
+            GUI.Label(new Rect(left, 120, 1200, 90), Loc.T("controls.title"), subtitleBig);
             GUI.Label(new Rect(left, 200, 1600, 40),
-                rebinding != null ? $"Presiona la nueva tecla para «{Controls.Label(rebinding.Value)}»   ·   Esc cancela"
-                                  : "Haz clic en una tecla para cambiarla. Si ya estaba en uso, las dos se intercambian.", small);
+                rebinding != null ? Loc.F("controls.waiting", Controls.Label(rebinding.Value)) : Loc.T("controls.help"), small);
 
             var actions = Controls.All;
             int half = 8;   // movement on the left, actions and inventory on the right
@@ -359,16 +383,16 @@ namespace TheLastNight
                 ControlRow(l ? left : right, y, colW, actions[i]);
             }
             float fy = 270 + (actions.Length - half) * 62;
-            FixedRow(right, fy, colW, "Cambiar de espacio", "Rueda del ratón");
-            FixedRow(right, fy + 62, colW, "Pausa / volver", "Esc");
+            FixedRow(right, fy, colW, Loc.T("controls.wheel"), Loc.T("controls.wheelKey"));
+            FixedRow(right, fy + 62, colW, Loc.T("controls.pause"), "Esc");
 
             float by = 880;
-            if (Button(new Rect(left, by, 760, 64), "Restablecer predeterminados"))
+            if (Button(new Rect(left, by, 760, 64), Loc.T("controls.reset")))
             {
                 Controls.ResetAll();
                 rebinding = null;
             }
-            if (Button(new Rect(left, by + 76, 520, 64), "Volver")) Show(Page.Options);
+            if (Button(new Rect(left, by + 76, 520, 64), Loc.T("common.back"))) Show(Page.Options);
         }
 
         void ControlRow(float x, float y, float width, GameAction action)
@@ -392,7 +416,7 @@ namespace TheLastNight
                     AudioManager.Instance.Play2D(Sound.Golpe, 0.2f);
             }
             if (changed && !waiting)   // show what it was by default
-                GUI.Label(new Rect(x + 690, y, width - 690, 56), "predet.: " + Controls.KeyName(Controls.Default(action)), small);
+                GUI.Label(new Rect(x + 690, y, width - 690, 56), Loc.F("controls.default", Controls.KeyName(Controls.Default(action))), small);
         }
 
         void FixedRow(float x, float y, float width, string name, string key)
@@ -408,22 +432,22 @@ namespace TheLastNight
         void HowToPage(float vw)
         {
             float pw = Mathf.Min(1400f, vw - 160f), x = (vw - pw) / 2;
-            GUI.Label(new Rect(x, 70, pw, 90), "Cómo jugar", subtitleBig);
+            GUI.Label(new Rect(x, 70, pw, 90), Loc.T("howto.title"), subtitleBig);
             GUI.Label(new Rect(x, 170, pw, 760), Guide.HowToPlay(), howTo);
-            if (Button(new Rect(x, 960, 520, 64), "Volver")) Show(Page.Pause);
+            if (Button(new Rect(x, 960, 520, 64), Loc.T("common.back"))) Show(Page.Pause);
         }
 
         void CreditsPage(float vw)
         {
             float x = optionsReturn == Page.Main ? 120 : vw / 2 - 450;
             creditsScroll += Time.unscaledDeltaTime * 28f;
-            float h = credits.CalcHeight(new GUIContent(creditsText), 900);
+            float h = credits.CalcHeight(new GUIContent(CreditsText), 900);
             float y = 1000 - creditsScroll;
             if (y + h < 120) creditsScroll = 0f;
             GUI.BeginGroup(new Rect(x, 120, 900, 820));
-            GUI.Label(new Rect(0, y - 120, 900, h), creditsText, credits);
+            GUI.Label(new Rect(0, y - 120, 900, h), CreditsText, credits);
             GUI.EndGroup();
-            if (Button(new Rect(x, 970, 520, 64), "Volver")) Show(optionsReturn);
+            if (Button(new Rect(x, 970, 520, 64), Loc.T("common.back"))) Show(optionsReturn);
         }
 
         // ------------------------------------------------------------------ widgets
@@ -461,7 +485,7 @@ namespace TheLastNight
         {
             GUI.Label(new Rect(x, y, 420, 50), name, label);
             bool v = value;
-            if (Button(new Rect(x + 430, y - 4, 370, 56), value ? "Sí" : "No"))
+            if (Button(new Rect(x + 430, y - 4, 370, 56), value ? Loc.T("common.yes") : Loc.T("common.no")))
                 v = !value;
             y += 70;
             return v;

@@ -48,6 +48,10 @@ namespace TheLastNight
                 yield return Shot("d1_atico_tapiado", 1.5f);
                 player.Controller.Teleport(new Vector3(23.95f, -3.85f, 15.0f), 180f);
                 yield return Shot("d2_sotano_cerrado", 1.5f);
+                GameManager.Instance.Pause();
+                MenuManager.Instance.OpenOptions();
+                yield return Shot("d0_opciones", 1f);
+                GameManager.Instance.Resume();
                 GameManager.Instance.EndGame(StoryDatabase.Get("final_demo"));
                 yield return Shot("d3_fin_demo", 14f);
                 SaveManager.DeleteSave();
@@ -70,6 +74,8 @@ namespace TheLastNight
 
             GameManager.Instance.Pause();
             yield return Shot("8_pausa", 1f);
+            MenuManager.Instance.OpenOptions();
+            yield return Shot("8a_opciones", 1f);
             MenuManager.Instance.OpenControls();
             yield return Shot("8b_controles", 1f);
             GameManager.Instance.Resume();

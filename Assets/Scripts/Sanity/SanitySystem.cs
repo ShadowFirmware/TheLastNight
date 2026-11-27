@@ -37,13 +37,7 @@ namespace TheLastNight
         public SanityStage Stage => value > 70 ? SanityStage.Estable : value > 40 ? SanityStage.Ansiedad
                                   : value > 20 ? SanityStage.Alteracion : SanityStage.Alucinacion;
 
-        public string StageName => Stage switch
-        {
-            SanityStage.Estable => "estable",
-            SanityStage.Ansiedad => "ansiedad",
-            SanityStage.Alteracion => "alteración",
-            _ => "alucinación",
-        };
+        public string StageName => Loc.T("sanity." + Stage);
 
         /// <summary>True when no room light reaches the player (the flashlight doesn't count).</summary>
         public bool InDarkness { get; private set; }

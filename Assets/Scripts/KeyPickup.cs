@@ -9,13 +9,13 @@ namespace TheLastNight
 
         void Start() => Glow.Add(transform, Glow.Key);
 
-        public string Prompt(PlayerInteractor player) => $"E - Tomar la {KeyNames.Get(keyId)}";
+        public string Prompt(PlayerInteractor player) => Loc.F("key.take", KeyNames.Get(keyId));
 
         public void Interact(PlayerInteractor player)
         {
             GameState.Instance.MarkConsumed(name);
             GameState.Instance.AddKey(keyId);
-            UIManager.Instance.Message($"Encontraste la {KeyNames.Get(keyId)}.");
+            UIManager.Instance.Message(Loc.F("key.found", KeyNames.Get(keyId)));
             if (AudioManager.Instance != null)
                 AudioManager.Instance.Play2D(Sound.Recoger, 0.6f);
             Destroy(gameObject);

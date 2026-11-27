@@ -36,7 +36,7 @@ namespace TheLastNight
             if (Charges <= 0)
             {
                 if (UIManager.Instance != null)
-                    UIManager.Instance.Message("No llevas ninguna foto de Lucía.");
+                    UIManager.Instance.Message(Loc.T("photo.none"));
                 return;
             }
             IsOut = true;
@@ -70,7 +70,7 @@ namespace TheLastNight
                 Inventory.Instance.Remove(ResourceType.Fotografia);
                 IsOut = false;
                 if (UIManager.Instance != null)
-                    UIManager.Instance.Message("Lucía, sonriendo sin un diente. Guardas la foto, arrugada de tanto mirarla.");
+                    UIManager.Instance.Message(Loc.T("photo.done"));
             }
         }
 

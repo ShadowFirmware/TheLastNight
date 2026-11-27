@@ -19,7 +19,7 @@ namespace TheLastNight
             }
         }
 
-        public string Prompt(PlayerInteractor player) => underBed ? "E - Esconderse debajo de la cama" : "E - Esconderse en el ropero";
+        public string Prompt(PlayerInteractor player) => underBed ? Loc.T("hide.bed") : Loc.T("hide.wardrobe");
 
         public void Interact(PlayerInteractor player) => player.Controller.Hide(this);
     }

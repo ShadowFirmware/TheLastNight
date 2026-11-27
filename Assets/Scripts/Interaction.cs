@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 
 namespace TheLastNight
 {
@@ -9,17 +8,9 @@ namespace TheLastNight
         void Interact(PlayerInteractor player);
     }
 
+    /// <summary>A key's name in the player's language, without article ("llave del sótano", "cellar key").</summary>
     public static class KeyNames
     {
-        static readonly Dictionary<string, string> Names = new Dictionary<string, string>
-        {
-            { "Despacho", "llave del despacho" },
-            { "Sotano", "llave del sótano" },
-            { "Nino", "llave del cuarto del niño" },
-            { "Atico", "llave del ático" },
-            { "Reja", "llave de la reja" },
-        };
-
-        public static string Get(string id) => Names.TryGetValue(id, out var n) ? n : "llave " + id;
+        public static string Get(string id) => Loc.T("keyname." + id, null) ?? Loc.F("keyname.other", id);
     }
 }

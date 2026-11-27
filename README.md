@@ -15,13 +15,14 @@ Esta noche Tomás vuelve a la mansión Albarrán: tiene que descubrir qué le pa
 1. [Cómo jugar](#cómo-jugar)
 2. [Requisitos](#requisitos)
 3. [Funcionalidades](#funcionalidades)
-4. [Juego completo y demo](#juego-completo-y-demo)
-5. [Abrir el proyecto en Unity](#abrir-el-proyecto-en-unity)
-6. [Compilar](#compilar)
-7. [Pruebas automáticas](#pruebas-automáticas)
-8. [Cómo está hecho el contenido](#cómo-está-hecho-el-contenido)
-9. [Estructura del repositorio](#estructura-del-repositorio)
-10. [Créditos y licencias](#créditos-y-licencias)
+4. [Idiomas](#idiomas)
+5. [Juego completo y demo](#juego-completo-y-demo)
+6. [Abrir el proyecto en Unity](#abrir-el-proyecto-en-unity)
+7. [Compilar](#compilar)
+8. [Pruebas automáticas](#pruebas-automáticas)
+9. [Cómo está hecho el contenido](#cómo-está-hecho-el-contenido)
+10. [Estructura del repositorio](#estructura-del-repositorio)
+11. [Créditos y licencias](#créditos-y-licencias)
 
 ---
 
@@ -125,6 +126,27 @@ Idioma: español. Plataforma: solo Windows.
 - Guardado automático en cada avance (llave, recuerdo, documento, puerta abierta, inventario); **Continuar** retoma la partida.
 - Menú principal sobre el jardín, pausa, opciones, controles reasignables, «Cómo jugar» y créditos.
 - Aviso de audífonos y advertencia de contenido al abrir el juego.
+- **Cuatro idiomas**: español, inglés, portugués (Brasil) y francés (ver [Idiomas](#idiomas)).
+
+---
+
+## Idiomas
+
+El juego está en **español, English, Português y Français**. La primera vez elige el idioma del sistema (español, portugués o francés; cualquier otro, inglés) y se cambia en **Opciones → Idioma** (se recuerda). Con `-idioma en` (o `es`, `pt`, `fr`) al abrir el .exe se fuerza uno.
+
+Todo texto que lee el jugador sale de `Assets/Scripts/Core/Loc.cs`, que lo busca en:
+
+| Qué | Español | Otros idiomas |
+|---|---|---|
+| Interfaz (menús, avisos, consejos, HUD) | `Resources/Idiomas/es.txt` | `en.txt`, `pt.txt`, `fr.txt` |
+| Historia (intro, recuerdos, documentos, finales) | `Resources/Historia.json` | `Historia_en.json`, `Historia_pt.json`, `Historia_fr.json` |
+| Créditos | `Resources/Creditos.txt` | `Creditos_en.txt`, `Creditos_pt.txt`, `Creditos_fr.txt` |
+
+Los archivos de interfaz tienen una línea `clave = texto` por texto; `{0}`, `{1}` los rellena el juego y `\n` es un salto de línea. Si a un idioma le falta una línea, se muestra la española. **Al cambiar un texto en español, cámbialo también en los otros tres** (créditos incluidos) y corre la prueba de idiomas.
+
+Para agregar otro idioma: copiar `es.txt`, `Historia.json` y `Creditos.txt` con el sufijo nuevo, traducirlos y añadir el código y su nombre a `Loc.Codes` / `Loc.Names`.
+
+No se traducen: las ilustraciones de los documentos (el periódico y las cartas tienen texto en español dibujado, pero su texto completo aparece traducido debajo) y las voces de Lucía (solo en el juego completo).
 
 ---
 
@@ -171,6 +193,7 @@ Paquetes principales: Universal Render Pipeline 17.6, Input System 1.20 (el proy
 | Compilar DEMO para Windows | Compila el demo. |
 | Prueba automática (Play Mode) | Recorre una partida completa y verifica todo (ver abajo). |
 | Prueba automática de la DEMO (Play Mode) | Lo mismo para las reglas del demo. |
+| Prueba de idiomas | Revisa las traducciones sin jugar (ver abajo). |
 
 La escena **no se edita a mano**: se genera. Los cambios de distribución se hacen en Blender y se vuelve a armar la escena (ver [Cómo está hecho el contenido](#cómo-está-hecho-el-contenido)).
 
@@ -223,7 +246,7 @@ TheLastNight.exe -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -cap
 
 ## Pruebas automáticas
 
-`Assets/Editor/SmokeTest.cs` juega una partida dentro del editor y registra `PASS`/`FAIL` por cada comprobación (86 en el juego completo y 18 en el demo). Termina con `RESULTADO: OK` o `FALLÓ` y en modo batch sale con código 0 o 1.
+`Assets/Editor/SmokeTest.cs` juega una partida dentro del editor y registra `PASS`/`FAIL` por cada comprobación (86 en el juego completo y 19 en el demo). Termina con `RESULTADO: OK` o `FALLÓ` y en modo batch sale con código 0 o 1.
 
 ```
 Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.SmokeTest.Run      -logFile smoke.log
@@ -241,7 +264,13 @@ Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.Smok
 - espejos, pasos según la superficie, voces de Lucía, grabaciones de sonido;
 - los tres caminos que terminan la partida: escapar («La verdad»), cordura en cero y ser atrapado, con la animación de muerte (posición, huesos y cámara verificados).
 
-**Demo (`RunDemo`)** comprueba que pide exactamente los 4 recuerdos y 4 documentos de los dos pisos, que el ático, el sótano y el mausoleo **no se pueden cruzar caminando**, que no aparece la llave del sótano, que no hay voz de Lucía y que reunirlo todo termina en «FIN DE LA DEMO».
+**Demo (`RunDemo`)** comprueba que pide exactamente los 4 recuerdos y 4 documentos de los dos pisos, que el ático, el sótano y el mausoleo **no se pueden cruzar caminando**, que no aparece la llave del sótano, que no hay voz de Lucía, que los avisos cambian al pasar a inglés y que reunirlo todo termina en «FIN DE LA DEMO».
+
+**Idiomas (`LanguageTest`)**, sin entrar a Play Mode: que los cuatro idiomas tengan las mismas líneas, con los mismos huecos `{0}`, avisos `E - ` y etiquetas de formato; que exista cada línea que pide el código; que cada historia traducida tenga los mismos recuerdos, documentos y finales; que haya créditos por idioma, y que las fuentes del juego tengan **todas las letras** usadas (lee el mapa de caracteres del .ttf; Unity no detecta las que faltan).
+
+```
+Unity.exe -batchmode -quit -projectPath . -executeMethod TheLastNight.EditorTools.LanguageTest.Run -logFile idiomas.log
+```
 
 Además, al armar la escena, `SceneBuilder` verifica con el NavMesh qué llaves, objetos y escondites se alcanzan desde la entrada y avisa de lo que no.
 
@@ -287,7 +316,7 @@ Assets/
     Diagnostics/    capturas automáticas (-capturaUI)
     FirstPersonController, PlayerInteractor, Inventory, Door, HidingSpot…
   Editor/           SceneBuilder (arma las escenas), BuildTools, SmokeTest, CoverArt
-  Resources/        Historia.json (textos), Creditos.txt, imágenes, íconos, sonidos, voces, fuentes
+  Resources/        Historia*.json (historia), Creditos*.txt, Idiomas/ (interfaz), imágenes, íconos, sonidos, voces, fuentes
   Models/           mansión, casa antigua y criatura (exportados de Blender)
   Scenes/           Mansion.unity (juego), Casa.unity (prueba)
   Art/              ícono y portada
@@ -299,7 +328,7 @@ Tools/
   Referencias/      modelos de referencia del equipo (no se usan en el juego)
 ```
 
-Para cambiar los textos de la historia basta con editar `Assets/Resources/Historia.json`; los créditos están en `Assets/Resources/Creditos.txt`.
+Para cambiar los textos de la historia basta con editar `Assets/Resources/Historia.json` (y sus traducciones `Historia_en/pt/fr.json`); los créditos están en `Assets/Resources/Creditos.txt` (y `Creditos_en/pt/fr.txt`). Ver [Idiomas](#idiomas).
 
 ---
 

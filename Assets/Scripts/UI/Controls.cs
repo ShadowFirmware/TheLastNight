@@ -31,24 +31,10 @@ namespace TheLastNight
 
         public static readonly GameAction[] All = (GameAction[])Enum.GetValues(typeof(GameAction));
 
-        public static string Label(GameAction a) => a switch
-        {
-            GameAction.Adelante => "Avanzar",
-            GameAction.Atras => "Retroceder",
-            GameAction.Izquierda => "Izquierda",
-            GameAction.Derecha => "Derecha",
-            GameAction.Correr => "Correr (mantener)",
-            GameAction.Agacharse => "Agacharse (alternar)",
-            GameAction.AgacharseMantener => "Agacharse (mantener)",
-            GameAction.Saltar => "Saltar",
-            GameAction.Interactuar => "Interactuar",
-            GameAction.UsarObjeto => "Usar objeto del inventario",
-            GameAction.FotoLucia => "Mirar la foto de Lucía",
-            GameAction.Espacio1 => "Espacio 1 del inventario",
-            GameAction.Espacio2 => "Espacio 2 del inventario",
-            GameAction.Espacio3 => "Espacio 3 del inventario",
-            _ => "Espacio 4 del inventario",
-        };
+        /// <summary>The action's name in the player's language (Resources/Idiomas: action.&lt;name&gt;).</summary>
+        public static string Label(GameAction a) => a >= GameAction.Espacio1
+            ? Loc.F("action.slot", a - GameAction.Espacio1 + 1)
+            : Loc.T("action." + a);
 
         static Key[] Current
         {
@@ -124,20 +110,21 @@ namespace TheLastNight
         {
             switch (key)
             {
-                case Key.Space: return "Espacio";
-                case Key.LeftShift: return "Shift izq.";
-                case Key.RightShift: return "Shift der.";
-                case Key.LeftCtrl: return "Ctrl izq.";
-                case Key.RightCtrl: return "Ctrl der.";
-                case Key.LeftAlt: return "Alt izq.";
-                case Key.RightAlt: return "Alt der.";
-                case Key.Tab: return "Tab";
-                case Key.Enter: return "Enter";
-                case Key.Backspace: return "Retroceso";
-                case Key.UpArrow: return "Flecha ↑";
-                case Key.DownArrow: return "Flecha ↓";
-                case Key.LeftArrow: return "Flecha ←";
-                case Key.RightArrow: return "Flecha →";
+                case Key.Space:
+                case Key.LeftShift:
+                case Key.RightShift:
+                case Key.LeftCtrl:
+                case Key.RightCtrl:
+                case Key.LeftAlt:
+                case Key.RightAlt:
+                case Key.Tab:
+                case Key.Enter:
+                case Key.Backspace:
+                case Key.UpArrow:
+                case Key.DownArrow:
+                case Key.LeftArrow:
+                case Key.RightArrow:
+                    return Loc.T("key." + key);
             }
             var kb = Keyboard.current;
             string shown = kb != null ? kb[key].displayName : null;

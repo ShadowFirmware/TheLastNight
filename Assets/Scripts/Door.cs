@@ -57,17 +57,17 @@ namespace TheLastNight
         public string Prompt(PlayerInteractor player)
         {
             if (DemoClosed)
-                return $"{demoArea} · Disponible en el juego completo";
+                return Loc.F("door.demo", Loc.T("area." + demoArea));
             if (Locked)
-                return player.HasKey(keyId) ? $"E - Abrir con la {KeyNames.Get(keyId)}" : $"Cerrada con llave (necesitas la {KeyNames.Get(keyId)})";
-            return IsOpen ? "E - Cerrar" : "E - Abrir";
+                return player.HasKey(keyId) ? Loc.F("door.openWith", KeyNames.Get(keyId)) : Loc.F("door.locked", KeyNames.Get(keyId));
+            return IsOpen ? Loc.T("door.close") : Loc.T("door.open");
         }
 
         public void Interact(PlayerInteractor player)
         {
             if (DemoClosed)
             {
-                player.Message($"No cede: está atrancada. {demoArea} estará disponible en el juego completo.", 4f);
+                player.Message(Loc.F("door.demoMsg", Loc.T("area." + demoArea)), 4f);
                 PlaySound(Sound.PuertaTrabada, 0.7f);
                 return;
             }
@@ -75,11 +75,11 @@ namespace TheLastNight
             {
                 if (!player.HasKey(keyId))
                 {
-                    player.Message("Está cerrada con llave.");
+                    player.Message(Loc.T("door.lockedMsg"));
                     PlaySound(Sound.PuertaTrabada, 0.7f);   // the handle rattles, it won't give
                     return;
                 }
-                player.Message($"Usaste la {KeyNames.Get(keyId)}.");
+                player.Message(Loc.F("door.used", KeyNames.Get(keyId)));
                 Unlock();
                 GameState.Instance.MarkUnlocked(name);
             }

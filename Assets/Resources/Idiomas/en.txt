@@ -1,0 +1,205 @@
+# THE LAST NIGHT — interface texts in ENGLISH. Same keys as es.txt (see the notes there).
+
+# ---------------------------------------------------------------- main menu
+menu.subtitle = The Albarrán Mansion
+menu.demo = DEMO
+menu.continue = Continue
+menu.new = New game
+menu.options = Options
+menu.credits = Credits
+menu.quit = Quit
+menu.footer = v{0}   ·   Wear headphones.
+
+notice.title = WEAR HEADPHONES
+notice.body = For the best experience, play with headphones\nin a dark room.
+notice.warning = This game contains horror, violence, blood and intense sounds.
+notice.continue = Press any key to continue
+
+confirm.text = Start over?\nYour saved game will be lost.
+confirm.yes = Yes, start over
+confirm.cancel = Cancel
+
+# ---------------------------------------------------------------- pause
+pause.title = PAUSED
+pause.objective = Objective: {0}
+pause.resume = Resume
+pause.howto = How to play
+pause.menu = Back to menu
+pause.quit = Quit game
+pause.saved = Your progress is saved with every key, memory and document.
+
+# ---------------------------------------------------------------- options
+options.title = Options
+options.sensitivity = Mouse sensitivity
+options.volume = Volume
+options.brightness = Brightness
+options.invert = Invert Y axis
+options.fullscreen = Fullscreen
+options.hints = Beginner tips
+options.quality = Graphics quality
+options.language = Language
+options.controls = Controls
+quality.Mobile = Low
+quality.PC = High
+common.back = Back
+common.yes = Yes
+common.no = No
+
+# ---------------------------------------------------------------- controls
+controls.title = Controls
+controls.waiting = Press the new key for «{0}»   ·   Esc cancels
+controls.help = Click a key to change it. If it was already in use, the two are swapped.
+controls.wheel = Change slot
+controls.wheelKey = Mouse wheel
+controls.pause = Pause / back
+controls.reset = Restore defaults
+controls.default = default: {0}
+
+action.Adelante = Move forward
+action.Atras = Move back
+action.Izquierda = Left
+action.Derecha = Right
+action.Correr = Run (hold)
+action.Agacharse = Crouch (toggle)
+action.AgacharseMantener = Crouch (hold)
+action.Saltar = Jump
+action.Interactuar = Interact
+action.UsarObjeto = Use inventory item
+action.FotoLucia = Look at Lucía's photo
+action.slot = Inventory slot {0}
+
+key.Space = Space
+key.LeftShift = Left Shift
+key.RightShift = Right Shift
+key.LeftCtrl = Left Ctrl
+key.RightCtrl = Right Ctrl
+key.LeftAlt = Left Alt
+key.RightAlt = Right Alt
+key.Tab = Tab
+key.Enter = Enter
+key.Backspace = Backspace
+key.UpArrow = Up Arrow
+key.DownArrow = Down Arrow
+key.LeftArrow = Left Arrow
+key.RightArrow = Right Arrow
+
+# ---------------------------------------------------------------- how to play
+howto.title = How to play
+howto.heading = HOW TO PLAY
+howto.goal = <b>YOUR GOAL</b>\nFind out what happened to Lucía and get out of the mansion alive.
+howto.memories = •  Find <b>Lucía's 6 memories</b> (they glow <color=#8fb4ff>blue</color>). Each one tells part of the story... and wakes the creature a little more.
+howto.memories.demo = •  Find <b>Lucía's memories</b> (they glow <color=#8fb4ff>blue</color>) on the ground and first floors. Each one wakes the creature a little more.
+howto.keys = •  <b>Keys</b> (<color=#ffe14d>yellow</color>) open new parts of the house.
+howto.documents = •  <b>Documents</b> (<color=#ff9640>orange</color>) reveal the whole truth.
+howto.escape = •  Escape through the <b>garden gate</b> once you have its key. What you have uncovered decides your ending.
+howto.demo = •  <b>DEMO:</b> you can explore the ground floor, the first floor and the garden. Find all their memories and documents to finish it.
+howto.survive = <b>SURVIVING</b>
+howto.hide = •  If the creature shows up, get away and <b>hide</b> in a wardrobe or under a bed {0}. If it sees you go in, it will find you.
+howto.sanity = •  Your <b>sanity</b> drops in the dark and near the creature. If it reaches zero, the house wins.
+howto.resources = •  Medicine, candles and photos of Lucía (<color=#66ff70>green</color>) restore it: keep them and use them with {0}.
+howto.run = •  Running makes noise. She hears.
+howto.controls = <b>CONTROLS</b>
+howto.line1 = {0}{1}{2}{3} move   {4} run   {5} crouch   {6} jump
+howto.line2 = {0} take, read, open, hide   {1} use the chosen item
+howto.line3 = {0}-{1} or the wheel: choose an item   {2} look at Lucía's photo   [Esc] pause
+
+# ---------------------------------------------------------------- objectives
+goal.useKey = Use the {0} on its door.
+goal.demo = Find the memories and documents in the house ({0}/{1}). Keys open new areas.
+goal.demoDone = You found everything. The house falls silent...
+goal.everything = You know everything. Escape through the garden gate... or open Lucía's coffin in the crypt.
+goal.missingMemories = You can escape through the garden gate now, but some of Lucía's memories are missing ({0}/{1}).
+goal.missingDocuments = Escape through the garden gate. You are missing documents to learn the whole truth.
+goal.start = Explore the mansion and find Lucía's memories (they glow blue).
+goal.memories = Find Lucía's memories ({0}/{1}). Keys open new areas.
+goal.gateKey = You have all 6 memories. Find the gate key to get out.
+
+# ---------------------------------------------------------------- tips
+tip.objective = New objective: {0}
+tip.puerta = This door is locked. Keys glow yellow; with the right key it opens on its own.
+tip.brillo = You can interact with what you point at: [{0}]. The glow tells you what it is: blue a memory, orange a document, yellow a key, green something that helps you.
+tip.inventario = It went into your inventory. Pick the slot with {0}-{1} or the wheel, and use it with [{2}].
+tip.cordura = Your sanity is dropping (bottom left). Darkness and the creature drain it; candles, medicine and photos of Lucía restore it with [{0}].
+tip.criatura = Something is in the house with you. Don't stand there staring: get away and hide in a wardrobe or under a bed with [{0}].
+tip.llave = You found a key: it shows up in your list, top left. Go to its door and open it.
+tip.recuerdo = Every memory of Lucía you find wakes her a little more. After taking one, be ready to run.
+tip.escondite = While you hide it can't find you... unless it saw you go in. You can look around and come out with [{0}].
+
+# ---------------------------------------------------------------- in-game screen
+hud.progress = Memories {0}/{1}     Documents {2}/{3}
+hud.objective = Objective: {0}
+hud.keys = Keys:
+hud.sanity = Sanity · {0}
+hud.candle = candle lit ({0} s)
+hud.tip = TIP
+hud.photo = Looking at Lucía...
+hud.use = [{0}] use · {1}
+read.showAll = show all
+read.continue = continue
+end.menu = [Enter]  back to menu
+end.store = [Space]  open the game's page
+game.continued = Game continued from the last checkpoint.
+
+sanity.Estable = stable
+sanity.Ansiedad = anxiety
+sanity.Alteracion = distress
+sanity.Alucinacion = hallucination
+
+# ---------------------------------------------------------------- items
+item.Medicamento = Medicine
+item.Fotografia = Photo of Lucía
+item.Vela = Candle
+item.short.Medicamento = Pills
+item.short.Fotografia = Photo
+item.short.Vela = Candle
+pickup.prompt.Medicamento = E - Take the medicine
+pickup.prompt.Fotografia = E - Take the photo of Lucía
+pickup.prompt.Vela = E - Take the candle
+pickup.got.Medicamento = Mom's pills. You keep them for when you need them.
+pickup.got.Fotografia = A photo of Lucía. You put it in your pocket.
+pickup.got.Vela = A candle and some matches. You keep them.
+pickup.full = {0} · Your pockets are full
+pickup.noRoom = You can't carry anything else. Use something before taking this.
+use.notNeeded = You don't need it yet. Better to keep it.
+use.pills = Mom's pills. Your hands stop shaking.
+use.candleLit = You already have a candle lit.
+use.candle = You light the candle. The flame doesn't give much light, but the fear weighs less.
+photo.none = You don't have any photo of Lucía.
+photo.done = Lucía, smiling with a missing tooth. You put the photo away, creased from so much looking.
+
+# ---------------------------------------------------------------- keys and doors
+keyname.Despacho = study key
+keyname.Sotano = cellar key
+keyname.Nino = boy's room key
+keyname.Atico = attic key
+keyname.Reja = gate key
+keyname.other = key {0}
+key.take = E - Take the {0}
+key.found = You found the {0}.
+door.open = E - Open
+door.close = E - Close
+door.openWith = E - Open with the {0}
+door.locked = Locked (you need the {0})
+door.lockedMsg = It's locked.
+door.used = You used the {0}.
+door.demo = {0} · Available in the full game
+door.demoMsg = It won't budge: it's barred. {0} will be available in the full game.
+barrier.msg = Boards nailed tight. {0} will be available in the full game.
+area.sotano = The cellar
+area.cripta = The mausoleum's crypt
+area.atico = The attic
+
+# ---------------------------------------------------------------- other things in the house
+hide.bed = E - Hide under the bed
+hide.wardrobe = E - Hide in the wardrobe
+hide.exit = E - Leave the hiding place
+coffin.open = E - Open Lucía's coffin
+coffin.notYet = «LUCÍA ALBARRÁN · 1988–1996». The lid is loose... you don't know enough yet.
+music.playing = The music box is playing...
+music.loose = The spring is slack. Wait a little.
+music.wind = E - Wind up the music box
+music.msg = Lucía's lullaby. Something in the house is listening to it too.
+story.examine = E - Examine: {0}
+story.read = E - Read: {0}
+story.seeAgain = E - Look again: {0}
+story.readAgain = E - Read again: {0}

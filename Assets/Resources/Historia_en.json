@@ -1,0 +1,96 @@
+{
+ "intro": "You haven't set foot in the Albarrán mansion for twenty years. You were twelve when they sent you to boarding school, the same week they buried your sister Lucía.\n\nThis morning a letter arrived with no sender, written in a little girl's handwriting:\n\n“Tomi, come home. I'm waiting for you.”\n\nWASD move · Shift run · E interact\nThe keys open the house. The memories wake it.",
+ "amenaza": [
+  "",
+  "Something moved upstairs. The house knows you came back.",
+  "You hear a little girl laughing behind the walls.",
+  "Long steps, far too long, cross the hallway.",
+  "The lights flicker as you pass. Something is looking for you.",
+  "It isn't hiding anymore. It's hunting you.",
+  "A howl shakes the mansion. What used to be Lucía is coming for you."
+ ],
+ "entradas": [
+  {
+   "id": "foto", "tipo": "objeto", "titulo": "Family photograph",
+   "texto": "The four Albarráns on the sofa in this very room, the candles lit behind them. Dad in his waistcoat, his hand on your shoulder. You, in your Sunday suspenders. Lucía in her red dress, hugging Bunny, the stuffed toy she never let go of.\n\nMom has no face anymore. Someone scratched it out with something sharp, over and over, until the paper tore. The dark stains around the edges aren't damp.\n\nOn the back, in Dad's handwriting: “She left. We didn't.”"
+  },
+  {
+   "id": "dibujo", "tipo": "objeto", "titulo": "Lucía's drawing",
+   "texto": "“MY FAMILY”, in crayon. Dad, Mom, Tomi and Lucía holding hands under a yellow sun.\n\nLater, someone added a fifth figure in black crayon, very tall and thin, with arms that reach the ground and a mouth open from top to bottom.\n\nUnderneath, in shaky letters: “me now”."
+  },
+  {
+   "id": "vhs", "tipo": "objeto", "titulo": "VHS tape: “Lucía turns 8”",
+   "texto": "The label says 08/14/1996. You remember that party: the strawberry cake, the music box Mom gave her.\n\nYou also remember that, at sunset, you dared her to walk along the edge of the fountain.\n\nThe tape ends with water. A lot of water. And your own voice, as a boy, screaming her name."
+  },
+  {
+   "id": "carta", "tipo": "objeto", "titulo": "Elena's letter",
+   "texto": "“Julián: I can't keep watching you go down to the cellar every night. Lucía is dead. What you do down there isn't love, it's desecration.\n\nI'm taking what little is left of me. Look after Tomás, even if it's the last thing you do for this family.\n\n— Elena”\n\nIt was kept in Dad's drawer. He never opened it."
+  },
+  {
+   "id": "relicario", "tipo": "objeto", "titulo": "Lucía's locket",
+   "texto": "A silver locket holding a lock of dark brown hair. Lucía never took it off, not even to bathe.\n\nIt was on the floor of the crypt, next to an open coffin. The silk lining is torn from the inside."
+  },
+  {
+   "id": "diario", "tipo": "objeto", "titulo": "Project Lazarus journal",
+   "texto": "Last entry by Dr. Julián Albarrán:\n\n“Day 212. She no longer fits in her bed. She no longer fits in this room. Today she said 'Daddy' again, but she said it with too many teeth.\n\nI have to finish what I started.\n\nIf you are reading this, Tomás, don't let her leave the house.”"
+  },
+  {
+   "id": "periodico", "tipo": "documento", "titulo": "Newspaper clipping",
+   "texto": "EL HERALDO, August 16, 1996.\n\n“TRAGEDY AT THE ALBARRÁN MANSION. The daughter of renowned neuroscientist Julián Albarrán, honored last year for his research in neural regeneration, has drowned. The 8-year-old fell into the garden fountain during her birthday party. Her 12-year-old brother tried to pull her out of the water.”"
+  },
+  {
+   "id": "receta", "tipo": "documento", "titulo": "Elena's prescription",
+   "texto": "Clonazepam and sertraline. Double doses.\n\nIn the margin, in Mom's handwriting:\n\n“He doesn't sleep anymore. I hear him talking to someone in the cellar. And something answers.”"
+  },
+  {
+   "id": "internado", "tipo": "documento", "titulo": "Letter from the boarding school",
+   "texto": "San Gabriel Boarding School, November 1996.\n\n“Dr. Albarrán: every night your son Tomás asks about his sister and why he can't come home.”\n\nBelow it, Dad's answer, never sent:\n\n“Because if he comes back, she will recognize him.”"
+  },
+  {
+   "id": "bitacora", "tipo": "documento", "titulo": "Laboratory log, day 12",
+   "texto": "“Lazarus-4 serum combined with bone marrow from a compatible donor (T. A.). Cardiac activity after 40 minutes. The fingers moved.\n\nElena says I am a monster. Elena didn't hear her breathe.”"
+  },
+  {
+   "id": "exhumacion", "tipo": "documento", "titulo": "Exhumation record",
+   "texto": "Register of the Albarrán family crypt.\n\n“Private exhumation authorized by Dr. J. Albarrán. September 3, 1996.”\n\nThe gravedigger's note, in pencil: “He paid me triple not to ask why the girl was still warm.”"
+  },
+  {
+   "id": "renuncia", "tipo": "documento", "titulo": "The housekeeper's resignation",
+   "texto": "“Mr. Albarrán: I am leaving tonight.\n\nLittle girls don't grow two meters in a month. The thing that walks in the cellar scratches at the walls looking for the girl's room, and it cries just like she did.\n\nMay God forgive you.\n\n— Rosa”"
+  },
+  {
+   "id": "grabacion", "tipo": "documento", "titulo": "Last transcribed recording",
+   "texto": "Typewritten transcript, last page:\n\n“It isn't Lucía. But it has her laugh, and it calls me Daddy. I used Tomás's marrow because it was the only match, and now it looks for him. It smells him on his old clothes, on his toys.\n\nIf he ever comes back, it will recognize him, the way I never recognized what I had done.\n\nI've locked myself up here. I can hear its nails on the stairs.”"
+  },
+  {
+   "id": "nota_julian", "tipo": "documento", "titulo": "Julián's note",
+   "texto": "A crumpled paper in the skeleton's hand, beneath the mausoleum. The handwriting barely holds together:\n\n“I don't know what day it is. It stopped scratching at the stairs and I went down with the last dose of sedative. It was waiting for me.\n\nIt didn't kill me. It dragged me down here, into its cage, and stroked my face with those hands that aren't hers anymore. It hummed the music box song. Then it tore out the bars as if they had never been any use, and went to look for you.\n\nI can't feel my legs anymore. I'll stay here, where I kept her locked up. It's only fair.\n\nTomás: it doesn't hate you. It misses you. That's worse.\n\nForgive me. — J.”"
+  }
+ ],
+ "finales": [
+  {
+   "id": "final_escape", "tipo": "final", "titulo": "ESCAPE",
+   "texto": "You push the rusty gate open and run without looking back.\n\nIn a first-floor window, a figure far too tall presses its hands against the glass.\n\nYou will never know what your father brought back. But that night, and every night after, something scrapes at the door of your apartment.\n\nAnd calls you Tomi."
+  },
+  {
+   "id": "final_verdad", "tipo": "final", "titulo": "THE TRUTH",
+   "texto": "You leave the mansion with your father's papers pressed to your chest.\n\nNow you know everything: the fountain, the Lazarus serum, your own marrow running inside that thing. Mom didn't run from Dad. She ran from what was growing in the cellar.\n\nBehind you, the gate closes by itself.\n\nSome truths don't let you go. They only let you out."
+  },
+  {
+   "id": "final_mansion", "tipo": "final", "titulo": "THE MANSION",
+   "texto": "You open Lucía's empty coffin and leave inside it the photo, the drawing and the locket.\n\nThe footsteps stop behind you. You don't run.\n\nThe creature leans down, enormous, and rests its misshapen forehead on your shoulder, the way Lucía did when storms frightened her.\n\n“Tomi”, it says, with too many teeth.\n\nOutside, dawn breaks. No one ever sees Tomás Albarrán again. In town they say the mansion is finally silent."
+  },
+  {
+   "id": "final_mansion_muerte", "tipo": "final", "titulo": "THE MANSION",
+   "texto": "A claw far too long pierces your chest and lifts you off the floor. You scream until the blood won't let you.\n\nThe last thing you see is its jaws opening in front of your face. The last thing you hear, through the crunching, is a voice imitating your sister's:\n\n“Tomi... you're not leaving anymore.”\n\nNo one ever sees Tomás Albarrán again. In town they say that, some nights, two children can be heard laughing in the mansion."
+  },
+  {
+   "id": "final_mansion_locura", "tipo": "final", "titulo": "THE MANSION",
+   "texto": "The walls breathe. Lucía's laughter comes from everywhere and nowhere.\n\nYou sit down on the hallway floor and count to a hundred, like when she hid and you had to find her.\n\nWhen the creature arrives, you aren't afraid anymore. You have nothing left.\n\nNo one ever sees Tomás Albarrán again. The mansion, at last, has its whole family."
+  },
+  {
+   "id": "final_demo", "tipo": "final", "titulo": "END OF THE DEMO",
+   "texto": "Beneath your feet, something scratches at the cellar stairs. Up in the attic, a door locked from the inside waits for its key.\n\nLucía is still waiting for you.\n\nTHANK YOU FOR PLAYING THE DEMO OF THE LAST NIGHT.\n\nThe cellar, the attic, the crypt and the truth about Lucía are waiting for you in the full game.\n\nIf you enjoyed it, support us with a donation: you'll help us finish the game and bring it to Steam.\n\n— AXOLOTL"
+  }
+ ]
+}

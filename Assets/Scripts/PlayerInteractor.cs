@@ -19,6 +19,8 @@ namespace TheLastNight
         public FirstPersonController Controller { get; private set; }
         /// <summary>Pointing at something in the house this frame (E acts on it rather than on the inventory).</summary>
         public bool HasTarget { get; private set; }
+        /// <summary>What the crosshair is on this frame (null when nothing).</summary>
+        public IInteractable Target { get; private set; }
 
         static readonly Collider[] Nearby = new Collider[96];
         static readonly RaycastHit[] Hits = new RaycastHit[32];
@@ -41,12 +43,13 @@ namespace TheLastNight
             var ui = UIManager.Instance;
             string prompt = null;
             HasTarget = false;
+            Target = null;
             var keyboard = Keyboard.current;
             if (keyboard != null && !GameManager.IsBusy && (ui == null || (!ui.BlocksInput && !ui.JustClosed)))
             {
                 if (Controller.IsHidden)
                 {
-                    prompt = "E - Salir del escondite";   // shown with the bound key (Controls.Localize)
+                    prompt = Loc.T("hide.exit");   // shown with the bound key (Controls.Localize)
                     if (Controls.Pressed(GameAction.Interactuar))
                         Controller.Unhide();
                 }
@@ -58,6 +61,7 @@ namespace TheLastNight
                 {
                     var target = FindTarget(new Ray(viewCamera.transform.position, viewCamera.transform.forward));
                     HasTarget = target != null;
+                    Target = target;
                     if (target != null)
                     {
                         prompt = target.Prompt(this);

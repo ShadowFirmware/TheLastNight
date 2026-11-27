@@ -9,8 +9,8 @@ namespace TheLastNight
         {
             var endings = EndingManager.Instance;
             if (endings != null && endings.KnowsEverything)
-                return "E - Abrir el ataúd de Lucía";
-            return "«LUCÍA ALBARRÁN · 1988–1996». La tapa está suelta... todavía no sabes lo suficiente.";
+                return Loc.T("coffin.open");
+            return Loc.T("coffin.notYet");
         }
 
         public void Interact(PlayerInteractor player)

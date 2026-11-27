@@ -18,9 +18,9 @@ namespace TheLastNight
 
         public string Prompt(PlayerInteractor player)
         {
-            if (playing != null) return "La caja musical está sonando...";
-            if (Time.time < readyAt) return "La cuerda está floja. Espera un poco.";
-            return "E - Darle cuerda a la caja musical";
+            if (playing != null) return Loc.T("music.playing");
+            if (Time.time < readyAt) return Loc.T("music.loose");
+            return Loc.T("music.wind");
         }
 
         public void Interact(PlayerInteractor player)
@@ -29,7 +29,7 @@ namespace TheLastNight
                 return;
             playing = AudioManager.Instance.PlayAt(Sound.CajaMusical, transform.position, 0.9f);
             readyAt = Time.time + cooldown;
-            UIManager.Instance.Message("La canción de cuna de Lucía. Algo en la casa también la está escuchando.");
+            UIManager.Instance.Message(Loc.T("music.msg"));
             if (LuciaVoices.Instance != null)   // she giggles along
                 LuciaVoices.Instance.Say("risa", transform.position + Vector3.up * 0.4f, 0.8f);
         }

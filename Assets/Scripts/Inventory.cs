@@ -30,20 +30,10 @@ namespace TheLastNight
         public int Count(ResourceType type) => slots.Count(s => s == type);
         public ResourceType? SelectedItem => Selected >= 0 ? slots[Selected] : null;
 
-        public static string NameOf(ResourceType type) => type switch
-        {
-            ResourceType.Medicamento => "Medicamento",
-            ResourceType.Fotografia => "Foto de Lucía",
-            _ => "Vela",
-        };
+        public static string NameOf(ResourceType type) => Loc.T("item." + type);
 
         /// <summary>Fits under the icon in a slot.</summary>
-        public static string ShortName(ResourceType type) => type switch
-        {
-            ResourceType.Medicamento => "Pastillas",
-            ResourceType.Fotografia => "Foto",
-            _ => "Vela",
-        };
+        public static string ShortName(ResourceType type) => Loc.T("item.short." + type);
 
         /// <summary>Put an item in the first free slot; false when all four are taken.</summary>
         public bool TryAdd(ResourceType type)
@@ -82,21 +72,21 @@ namespace TheLastNight
                 case ResourceType.Medicamento:
                     if (sanity != null && sanity.Value >= 99f)
                     {
-                        ui?.Message("Todavía no lo necesitas. Mejor guardarlo.");
+                        ui?.Message(Loc.T("use.notNeeded"));
                         return false;
                     }
                     sanity?.Change(ResourcePickup.MedicineAmount);
-                    ui?.Message("Las pastillas de mamá. El temblor de las manos se calma.");
+                    ui?.Message(Loc.T("use.pills"));
                     Remove(item.Value);
                     break;
                 case ResourceType.Vela:
                     if (sanity != null && sanity.CandleActive)
                     {
-                        ui?.Message("Ya tienes una vela encendida.");
+                        ui?.Message(Loc.T("use.candleLit"));
                         return false;
                     }
                     sanity?.LightCandle(ResourcePickup.CandleSeconds, ResourcePickup.CandleRecoverPerSecond, ResourcePickup.CandleLossMultiplier);
-                    ui?.Message("Enciendes la vela. La llama no da mucha luz, pero el miedo pesa menos.");
+                    ui?.Message(Loc.T("use.candle"));
                     Remove(item.Value);
                     break;
                 default:   // the photo is spent only once you have looked at it long enough (PhotoController)

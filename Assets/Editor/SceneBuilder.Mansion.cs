@@ -217,7 +217,7 @@ namespace TheLastNight.EditorTools
                 b.transform.rotation = Quaternion.Euler(0f, alongX ? 0f : 90f, 0f);   // local X runs across the doorway
                 var box = b.AddComponent<BoxCollider>();
                 box.size = new Vector3(1.6f, 2.5f, 0.5f);
-                b.AddComponent<DemoBarrier>().area = "El ático";
+                b.AddComponent<DemoBarrier>().area = "atico";
                 var obstacle = b.AddComponent<NavMeshObstacle>();
                 obstacle.shape = NavMeshObstacleShape.Box;
                 obstacle.size = box.size;
@@ -550,9 +550,9 @@ namespace TheLastNight.EditorTools
             // underground closed: you can go down the steps, but not through
             Vector3 p = t.position;
             if (name.StartsWith("Puerta__Sotano_") && p.x > 20.5f && p.x < 25.5f && p.z > 12.4f && p.z < 21.6f)
-                door.demoArea = "El sótano";
+                door.demoArea = "sotano";
             else if (name.StartsWith("Puerta__Mausoleo"))
-                door.demoArea = "La cripta del mausoleo";
+                door.demoArea = "cripta";
             t.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
             if (door.keyId != null || door.demoArea != null)
             {

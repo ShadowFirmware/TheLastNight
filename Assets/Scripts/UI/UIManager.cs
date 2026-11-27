@@ -207,7 +207,8 @@ namespace TheLastNight
 
             bool inMenu = GameManager.Instance != null && GameManager.Instance.Phase == GamePhase.Menu;
             bool dying = GameManager.Instance != null && GameManager.Instance.Phase == GamePhase.Capture;
-            if (ending == null && !inMenu && !dying)
+            bool menuPage = MenuManager.Instance != null && MenuManager.Instance.IsOpen;   // pause, options...: they cover the HUD
+            if (ending == null && !inMenu && !dying && !menuPage)
                 DrawHud(w, h);
             if (blood > 0.001f && ending == null)
                 DrawBlood(w, h);
@@ -252,13 +253,13 @@ namespace TheLastNight
             var state = GameState.Instance;
             if (state != null)
             {
-                string keys = state.Keys.Count > 0 ? "\nLlaves:\n" + string.Join("\n", state.Keys.Select(k => "  • " + KeyNames.Get(k))) : "";
+                string keys = state.Keys.Count > 0 ? "\n" + Loc.T("hud.keys") + "\n" + string.Join("\n", state.Keys.Select(k => "  • " + KeyNames.Get(k))) : "";
                 string goal = Guide.Objective();
                 Shadowed(new Rect(30, 24, 760, 420),
                     (Edition.IsDemo && DemoMode.Instance != null   // the demo counts only what its two floors hold
-                        ? $"Recuerdos {DemoMode.Instance.FoundOf("objeto")}/{DemoMode.Instance.TotalOf("objeto")}     Documentos {DemoMode.Instance.FoundOf("documento")}/{DemoMode.Instance.TotalOf("documento")}"
-                        : $"Recuerdos {state.Objects.Count}/{GameState.MainObjects}     Documentos {state.Documents.Count}/{state.TotalDocuments}")
-                    + (string.IsNullOrEmpty(goal) ? "" : $"\n<color=#d8c79b>Objetivo: {goal}</color>") + keys, small);
+                        ? Loc.F("hud.progress", DemoMode.Instance.FoundOf("objeto"), DemoMode.Instance.TotalOf("objeto"), DemoMode.Instance.FoundOf("documento"), DemoMode.Instance.TotalOf("documento"))
+                        : Loc.F("hud.progress", state.Objects.Count, GameState.MainObjects, state.Documents.Count, state.TotalDocuments))
+                    + (string.IsNullOrEmpty(goal) ? "" : "\n<color=#d8c79b>" + Loc.F("hud.objective", goal) + "</color>") + keys, small);
             }
             DrawHint(w);
             DrawInventory(w, h);
@@ -273,8 +274,8 @@ namespace TheLastNight
                 GUI.color = Color.Lerp(new Color(0.6f, 0.1f, 0.15f), new Color(0.75f, 0.8f, 0.85f), v);
                 GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * v, bar.height), Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                string candle = sanity.CandleActive ? $"   ·   vela encendida ({Mathf.CeilToInt(sanity.CandleLeft)} s)" : "";
-                Shadowed(new Rect(30, h - 96, 900, 36), "Cordura · " + sanity.StageName + candle, small);
+                string candle = sanity.CandleActive ? "   ·   " + Loc.F("hud.candle", Mathf.CeilToInt(sanity.CandleLeft)) : "";
+                Shadowed(new Rect(30, h - 96, 900, 36), Loc.F("hud.sanity", sanity.StageName) + candle, small);
             }
         }
 
@@ -291,7 +292,7 @@ namespace TheLastNight
             GUI.DrawTexture(new Rect(x, y, bw, th + 64f), Texture2D.whiteTexture);
             GUI.color = new Color(0.85f, 0.7f, 0.35f, a);
             GUI.DrawTexture(new Rect(x, y, 5f, th + 64f), Texture2D.whiteTexture);
-            GUI.Label(new Rect(x + 20f, y + 10f, bw - 40f, 30f), "CONSEJO", small);
+            GUI.Label(new Rect(x + 20f, y + 10f, bw - 40f, 30f), Loc.T("hud.tip"), small);
             GUI.color = new Color(1f, 1f, 1f, a);
             GUI.Label(new Rect(x + 20f, y + 44f, bw - 40f, th), hintText, small);
             GUI.color = Color.white;
@@ -333,8 +334,8 @@ namespace TheLastNight
 
             var held = inv.SelectedItem;
             bool photoOut = PhotoController.Instance != null && PhotoController.Instance.IsOut;
-            string hintText = photoOut ? "Mirando a Lucía..."
-                : held != null ? $"[{Controls.KeyName(GameAction.UsarObjeto)}] usar · {Inventory.NameOf(held.Value)}"
+            string hintText = photoOut ? Loc.T("hud.photo")
+                : held != null ? Loc.F("hud.use", Controls.KeyName(GameAction.UsarObjeto), Inventory.NameOf(held.Value))
                 : null;
             if (hintText != null)
                 Shadowed(new Rect(0, y + size + 10, w, 34), hintText, hint);
@@ -515,7 +516,7 @@ namespace TheLastNight
             scroll = GUI.BeginScrollView(textRect, scroll, new Rect(0, 0, pw - 24, textHeight));
             GUI.Label(new Rect(0, 0, pw - 24, textHeight), readingType != null ? readingType.Visible : reading.texto, body);
             GUI.EndScrollView();
-            GUI.Label(new Rect(0, h - 70, w, 40), $"[{Controls.KeyName(GameAction.Interactuar)}]  {(readingType != null && !readingType.Done ? "mostrar todo" : "continuar")}", hint);
+            GUI.Label(new Rect(0, h - 70, w, 40), $"[{Controls.KeyName(GameAction.Interactuar)}]  {(readingType != null && !readingType.Done ? Loc.T("read.showAll") : Loc.T("read.continue"))}", hint);
             GUI.color = Color.white;
         }
 
@@ -532,9 +533,9 @@ namespace TheLastNight
             if (EndingReadyToClose)
             {
                 GUI.color = new Color(1, 1, 1, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2f));
-                GUI.Label(new Rect(0, h - 90, w, 40), $"[Enter]  volver al menú", hint);
+                GUI.Label(new Rect(0, h - 90, w, 40), Loc.T("end.menu"), hint);
                 if (Edition.IsDemo && !string.IsNullOrEmpty(Edition.StoreUrl))
-                    GUI.Label(new Rect(0, h - 140, w, 40), "[Espacio]  abrir la página del juego", hint);
+                    GUI.Label(new Rect(0, h - 140, w, 40), Loc.T("end.store"), hint);
             }
             GUI.color = Color.white;
         }

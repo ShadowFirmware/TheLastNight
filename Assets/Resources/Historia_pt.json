@@ -1,0 +1,96 @@
+{
+ "intro": "Faz vinte anos que você não pisa na mansão Albarrán. Você tinha doze anos quando te mandaram para o internato, na mesma semana em que enterraram sua irmã Lucía.\n\nHoje de manhã chegou uma carta sem remetente, escrita com letra de menina:\n\n“Tomi, volte para casa. Estou te esperando.”\n\nWASD mover-se · Shift correr · E interagir\nAs chaves abrem a casa. As lembranças a despertam.",
+ "amenaza": [
+  "",
+  "Algo se mexeu no andar de cima. A casa sabe que você voltou.",
+  "Você ouve uma risada de menina atrás das paredes.",
+  "Passos longos, longos demais, percorrem o corredor.",
+  "As luzes piscam quando você passa. Algo está te procurando.",
+  "Já não se esconde. Está te caçando.",
+  "Um urro sacode a mansão. O que foi Lucía está vindo atrás de você."
+ ],
+ "entradas": [
+  {
+   "id": "foto", "tipo": "objeto", "titulo": "Fotografia de família",
+   "texto": "Os quatro Albarrán no sofá desta mesma sala, com as velas acesas atrás. Papai de colete, com a mão no seu ombro. Você, com seus suspensórios de domingo. Lucía com seu vestido vermelho, abraçada ao Coelho, o bicho de pelúcia de que ela nunca se separava.\n\nMamãe já não tem rosto. Alguém o riscou com algo afiado, de novo e de novo, até rasgar o papel. As manchas escuras nas bordas não são de umidade.\n\nNo verso, com a letra do papai: “Ela se foi. Nós não.”"
+  },
+  {
+   "id": "dibujo", "tipo": "objeto", "titulo": "Desenho de Lucía",
+   "texto": "“MINHA FAMÍLIA”, em giz de cera. Papai, mamãe, Tomi e Lucía de mãos dadas sob um sol amarelo.\n\nDepois, alguém acrescentou com giz de cera preto uma quinta figura altíssima e magra, com braços que chegam ao chão e uma boca aberta de cima a baixo.\n\nEmbaixo, com letra trêmula: “eu agora”."
+  },
+  {
+   "id": "vhs", "tipo": "objeto", "titulo": "Fita VHS: “Lucía faz 8”",
+   "texto": "A etiqueta diz 14/08/1996. Você se lembra daquela festa: o bolo de morango, a caixinha de música que a mamãe deu para ela.\n\nVocê também se lembra de que, ao entardecer, a desafiou a andar pela borda da fonte.\n\nA fita termina com água. Muita água. E a sua própria voz, de menino, gritando o nome dela."
+  },
+  {
+   "id": "carta", "tipo": "objeto", "titulo": "Carta de Elena",
+   "texto": "“Julián: não consigo mais ver você descer ao porão toda noite. Lucía está morta. O que você faz lá embaixo não é amor, é uma profanação.\n\nLevo comigo o pouco que resta de mim. Cuide do Tomás, mesmo que seja a última coisa que você faça por esta família.\n\n— Elena”\n\nEstava guardada na gaveta do papai. Ele nunca a abriu."
+  },
+  {
+   "id": "relicario", "tipo": "objeto", "titulo": "Relicário de Lucía",
+   "texto": "Um relicário de prata com uma mecha de cabelo castanho-escuro. Lucía nunca o tirava, nem para tomar banho.\n\nEstava no chão da cripta, ao lado de um caixão aberto. O forro de seda está rasgado por dentro."
+  },
+  {
+   "id": "diario", "tipo": "objeto", "titulo": "Diário do Projeto Lázaro",
+   "texto": "Última anotação do Dr. Julián Albarrán:\n\n“Dia 212. Ela já não cabe na cama. Já não cabe neste quarto. Hoje voltou a dizer 'papai', mas disse com dentes demais.\n\nPreciso terminar o que comecei.\n\nSe você está lendo isto, Tomás, não deixe que ela saia da casa.”"
+  },
+  {
+   "id": "periodico", "tipo": "documento", "titulo": "Recorte de jornal",
+   "texto": "EL HERALDO, 16 de agosto de 1996.\n\n“TRAGÉDIA NA MANSÃO ALBARRÁN. Morre afogada a filha do célebre neurocientista Julián Albarrán, premiado no ano passado por suas pesquisas em regeneração neuronal. A menina, de 8 anos, caiu na fonte do jardim durante sua festa de aniversário. O irmão, de 12 anos, tentou tirá-la da água.”"
+  },
+  {
+   "id": "receta", "tipo": "documento", "titulo": "Receita médica de Elena",
+   "texto": "Clonazepam e sertralina. Doses dobradas.\n\nNa margem, com a letra da mamãe:\n\n“Ele já não dorme. Eu o ouço falar com alguém no porão. E algo responde.”"
+  },
+  {
+   "id": "internado", "tipo": "documento", "titulo": "Carta do internato",
+   "texto": "Internato San Gabriel, novembro de 1996.\n\n“Dr. Albarrán: seu filho Tomás pergunta todas as noites pela irmã e por que não pode voltar para casa.”\n\nEmbaixo, a resposta do papai, que ele nunca enviou:\n\n“Porque se ele voltar, ela vai reconhecê-lo.”"
+  },
+  {
+   "id": "bitacora", "tipo": "documento", "titulo": "Registro de laboratório, dia 12",
+   "texto": "“Soro Lázaro-4 combinado com medula de doador compatível (T. A.). Atividade cardíaca aos 40 minutos. Os dedos se mexeram.\n\nElena diz que eu sou um monstro. Elena não a ouviu respirar.”"
+  },
+  {
+   "id": "exhumacion", "tipo": "documento", "titulo": "Ata de exumação",
+   "texto": "Registro da cripta da família Albarrán.\n\n“Exumação particular autorizada pelo Dr. J. Albarrán. 3 de setembro de 1996.”\n\nNota do coveiro, a lápis: “Ele me pagou o triplo para eu não perguntar por que a menina ainda estava morna.”"
+  },
+  {
+   "id": "renuncia", "tipo": "documento", "titulo": "Demissão da governanta",
+   "texto": "“Senhor Albarrán: vou embora esta mesma noite.\n\nMeninas não crescem dois metros em um mês. O que anda pelo porão arranha as paredes procurando o quarto da menina, e chora igualzinho a ela.\n\nQue Deus o perdoe.\n\n— Rosa”"
+  },
+  {
+   "id": "grabacion", "tipo": "documento", "titulo": "Última gravação transcrita",
+   "texto": "Transcrição datilografada, última página:\n\n“Não é a Lucía. Mas tem a risada dela, e me chama de papai. Usei a medula do Tomás porque era a única compatível, e agora a coisa o procura. Sente o cheiro dele nas roupas velhas, nos brinquedos.\n\nSe um dia ele voltar, ela vai reconhecê-lo, como eu nunca reconheci o que tinha feito.\n\nMe tranquei aqui em cima. Ouço as unhas dela na escada.”"
+  },
+  {
+   "id": "nota_julian", "tipo": "documento", "titulo": "Bilhete de Julián",
+   "texto": "Um papel amassado na mão do esqueleto, sob o mausoléu. A letra mal se sustenta:\n\n“Não sei que dia é. Ela parou de arranhar a escada e eu desci com a última dose de sedativo. Estava me esperando.\n\nNão me matou. Me arrastou até aqui dentro, para a jaula dela, e acariciou meu rosto com essas mãos que já não são dela. Cantarolou a canção da caixinha de música. Depois arrancou as grades como se nunca tivessem servido para nada, e foi atrás de você.\n\nJá não sinto as pernas. Fico aqui, onde a mantive presa. É o justo.\n\nTomás: ela não te odeia. Sente a sua falta. Isso é pior.\n\nMe perdoe. — J.”"
+  }
+ ],
+ "finales": [
+  {
+   "id": "final_escape", "tipo": "final", "titulo": "FUGA",
+   "texto": "Você empurra o portão enferrujado e corre sem olhar para trás.\n\nNuma janela do primeiro andar, uma silhueta alta demais cola as mãos no vidro.\n\nVocê nunca vai saber o que o seu pai trouxe de volta. Mas naquela noite, e em todas as seguintes, algo arranha a porta do seu apartamento.\n\nE te chama de Tomi."
+  },
+  {
+   "id": "final_verdad", "tipo": "final", "titulo": "A VERDADE",
+   "texto": "Você sai da mansão com os papéis do seu pai apertados contra o peito.\n\nAgora você sabe de tudo: a fonte, o soro Lázaro, a sua própria medula correndo dentro daquela coisa. A mamãe não fugiu do papai. Fugiu do que crescia no porão.\n\nAtrás de você, o portão se fecha sozinho.\n\nAlgumas verdades não te deixam ir. Só te deixam sair."
+  },
+  {
+   "id": "final_mansion", "tipo": "final", "titulo": "A MANSÃO",
+   "texto": "Você abre o caixão vazio de Lucía e deixa dentro a foto, o desenho e o relicário.\n\nOs passos param atrás de você. Você não corre.\n\nA criatura se inclina, enorme, e apoia a testa deformada no seu ombro, como Lucía fazia quando tinha medo das tempestades.\n\n“Tomi”, diz, com dentes demais.\n\nLá fora amanhece. Ninguém volta a ver Tomás Albarrán. No povoado dizem que a mansão, enfim, está em silêncio."
+  },
+  {
+   "id": "final_mansion_muerte", "tipo": "final", "titulo": "A MANSÃO",
+   "texto": "Uma garra longa demais atravessa o seu peito e te ergue do chão. Você grita até o sangue não deixar.\n\nA última coisa que você vê são as mandíbulas dela se abrindo diante do seu rosto. A última coisa que você ouve, entre os estalos, é uma voz que imita a da sua irmã:\n\n“Tomi... agora você não vai mais embora.”\n\nNinguém volta a ver Tomás Albarrán. No povoado dizem que, em algumas noites, ouvem-se duas risadas de criança na mansão."
+  },
+  {
+   "id": "final_mansion_locura", "tipo": "final", "titulo": "A MANSÃO",
+   "texto": "As paredes respiram. A risada de Lucía sai de todos os lugares e de lugar nenhum.\n\nVocê se senta no chão do corredor e conta até cem, como quando ela se escondia e você tinha que procurá-la.\n\nQuando a criatura chega, você já não tem medo. Já não te resta nada.\n\nNinguém volta a ver Tomás Albarrán. A mansão, enfim, tem a família inteira."
+  },
+  {
+   "id": "final_demo", "tipo": "final", "titulo": "FIM DA DEMO",
+   "texto": "Sob os seus pés, algo arranha a escada do porão. Lá em cima, no sótão, uma porta trancada por dentro espera a sua chave.\n\nLucía ainda está te esperando.\n\nOBRIGADO POR JOGAR A DEMO DE THE LAST NIGHT.\n\nO porão, o sótão, a cripta e a verdade sobre Lucía esperam por você no jogo completo.\n\nSe você gostou, apoie a gente com uma doação: você nos ajuda a terminar o jogo e a levá-lo para a Steam.\n\n— AXOLOTL"
+  }
+ ]
+}

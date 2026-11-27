@@ -1,0 +1,104 @@
+<size=46>THE LAST NIGHT</size>
+A Mansão Albarrán
+
+
+<b>UM JOGO DE</b>
+AXOLOTL
+
+<b>DIREÇÃO E GAME DESIGN</b>
+Luis Pablo Pérez Fuentes
+
+<b>PROGRAMAÇÃO E DESENVOLVIMENTO</b>
+Luis Pablo Pérez Fuentes
+
+<b>ARTE E DESIGN VISUAL</b>
+Ximena Flores Soto
+Vanessa Negrete Juarez
+Lluvia Gonzalez Luviano
+
+<b>MODELAGEM 3D</b>
+Luis Pablo Pérez Fuentes
+Alexis Jesus Apaez Sotelo
+Diego Daniel Gomez Nava
+
+<b>HISTÓRIA E NARRATIVA</b>
+Luis Pablo Pérez Fuentes
+Ximena Flores Soto
+
+<b>TESTES E CONTROLE DE QUALIDADE (QA)</b>
+Ximena Flores Soto
+Vanessa Negrete Juarez
+Lluvia Gonzalez Luviano
+
+
+<b>RECURSOS ORIGINAIS</b>
+
+Design e arte conceitual da criatura
+Criação original da AXOLOTL
+
+Rig e animações da criatura
+Criação original da AXOLOTL
+Desenvolvido no Blender
+
+
+<b>RECURSOS DE TERCEIROS</b>
+
+Modelo 3D da criatura
+Gerado com inteligência artificial (CGTrader AI)
+a partir da arte conceitual da AXOLOTL
+
+Grito — “Male Horror Scream 08”, de Universfield
+Porta — “Squeaky Bathroom Door”, de freesound_community
+Pixabay · Licença de conteúdo do Pixabay
+
+Texturas — ambientCG.com
+Licença CC0 (domínio público)
+
+Fonte “Special Elite” — Astigmatic
+Apache License 2.0
+
+Fonte “Creepster” — Sideshow
+SIL Open Font License 1.1
+
+Canção de ninar — Johannes Brahms
+“Wiegenlied”, Op. 49 n.º 4
+Composição em domínio público
+
+
+<b>FERRAMENTAS DE DESENVOLVIMENTO</b>
+
+Unity — Motor de jogos
+Blender — Modelagem 3D
+
+
+<b>AGRADECIMENTOS ESPECIAIS</b>
+
+Aos nossos professores, colegas e a todas as
+pessoas que contribuíram para o desenvolvimento
+deste projeto.
+
+Obrigado por fazer parte desta experiência.
+
+
+<b>AVISO LEGAL</b>
+
+© 2026 AXOLOTL
+THE LAST NIGHT: A Mansão Albarrán
+
+Todos os direitos reservados sobre
+o conteúdo original.
+
+Os recursos de terceiros mantêm
+suas respectivas licenças.
+
+
+Feito com Unity e Blender
+
+
+
+<b>OBRIGADO POR JOGAR</b>
+
+
+
+<i>Tudo terminou...</i>
+<i>ou está apenas começando?</i>

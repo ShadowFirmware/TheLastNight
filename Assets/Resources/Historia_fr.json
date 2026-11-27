@@ -1,0 +1,96 @@
+{
+ "intro": "Cela fait vingt ans que tu n'as pas mis les pieds au manoir Albarrán. Tu avais douze ans quand on t'a envoyé en pension, la semaine même où l'on a enterré ta sœur Lucía.\n\nCe matin, une lettre sans expéditeur est arrivée, écrite d'une main de petite fille :\n\n« Tomi, rentre à la maison. Je t'attends. »\n\nWASD se déplacer · Maj courir · E interagir\nLes clés ouvrent la maison. Les souvenirs la réveillent.",
+ "amenaza": [
+  "",
+  "Quelque chose a bougé à l'étage. La maison sait que tu es revenu.",
+  "Tu entends le rire d'une petite fille derrière les murs.",
+  "Des pas longs, bien trop longs, parcourent le couloir.",
+  "Les lumières vacillent sur ton passage. Quelque chose te cherche.",
+  "Elle ne se cache plus. Elle te chasse.",
+  "Un hurlement secoue le manoir. Ce qui fut Lucía vient te chercher."
+ ],
+ "entradas": [
+  {
+   "id": "foto", "tipo": "objeto", "titulo": "Photo de famille",
+   "texto": "Les quatre Albarrán sur le canapé de ce même salon, les bougies allumées derrière eux. Papa en gilet, la main sur ton épaule. Toi, avec tes bretelles du dimanche. Lucía dans sa robe rouge, serrant Lapin, la peluche dont elle ne se séparait jamais.\n\nMaman n'a plus de visage. Quelqu'un l'a rayé avec quelque chose de pointu, encore et encore, jusqu'à déchirer le papier. Les taches sombres sur les bords ne viennent pas de l'humidité.\n\nAu dos, de l'écriture de papa : « Elle est partie. Pas nous. »"
+  },
+  {
+   "id": "dibujo", "tipo": "objeto", "titulo": "Dessin de Lucía",
+   "texto": "« MA FAMILLE », aux crayons de cire. Papa, maman, Tomi et Lucía main dans la main sous un soleil jaune.\n\nPlus tard, quelqu'un a ajouté au crayon noir une cinquième silhouette, immense et maigre, avec des bras qui touchent le sol et une bouche ouverte de haut en bas.\n\nEn dessous, d'une écriture tremblante : « moi maintenant »."
+  },
+  {
+   "id": "vhs", "tipo": "objeto", "titulo": "Cassette VHS : « Lucía a 8 ans »",
+   "texto": "L'étiquette indique 14/08/1996. Tu te souviens de cette fête : le gâteau aux fraises, la boîte à musique que maman lui avait offerte.\n\nTu te souviens aussi qu'au coucher du soleil, tu l'as mise au défi de marcher sur le bord de la fontaine.\n\nLa cassette se termine sur de l'eau. Beaucoup d'eau. Et ta propre voix, d'enfant, qui crie son nom."
+  },
+  {
+   "id": "carta", "tipo": "objeto", "titulo": "Lettre d'Elena",
+   "texto": "« Julián : je ne peux plus te regarder descendre à la cave chaque nuit. Lucía est morte. Ce que tu fais là-dessous, ce n'est pas de l'amour, c'est une profanation.\n\nJ'emporte le peu qu'il reste de moi. Prends soin de Tomás, même si c'est la dernière chose que tu fais pour cette famille.\n\n— Elena »\n\nElle était rangée dans le tiroir de papa. Il ne l'a jamais ouverte."
+  },
+  {
+   "id": "relicario", "tipo": "objeto", "titulo": "Médaillon de Lucía",
+   "texto": "Un médaillon en argent qui renferme une mèche de cheveux châtain foncé. Lucía ne l'enlevait jamais, même pas pour se baigner.\n\nIl était par terre dans la crypte, à côté d'un cercueil ouvert. La doublure de soie est déchirée de l'intérieur."
+  },
+  {
+   "id": "diario", "tipo": "objeto", "titulo": "Journal du Projet Lazare",
+   "texto": "Dernière entrée du Dr Julián Albarrán :\n\n« Jour 212. Elle ne tient plus dans son lit. Elle ne tient plus dans cette chambre. Aujourd'hui elle a encore dit 'papa', mais elle l'a dit avec trop de dents.\n\nJe dois terminer ce que j'ai commencé.\n\nSi tu lis ceci, Tomás, ne la laisse pas sortir de la maison. »"
+  },
+  {
+   "id": "periodico", "tipo": "documento", "titulo": "Coupure de journal",
+   "texto": "EL HERALDO, 16 août 1996.\n\n« TRAGÉDIE AU MANOIR ALBARRÁN. La fille du célèbre neuroscientifique Julián Albarrán, récompensé l'an dernier pour ses recherches sur la régénération neuronale, est morte noyée. La fillette de 8 ans est tombée dans la fontaine du jardin pendant sa fête d'anniversaire. Son frère de 12 ans a tenté de la sortir de l'eau. »"
+  },
+  {
+   "id": "receta", "tipo": "documento", "titulo": "Ordonnance d'Elena",
+   "texto": "Clonazépam et sertraline. Doses doublées.\n\nDans la marge, de l'écriture de maman :\n\n« Il ne dort plus. Je l'entends parler à quelqu'un dans la cave. Et quelque chose lui répond. »"
+  },
+  {
+   "id": "internado", "tipo": "documento", "titulo": "Lettre de la pension",
+   "texto": "Pensionnat San Gabriel, novembre 1996.\n\n« Docteur Albarrán : votre fils Tomás demande chaque soir des nouvelles de sa sœur et pourquoi il ne peut pas rentrer à la maison. »\n\nEn dessous, la réponse de papa, jamais envoyée :\n\n« Parce que s'il revient, elle le reconnaîtra. »"
+  },
+  {
+   "id": "bitacora", "tipo": "documento", "titulo": "Journal de laboratoire, jour 12",
+   "texto": "« Sérum Lazare-4 combiné à la moelle d'un donneur compatible (T. A.). Activité cardiaque au bout de 40 minutes. Les doigts ont bougé.\n\nElena dit que je suis un monstre. Elena ne l'a pas entendue respirer. »"
+  },
+  {
+   "id": "exhumacion", "tipo": "documento", "titulo": "Procès-verbal d'exhumation",
+   "texto": "Registre de la crypte de la famille Albarrán.\n\n« Exhumation privée autorisée par le Dr J. Albarrán. 3 septembre 1996. »\n\nNote du fossoyeur, au crayon : « Il m'a payé le triple pour que je ne demande pas pourquoi la petite était encore tiède. »"
+  },
+  {
+   "id": "renuncia", "tipo": "documento", "titulo": "Démission de la gouvernante",
+   "texto": "« Monsieur Albarrán : je pars ce soir même.\n\nLes petites filles ne grandissent pas de deux mètres en un mois. Ce qui marche dans la cave gratte les murs en cherchant la chambre de la petite, et pleure exactement comme elle.\n\nQue Dieu vous pardonne.\n\n— Rosa »"
+  },
+  {
+   "id": "grabacion", "tipo": "documento", "titulo": "Dernier enregistrement transcrit",
+   "texto": "Transcription dactylographiée, dernière page :\n\n« Ce n'est pas Lucía. Mais elle a son rire, et elle m'appelle papa. J'ai utilisé la moelle de Tomás parce que c'était la seule compatible, et maintenant elle le cherche. Elle le sent sur ses vieux vêtements, sur ses jouets.\n\nS'il revient un jour, elle le reconnaîtra, comme moi je n'ai jamais reconnu ce que j'avais fait.\n\nJe me suis enfermé là-haut. J'entends ses ongles dans l'escalier. »"
+  },
+  {
+   "id": "nota_julian", "tipo": "documento", "titulo": "Mot de Julián",
+   "texto": "Un papier froissé dans la main du squelette, sous le mausolée. L'écriture tient à peine debout :\n\n« Je ne sais pas quel jour on est. Elle a cessé de gratter l'escalier et je suis descendu avec la dernière dose de sédatif. Elle m'attendait.\n\nElle ne m'a pas tué. Elle m'a traîné ici, dans sa cage, et m'a caressé le visage avec ces mains qui ne sont plus les siennes. Elle a fredonné la chanson de la boîte à musique. Puis elle a arraché les barreaux comme s'ils n'avaient jamais servi à rien, et elle est partie te chercher.\n\nJe ne sens plus mes jambes. Je reste ici, là où je l'ai tenue enfermée. C'est juste.\n\nTomás : elle ne te hait pas. Tu lui manques. C'est pire.\n\nPardonne-moi. — J. »"
+  }
+ ],
+ "finales": [
+  {
+   "id": "final_escape", "tipo": "final", "titulo": "FUITE",
+   "texto": "Tu pousses le portail rouillé et tu cours sans te retourner.\n\nÀ une fenêtre du premier étage, une silhouette bien trop grande colle ses mains contre la vitre.\n\nTu ne sauras jamais ce que ton père a ramené. Mais cette nuit-là, et toutes celles qui suivent, quelque chose gratte à la porte de ton appartement.\n\nEt t'appelle Tomi."
+  },
+  {
+   "id": "final_verdad", "tipo": "final", "titulo": "LA VÉRITÉ",
+   "texto": "Tu sors du manoir, les papiers de ton père serrés contre ta poitrine.\n\nMaintenant tu sais tout : la fontaine, le sérum Lazare, ta propre moelle qui coule dans cette chose. Maman n'a pas fui papa. Elle a fui ce qui grandissait dans la cave.\n\nDerrière toi, le portail se referme tout seul.\n\nCertaines vérités ne te laissent pas partir. Elles te laissent seulement sortir."
+  },
+  {
+   "id": "final_mansion", "tipo": "final", "titulo": "LE MANOIR",
+   "texto": "Tu ouvres le cercueil vide de Lucía et tu y déposes la photo, le dessin et le médaillon.\n\nLes pas s'arrêtent derrière toi. Tu ne cours pas.\n\nLa créature se penche, immense, et pose son front difforme sur ton épaule, comme Lucía le faisait quand les orages lui faisaient peur.\n\n« Tomi », dit-elle, avec trop de dents.\n\nDehors, le jour se lève. Personne ne revoit jamais Tomás Albarrán. Au village, on dit que le manoir est enfin silencieux."
+  },
+  {
+   "id": "final_mansion_muerte", "tipo": "final", "titulo": "LE MANOIR",
+   "texto": "Une griffe bien trop longue te transperce la poitrine et te soulève du sol. Tu cries jusqu'à ce que le sang t'en empêche.\n\nLa dernière chose que tu vois, ce sont ses mâchoires qui s'ouvrent devant ton visage. La dernière chose que tu entends, entre les craquements, c'est une voix qui imite celle de ta sœur :\n\n« Tomi... maintenant tu ne t'en vas plus. »\n\nPersonne ne revoit jamais Tomás Albarrán. Au village, on dit que certaines nuits, on entend deux rires d'enfant dans le manoir."
+  },
+  {
+   "id": "final_mansion_locura", "tipo": "final", "titulo": "LE MANOIR",
+   "texto": "Les murs respirent. Le rire de Lucía vient de partout et de nulle part.\n\nTu t'assieds par terre dans le couloir et tu comptes jusqu'à cent, comme quand elle se cachait et que tu devais la trouver.\n\nQuand la créature arrive, tu n'as plus peur. Il ne te reste plus rien.\n\nPersonne ne revoit jamais Tomás Albarrán. Le manoir, enfin, a toute sa famille."
+  },
+  {
+   "id": "final_demo", "tipo": "final", "titulo": "FIN DE LA DÉMO",
+   "texto": "Sous tes pieds, quelque chose gratte l'escalier de la cave. Là-haut, au grenier, une porte fermée de l'intérieur attend sa clé.\n\nLucía t'attend toujours.\n\nMERCI D'AVOIR JOUÉ À LA DÉMO DE THE LAST NIGHT.\n\nLa cave, le grenier, la crypte et la vérité sur Lucía t'attendent dans le jeu complet.\n\nSi elle t'a plu, soutiens-nous avec un don : tu nous aides à terminer le jeu et à le sortir sur Steam.\n\n— AXOLOTL"
+  }
+ ]
+}

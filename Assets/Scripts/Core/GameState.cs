@@ -28,12 +28,21 @@ namespace TheLastNight
         public StoryEntry[] finales;
     }
 
-    /// <summary>Narrative texts, loaded from Assets/Resources/Historia.json.</summary>
+    /// <summary>
+    /// Narrative texts, loaded from Assets/Resources/Historia.json (Spanish) or Historia_&lt;code&gt;.json in the
+    /// player's language (Loc). The ids are the same in every language.
+    /// </summary>
     public static class StoryDatabase
     {
         static StoryFile data;
 
-        public static StoryFile Data => data ??= JsonUtility.FromJson<StoryFile>(Resources.Load<TextAsset>("Historia").text);
+        public static StoryFile Data => data ??= JsonUtility.FromJson<StoryFile>(Loc.Resource("Historia").text);
+
+        /// <summary>Forget the loaded texts (the language changed).</summary>
+        public static void Reload() => data = null;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => data = null;
 
         public static StoryEntry Get(string id) =>
             Data.entradas.Concat(Data.finales).FirstOrDefault(e => e.id == id);

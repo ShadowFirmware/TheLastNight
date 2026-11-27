@@ -42,8 +42,8 @@ namespace TheLastNight
             if (entry == null)
                 return null;
             if (Seen)
-                return (IsObject ? "E - Volver a ver: " : "E - Volver a leer: ") + entry.titulo;
-            return (IsObject ? "E - Examinar: " : "E - Leer: ") + entry.titulo;
+                return Loc.F(IsObject ? "story.seeAgain" : "story.readAgain", entry.titulo);
+            return Loc.F(IsObject ? "story.examine" : "story.read", entry.titulo);
         }
 
         public void Interact(PlayerInteractor player)

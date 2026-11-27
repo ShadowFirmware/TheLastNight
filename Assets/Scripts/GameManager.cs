@@ -56,11 +56,11 @@ namespace TheLastNight
             if (MonsterSpawnManager.Instance != null)
                 MonsterSpawnManager.Instance.Cooldown(continueSaved ? 15f : initialGrace);
             if (continueSaved)
-                UIManager.Instance.Message("Partida continuada desde el último punto de control.", 4f);
+                UIManager.Instance.Message(Loc.T("game.continued"), 4f);
             else
             {
                 UIManager.Instance.ShowTyped("THE LAST NIGHT", StoryDatabase.Data.intro);
-                UIManager.Instance.QueueReading("CÓMO JUGAR", Guide.HowToPlay());   // then what to do and how
+                UIManager.Instance.QueueReading(Loc.T("howto.heading"), Guide.HowToPlay());   // then what to do and how
             }
         }
 

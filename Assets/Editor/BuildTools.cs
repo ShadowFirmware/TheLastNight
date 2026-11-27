@@ -22,7 +22,7 @@ namespace TheLastNight.EditorTools
         const string Scene = "Assets/Scenes/Mansion.unity";
         const string Icon = "Assets/Art/Icono.png";
         public const string Company = "AXOLOTL";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
         const string Voices = "Assets/Resources/Voces";
         const string VoicesAside = "Builds/_VocesFueraDeLaDemo";   // outside Assets (Unity ignores it) and not Temp (wiped on exit)
 
