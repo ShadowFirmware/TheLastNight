@@ -21,6 +21,6 @@ namespace TheLastNight
         /// <summary>
         /// The game's store / donation page, opened from the end of the demo. Empty: no link is offered.
         /// </summary>
-        public const string StoreUrl = "";
+        public const string StoreUrl = "https://shadowfirmware.itch.io/the-last-night";
     }
 }
