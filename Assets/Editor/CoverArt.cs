@@ -120,6 +120,10 @@ namespace TheLastNight.EditorTools
             Render(cam, 1260, 1000, "Assets/Art/Portada.png",
                 new Line("THE LAST NIGHT", "Creepster-Regular", 0.82f, 0.85f, Bone),
                 new Line("La mansión Albarrán", "SpecialElite-Regular", 0.36f, 0.735f, Blood));
+            Directory.CreateDirectory("Promo");   // 16:9 banner for devlogs and social media
+            Render(cam, 1920, 1080, "Promo/Banner.png",
+                new Line("THE LAST NIGHT", "Creepster-Regular", 0.62f, 0.85f, Bone),
+                new Line("La mansión Albarrán · DEMO", "SpecialElite-Regular", 0.32f, 0.73f, Blood));
             Object.DestroyImmediate(cam.gameObject);
             AssetDatabase.Refresh();
             Debug.Log($"[CoverArt] vista {view} → Assets/Art/Icono.png, Assets/Art/Portada.png");
