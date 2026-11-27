@@ -130,7 +130,7 @@ namespace TheLastNight.EditorTools
             Done();
         }
 
-        static Camera MakeCamera()
+        internal static Camera MakeCamera()
         {
             EditorSceneManager.OpenScene(Scene);
             var menu = GameObject.Find("CamaraMenu").GetComponent<Camera>();

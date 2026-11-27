@@ -202,6 +202,16 @@ Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.Cove
 
 Las capturas para la página (`Promo/Capturas`, 1920×1080, sin interfaz) se toman con la linterna del jugador y **sin la criatura**, para no hacer spoilers.
 
+### Tráiler
+`Promo/Trailer_TheLastNight.mp4` (56 s, 1920×1080, 30 fps). Tampoco muestra a la criatura: solo se oye una vez, en la oscuridad. Se hace en dos pasos:
+
+```
+Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.Trailer.Render -outDir <carpeta> [-preview]
+blender -b --factory-startup --python Tools/Blender/trailer_edit.py -- <carpeta> Assets/Resources/Fuentes Promo/Trailer_TheLastNight.mp4
+```
+
+`Trailer.Render` (en `Assets/Editor/Trailer.cs`) renderiza las 8 tomas cuadro por cuadro y exporta los sonidos del juego; con `-preview` saca un solo cuadro por toma para revisar encuadres. `trailer_edit.py` monta textos, cortes, fundidos y sonido, y codifica el MP4 (H.264 + AAC).
+
 ### Capturas y rendimiento
 El ejecutable acepta `-capturaUI <carpeta>`: juega solo una secuencia fija (aviso, menú, introducción, objetos, inventario, pausa, espejo, muerte y final) y guarda capturas reales con la interfaz. En el registro escribe los fps de cada toma, así que también sirve como prueba de rendimiento:
 
