@@ -197,7 +197,10 @@ Cualquier cambio en `Assets` (textos, créditos, imágenes, sonidos) necesita vo
 ```
 Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.CoverArt.Candidates -shotDir <carpeta>   (varias vistas)
 Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.CoverArt.Save -view 2                    (guarda ícono y portada)
+Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.CoverArt.Screenshots                     (capturas → Promo/Capturas)
 ```
+
+Las capturas para la página (`Promo/Capturas`, 1920×1080, sin interfaz) se toman con la linterna del jugador y **sin la criatura**, para no hacer spoilers.
 
 ### Capturas y rendimiento
 El ejecutable acepta `-capturaUI <carpeta>`: juega solo una secuencia fija (aviso, menú, introducción, objetos, inventario, pausa, espejo, muerte y final) y guarda capturas reales con la interfaz. En el registro escribe los fps de cada toma, así que también sirve como prueba de rendimiento:

@@ -33,6 +33,67 @@ namespace TheLastNight.EditorTools
         /// <summary>The icon is tiny on a desktop: it gets its own, tighter framing (view 5).</summary>
         const int IconView = 5;
 
+        /// <summary>
+        /// Store screenshots (1920x1080, no UI, no creature): the player's eyes with their flashlight, in the house,
+        /// plus the mansion from the garden. -shotDir (default Promo/Capturas).
+        /// A shot either looks from eye to a point, or (item != null) stands in front of that object and looks at it.
+        /// </summary>
+        static readonly (string name, Vector3 eye, Vector3 at, float fov, bool flashlight, string item)[] Shots =
+        {
+            ("1_jardin", new Vector3(34f, 2.2f, -26f), new Vector3(18f, 6f, 2f), 50f, false, null),
+            ("2_vestibulo", new Vector3(20.5f, 1.6f, 0.8f), new Vector3(20.5f, 2.6f, 8f), 62f, true, null),
+            ("3_biblioteca", new Vector3(26.2f, 1.6f, 9.2f), new Vector3(36f, 1.0f, 2f), 62f, true, null),
+            ("4_comedor", new Vector3(11f, 1.6f, 14f), new Vector3(3f, 1.0f, 22f), 62f, true, null),
+            ("5_recuerdo", Vector3.zero, Vector3.zero, 55f, true, "Objeto__foto"),
+        };
+
+        const float ItemTurn = 40f;
+
+        public static void Screenshots()
+        {
+            string dir = Arg("-shotDir") ?? "Promo/Capturas";
+            Directory.CreateDirectory(dir);
+            var cam = MakeCamera();
+            // no spoilers: every copy of the creature goes
+            var monster = GameObject.Find("Monstruo");
+            if (monster != null) monster.SetActive(false);
+            foreach (var m in Object.FindObjectsByType<CctvMonster>(FindObjectsInactive.Include))
+                m.gameObject.SetActive(false);
+            // the player's flashlight, as in the game
+            var lamp = GameObject.Find("Linterna").GetComponent<Light>();
+            var flashlight = Object.Instantiate(lamp.gameObject, cam.transform).GetComponent<Light>();
+            flashlight.transform.localPosition = new Vector3(0.15f, -0.1f, 0f);
+            flashlight.transform.localRotation = Quaternion.identity;
+            foreach (var (name, eye, at, fov, useLamp, item) in Shots)
+            {
+                Vector3 from = eye, to = at;
+                if (item != null)
+                {
+                    var t = GameObject.Find(item).transform;
+                    to = t.position;
+                    // stand 1.4 m away on the open side (towards the middle of the house), at eye height
+                    Vector3 away = new Vector3(20f, to.y, 13f) - to;
+                    away.y = 0f;
+                    from = to + Quaternion.Euler(0f, ItemTurn, 0f) * away.normalized * 1.4f;   // turned a little: a floor lamp stands in the straight line
+                    from.y = Mathf.Floor(to.y / 3.9f + 0.05f) * 3.9f + 1.55f;
+                    var glow = new GameObject("BrilloCaptura").AddComponent<Light>();   // Glow.Memory, as at runtime
+                    glow.type = LightType.Point;
+                    glow.color = new Color(0.45f, 0.65f, 1f);
+                    glow.intensity = 0.8f;
+                    glow.range = 1.4f;
+                    glow.transform.position = to + Vector3.up * 0.15f;
+                }
+                cam.transform.position = from;
+                cam.transform.LookAt(to);
+                cam.fieldOfView = fov;
+                flashlight.enabled = useLamp;
+                Render(cam, 1920, 1080, Path.Combine(dir, name + ".png"));
+            }
+            Object.DestroyImmediate(cam.gameObject);
+            Debug.Log($"[CoverArt] {Shots.Length} capturas → {dir}");
+            Done();
+        }
+
         public static void Candidates()
         {
             string dir = Arg("-shotDir") ?? "Temp/Portadas";
