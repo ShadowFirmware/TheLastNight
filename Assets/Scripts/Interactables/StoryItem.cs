@@ -50,7 +50,7 @@ namespace TheLastNight
 
         // co-op: the first look counts for the whole group (progress, threat); a second look stays on this computer
         public bool IsShared(PlayerInteractor player) => !Seen;
-        public bool HostAllows() => true;
+        public bool HostAllows(int byPlayer) => true;
 
         public void ApplyShared(int byPlayer, bool mine, Vector3 at)
         {

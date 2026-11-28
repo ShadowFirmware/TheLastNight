@@ -43,7 +43,7 @@ namespace TheLastNight
 
         // co-op: it goes into the pockets of whoever reached it first (HouseSync); a full pocket stays local
         public bool IsShared(PlayerInteractor player) => Inventory.Instance != null && !Inventory.Instance.IsFull;
-        public bool HostAllows() => true;
+        public bool HostAllows(int byPlayer) => true;
 
         public void ApplyShared(int byPlayer, bool mine, Vector3 at)
         {

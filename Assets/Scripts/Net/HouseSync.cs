@@ -19,8 +19,8 @@ namespace TheLastNight
         /// </summary>
         bool IsShared(PlayerInteractor player);
 
-        /// <summary>Host: can it happen now (still there, the group has the key...)? First request wins.</summary>
-        bool HostAllows();
+        /// <summary>Host: can player <paramref name="byPlayer"/> do it now (still there, they hold the key...)? First request wins.</summary>
+        bool HostAllows(int byPlayer);
 
         /// <summary>
         /// Every computer: it happened. <paramref name="byPlayer"/> is the player's number (1-4),
@@ -120,9 +120,9 @@ namespace TheLastNight
         /// <summary>Host: let it happen (or not) and tell everyone.</summary>
         static void Decide(ulong requester, string id, Vector3 at)
         {
-            if (!byId.TryGetValue(id, out var thing) || thing == null || (thing as Component) == null || !thing.HostAllows())
-                return;   // already taken, still locked... the first request won
             int number = NumberOf(requester);
+            if (!byId.TryGetValue(id, out var thing) || thing == null || (thing as Component) == null || !thing.HostAllows(number))
+                return;   // already taken, not their key... the first request won
             var net = NetworkManager.Singleton;
             var others = net.ConnectedClientsIds.Where(c => c != net.LocalClientId).ToList();
             if (others.Count > 0)

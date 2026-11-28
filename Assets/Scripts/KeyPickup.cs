@@ -15,7 +15,7 @@ namespace TheLastNight
 
         // co-op: keys belong to the group (HouseSync)
         public bool IsShared(PlayerInteractor player) => true;
-        public bool HostAllows() => gameObject.activeInHierarchy;
+        public bool HostAllows(int byPlayer) => gameObject.activeInHierarchy;
 
         /// <summary>A cell key (co-op): put away when used, it turns up again if someone is caught again.</summary>
         bool Reusable => keyId != null && keyId.StartsWith("Celda");
@@ -23,12 +23,15 @@ namespace TheLastNight
         public void ApplyShared(int byPlayer, bool mine, Vector3 at)
         {
             GameState.Instance.MarkConsumed(name);
-            GameState.Instance.AddKey(keyId);
+            if (Session.IsOnline)
+                KeyRing.Give(keyId, byPlayer);   // co-op: only in the pocket of whoever took it
+            else
+                GameState.Instance.AddKey(keyId);
             UIManager.Instance.Message(mine ? Loc.F("key.found", KeyNames.Get(keyId))
                                             : Loc.F("net.foundKey", HouseSync.PlayerName(byPlayer), KeyNames.Get(keyId)));
             if (mine && AudioManager.Instance != null)
                 AudioManager.Instance.Play2D(Sound.Recoger, 0.6f);
-            if (Reusable)
+            if (Reusable || Session.IsOnline)   // co-op keys can fall to the floor again (CoopCapture)
                 gameObject.SetActive(false);
             else
                 Destroy(gameObject);

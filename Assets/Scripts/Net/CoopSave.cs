@@ -54,7 +54,7 @@ namespace TheLastNight
             var s = GameState.Instance;
             return JsonUtility.ToJson(new Data
             {
-                keys = s.Keys.Where(k => !k.StartsWith("Celda")).ToArray(),   // cells are not kept
+                keys = KeyRing.AllHeld.Where(k => !k.StartsWith("Celda")).ToArray(),   // everyone's keys; cells are not kept
                 objects = s.Objects.ToArray(),
                 documents = s.Documents.ToArray(),
                 unlocked = s.UnlockedDoors.Where(d => !d.StartsWith("Puerta__Celda")).ToArray(),
@@ -76,7 +76,7 @@ namespace TheLastNight
                 return;
             }
             var s = GameState.Instance;
-            foreach (var k in data.keys ?? new string[0]) s.Keys.Add(k);
+            foreach (var k in data.keys ?? new string[0]) KeyRing.Give(k, 1);   // a continued night: the host has them
             foreach (var o in data.objects ?? new string[0]) s.Objects.Add(o);
             foreach (var d in data.documents ?? new string[0]) s.Documents.Add(d);
             foreach (var c in data.consumed ?? new string[0])

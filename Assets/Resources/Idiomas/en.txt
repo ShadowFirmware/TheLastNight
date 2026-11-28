@@ -246,3 +246,4 @@ keyname.Celda3 = cell 3 key
 keyname.Celda4 = cell 4 key
 net.gateWait = Nobody leaves alone: everyone must reach the gate ({0}/{1}).
 net.continue = Continue group game
+net.droppedKey = {0} dropped the {1}. It lies on the floor where they were caught.

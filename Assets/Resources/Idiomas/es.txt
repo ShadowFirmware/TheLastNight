@@ -252,3 +252,4 @@ keyname.Celda3 = llave de la celda 3
 keyname.Celda4 = llave de la celda 4
 net.gateWait = Nadie sale solo: todos deben llegar a la reja ({0}/{1}).
 net.continue = Continuar partida en grupo
+net.droppedKey = {0} soltó la {1}. Quedó en el piso, donde lo atraparon.

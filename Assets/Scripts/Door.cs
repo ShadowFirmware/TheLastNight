@@ -98,7 +98,9 @@ namespace TheLastNight
                                                          && (!isExit || GroupAtGate(out _, out _));
 
         /// <summary>The group has its key (keys are shared), or it isn't locked.</summary>
-        public bool HostAllows() => !DemoClosed && (!Locked || (GameState.Instance != null && GameState.Instance.HasKey(keyId)))
+        public bool HostAllows(int byPlayer) => !DemoClosed
+                                    && (!Locked || (Session.IsOnline ? KeyRing.Holds(byPlayer, keyId)   // co-op: their own key
+                                                                     : GameState.Instance != null && GameState.Instance.HasKey(keyId)))
                                     && (!isExit || GroupAtGate(out _, out _));
 
         /// <summary>

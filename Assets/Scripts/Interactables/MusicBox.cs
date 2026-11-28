@@ -28,7 +28,7 @@ namespace TheLastNight
         // co-op: wound by anyone, heard by everyone (HouseSync)
         bool Ready => playing == null && Time.time >= readyAt;
         public bool IsShared(PlayerInteractor player) => Ready;
-        public bool HostAllows() => Ready;
+        public bool HostAllows(int byPlayer) => Ready;
 
         public void ApplyShared(int byPlayer, bool mine, Vector3 at)
         {

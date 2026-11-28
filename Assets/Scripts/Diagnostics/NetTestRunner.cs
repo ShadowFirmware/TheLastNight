@@ -177,14 +177,22 @@ namespace TheLastNight
                 yield return new WaitForSeconds(1f);
                 Interactions.Use(Players.Local, key);
                 yield return null;
-                Check(GameState.Instance.HasKey(keyId) && key == null, $"el anfitrión toma la {keyId}");
+                Check(GameState.Instance.HasKey(keyId) && !key.gameObject.activeInHierarchy && KeyRing.Holds(1, keyId), $"el anfitrión toma la {keyId} (queda en su bolsillo)");
                 raceAt = Unity.Netcode.NetworkManager.Singleton.ServerTime.Time + 8.0;
             }
             else
             {
                 t = 0f;
-                while (!(GameState.Instance.HasKey(keyId) && key == null) && t < 25f) { t += Time.deltaTime; yield return null; }
-                Check(GameState.Instance.HasKey(keyId) && key == null, $"la llave que tomó el anfitrión también la tiene el invitado y desaparece ({keyId})");
+                while (!(KeyRing.HolderOf(keyId) == 1 && !key.gameObject.activeInHierarchy) && t < 25f) { t += Time.deltaTime; yield return null; }
+                Check(KeyRing.HolderOf(keyId) == 1 && !key.gameObject.activeInHierarchy && !GameState.Instance.HasKey(keyId),
+                    $"la llave que tomó el anfitrión desaparece de la casa y es solo suya ({keyId})");
+                var lockedDoor = Door.All.FirstOrDefault(d => d.keyId == keyId);
+                if (lockedDoor != null)
+                {
+                    Interactions.Use(Players.Local, lockedDoor);
+                    yield return new WaitForSeconds(1f);
+                    Check(lockedDoor.Locked && !lockedDoor.IsOpen, "sin la llave, el invitado no puede abrir esa puerta");
+                }
                 raceAt = Unity.Netcode.NetworkManager.Singleton.ServerTime.Time + 8.0;
             }
 
@@ -280,6 +288,10 @@ namespace TheLastNight
                 t = 0f;
                 while (Players.LocalController.Caught && t < 30f) { t += Time.deltaTime; yield return null; }
                 Check(!Players.LocalController.Caught && cellDoor.IsOpen, "el anfitrión lo rescata: la celda se abre");
+                t = 0f;   // later the host is caught too: the key in their pocket falls to the floor
+                while (!(key.gameObject.activeInHierarchy && KeyRing.HolderOf(keyId) == 0) && t < 40f) { t += Time.deltaTime; yield return null; }
+                Check(key.gameObject.activeInHierarchy && KeyRing.HolderOf(keyId) == 0 && key.transform.position.y > -20f,
+                    $"si atrapan a quien tiene la llave, la suelta en el piso ({key.transform.position})");
                 t = 0f;
                 while (UIManager.Instance.ShownEnding == null && t < 60f) { t += Time.deltaTime; yield return null; }
                 Check(UIManager.Instance.ShownEnding == "final_mansion_muerte", $"si atrapa a todos, la partida termina también aquí ({UIManager.Instance.ShownEnding})");
@@ -396,8 +408,9 @@ namespace TheLastNight
             if (scenario == "continuar")
             {
                 yield return new WaitForSeconds(2f);
-                string savedKey = GameState.Instance.Keys.FirstOrDefault();   // the key taken in the saved session
-                Check(GameState.Instance.Keys.Count == 1 && GameState.Instance.Objects.Contains("dibujo"), $"la partida continúa con el progreso del grupo ({savedKey}, dibujo)");
+                string savedKey = KeyRing.AllHeld.FirstOrDefault();   // the key taken in the saved session
+                Check(KeyRing.AllHeld.Count() == 1 && KeyRing.HolderOf(savedKey) == 1 && GameState.Instance.HasKey(savedKey) == host
+                      && GameState.Instance.Objects.Contains("dibujo"), $"la partida continúa con el progreso del grupo; la llave la tiene el anfitrión ({savedKey}, dibujo)");
                 Check(savedKey != null && !FindObjectsByType<KeyPickup>().Any(k => k.keyId == savedKey), "lo que ya tomaron no vuelve a aparecer");
                 Check(ThreatManager.Instance.Level == 1, $"la amenaza sigue donde iba ({ThreatManager.Instance.Level})");
                 yield return new WaitForSeconds(host ? 3f : 1f);

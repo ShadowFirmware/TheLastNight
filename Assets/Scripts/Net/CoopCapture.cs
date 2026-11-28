@@ -19,7 +19,7 @@ namespace TheLastNight
     /// </summary>
     public static class CoopCapture
     {
-        const string CaughtMessage = "tln_atrapado", FaintMessage = "tln_desmayo", KeyMessage = "tln_llave_celda", EndMessage = "tln_fin";
+        const string CaughtMessage = "tln_atrapado", FaintMessage = "tln_desmayo", KeyMessage = "tln_llave_celda", EndMessage = "tln_fin", DropMessage = "tln_soltar";
 
         static readonly HashSet<int> caught = new HashSet<int>();
 
@@ -30,7 +30,11 @@ namespace TheLastNight
         public static int CaughtCount => caught.Count;
 
         /// <summary>The run starts.</summary>
-        public static void Begin() => caught.Clear();
+        public static void Begin()
+        {
+            caught.Clear();
+            KeyRing.Begin();
+        }
 
         public static void Register(NetworkManager net)
         {
@@ -51,6 +55,13 @@ namespace TheLastNight
                 r.ReadValueSafe(out Vector3 at);
                 HideKey(n, at);
             });
+            m.RegisterNamedMessageHandler(DropMessage, (sender, r) =>
+            {
+                r.ReadValueSafe(out string key);
+                r.ReadValueSafe(out Vector3 at);
+                r.ReadValueSafe(out int from);
+                Drop(key, at, from);
+            });
             m.RegisterNamedMessageHandler(EndMessage, (sender, r) =>
             {
                 r.ReadValueSafe(out string ending);
@@ -66,6 +77,7 @@ namespace TheLastNight
             if (n == 0 || caught.Contains(n))
                 return;
             Send(CaughtMessage, w => { w.WriteValueSafe(n); w.WriteValueSafe(false); });
+            HostDropKeys(n, prey.Body.position);
             if (!prey.IsLocal)
                 monster.Kill(prey.Body);    // the host sees it from outside, like everyone else
             OnCaught(n, false);             // the host's own player: its death plays here (and places the creature)
@@ -94,6 +106,10 @@ namespace TheLastNight
             if (n == 0 || caught.Contains(n))
                 return;
             Send(CaughtMessage, w => { w.WriteValueSafe(n); w.WriteValueSafe(true); });
+            var body = n == HouseSync.LocalNumber ? Players.LocalTransform
+                     : n - 1 < NetAvatar.All.Count ? NetAvatar.All[n - 1].transform : null;
+            if (body != null)
+                HostDropKeys(n, body.position);
             OnCaught(n, true);
             CoopNetwork.Instance.StartCoroutine(AfterCatch(null, n));
         }
@@ -116,6 +132,36 @@ namespace TheLastNight
             Vector3 at = KeySpot(n);
             Send(KeyMessage, w => { w.WriteValueSafe(n); w.WriteValueSafe(at); });
             HideKey(n, at);
+        }
+
+        /// <summary>Host: the keys player <paramref name="n"/> carried fall around <paramref name="at"/>, for everyone.</summary>
+        static void HostDropKeys(int n, Vector3 at)
+        {
+            var keys = KeyRing.HeldBy(n);
+            for (int i = 0; i < keys.Count; i++)
+            {
+                Vector3 spot = at + Quaternion.Euler(0f, i * 72f, 0f) * Vector3.forward * 0.45f;
+                if (NavMesh.SamplePosition(spot, out var hit, 1.5f, NavMesh.AllAreas))
+                    spot = hit.position;
+                spot += Vector3.up * 0.03f;
+                string key = keys[i];
+                Send(DropMessage, w => { w.WriteValueSafe(key); w.WriteValueSafe(spot); w.WriteValueSafe(n); });
+                Drop(key, spot, n);
+            }
+        }
+
+        /// <summary>Every computer: <paramref name="key"/> lies at <paramref name="at"/>, held by nobody.</summary>
+        static void Drop(string key, Vector3 at, int from)
+        {
+            KeyRing.Take(key);
+            var pickup = Object.FindObjectsByType<KeyPickup>(FindObjectsInactive.Include).FirstOrDefault(k => k.keyId == key);
+            if (pickup != null)
+            {
+                pickup.transform.position = at;
+                pickup.gameObject.SetActive(true);
+            }
+            if (from != HouseSync.LocalNumber && UIManager.Instance != null)
+                UIManager.Instance.Message(Loc.F("net.droppedKey", HouseSync.PlayerName(from), KeyNames.Get(key)), 6f);
         }
 
         /// <summary>Somewhere in the house the others can reach, well away from the cells.</summary>
@@ -168,7 +214,7 @@ namespace TheLastNight
         static void HideKey(int n, Vector3 at)
         {
             string id = "Celda" + n;
-            GameState.Instance.RemoveKey(id);
+            KeyRing.Take(id);
             var key = Object.FindObjectsByType<KeyPickup>(FindObjectsInactive.Include).FirstOrDefault(k => k.keyId == id);
             if (key != null)
             {

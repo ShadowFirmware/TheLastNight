@@ -246,3 +246,4 @@ keyname.Celda3 = clé de la cellule 3
 keyname.Celda4 = clé de la cellule 4
 net.gateWait = Personne ne part seul : tout le monde doit rejoindre le portail ({0}/{1}).
 net.continue = Continuer la partie en groupe
+net.droppedKey = {0} a lâché la {1}. Elle est par terre, là où il a été attrapé.
