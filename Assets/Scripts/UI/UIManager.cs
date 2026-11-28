@@ -296,7 +296,7 @@ namespace TheLastNight
         /// </summary>
         void DrawNames(float w, float h)
         {
-            if (!Session.IsOnline || NetAvatar.All.Count < 2)
+            if (!Session.IsOnline || NetAvatar.All.Count < 1)
                 return;
             var cam = Players.LocalView;
             if (cam == null)
@@ -317,11 +317,30 @@ namespace TheLastNight
                 Vector3 sp = cam.WorldToScreenPoint(head);
                 var r = new Rect(sp.x / scale - 200f, (Screen.height - sp.y) / scale - 18f, 400f, 36f);
                 var old = GUI.color;
-                GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((25f - d) / 6f) * 0.9f);
-                Shadowed(r, a.DisplayName, nameStyle);
+                bool talking = VoiceChat.Instance != null && VoiceChat.Instance.IsSpeaking(a.OwnerClientId);
+                GUI.color = talking ? new Color(0.55f, 1f, 0.6f, 0.95f) : new Color(1f, 1f, 1f, Mathf.Clamp01((25f - d) / 6f) * 0.9f);
+                Shadowed(r, talking ? a.DisplayName + "  )))" : a.DisplayName, nameStyle);
                 GUI.color = old;
             }
+            // everyone talking, wherever they are (you too), bottom right
+            var voice = VoiceChat.Instance;
+            if (voice == null || voice.Status != VoiceChat.State.On)
+                return;
+            float y = h - 150f;
+            foreach (var a in NetAvatar.All)
+            {
+                if (a == null || !voice.IsSpeaking(a.OwnerClientId))
+                    continue;
+                var old = GUI.color;
+                GUI.color = new Color(0.55f, 1f, 0.6f, 0.95f);
+                Shadowed(new Rect(w - 430f, y, 400f, 32f), (a.IsOwner ? Loc.T("net.you") : a.DisplayName) + "  )))", talkStyle);
+                GUI.color = old;
+                y -= 32f;
+            }
         }
+
+        GUIStyle talkStyle => talkStyleCache ??= new GUIStyle(small) { alignment = TextAnchor.MiddleRight, wordWrap = false, fontSize = 22 };
+        GUIStyle talkStyleCache;
 
         GUIStyle nameStyle;
 

@@ -33,6 +33,30 @@ namespace TheLastNight
         /// <summary>Co-op proximity voice chat (VoiceChat).</summary>
         public static bool VoiceChat { get => Get("voz", 1f) > 0.5f; set => Set("voz", value ? 1f : 0f); }
 
+        /// <summary>0 fullscreen (exclusive), 1 borderless window, 2 window. Old saves: fullscreen on = borderless.</summary>
+        public static int WindowMode
+        {
+            get => Mathf.Clamp((int)Get("ventana", Get("full", 1f) > 0.5f ? 1f : 2f), 0, 2);
+            set { Set("ventana", value); ApplyWindow(value); }
+        }
+
+        public static void ApplyWindow(int mode)
+        {
+            var desk = Screen.currentResolution;
+            switch (mode)
+            {
+                case 0: Screen.SetResolution(desk.width, desk.height, FullScreenMode.ExclusiveFullScreen); break;
+                case 1: Screen.SetResolution(desk.width, desk.height, FullScreenMode.FullScreenWindow); break;
+                default:
+                    int w = Mathf.Min(1600, desk.width * 3 / 4), h = w * 9 / 16;
+                    Screen.SetResolution(w, h, FullScreenMode.Windowed);
+                    break;
+            }
+        }
+
+        /// <summary>Co-op microphone: 0 voice activation (open mic), 1 push to talk (the "Hablar" key), 2 off.</summary>
+        public static int MicMode { get => Mathf.Clamp((int)Get("microfono", 0f), 0, 2); set => Set("microfono", value); }
+
         public static bool Fullscreen
         {
             get => Get("full", 1f) > 0.5f;
@@ -50,7 +74,7 @@ namespace TheLastNight
         {
             AudioListener.volume = Volume;
             if (!Application.isEditor)
-                Screen.fullScreen = Fullscreen;
+                ApplyWindow(WindowMode);
             if (QualitySettings.GetQualityLevel() != Quality)
                 QualitySettings.SetQualityLevel(Quality, true);
         }

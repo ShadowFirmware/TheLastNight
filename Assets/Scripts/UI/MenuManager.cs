@@ -10,7 +10,7 @@ namespace TheLastNight
     [DefaultExecutionOrder(-40)]
     public class MenuManager : MonoBehaviour
     {
-        enum Page { None, Main, ConfirmNew, Options, Controls, Credits, Pause, HowTo, Notice, Online, Join, Lobby }
+        enum Page { None, Main, ConfirmNew, Options, Controls, Credits, Pause, HowTo, Notice, Online, Join, Lobby, Voices }
 
         public static MenuManager Instance { get; private set; }
 
@@ -71,6 +71,8 @@ namespace TheLastNight
             noticeShown = true;
             bodyFont = Resources.Load<Font>("Fuentes/SpecialElite-Regular");
             titleFont = Resources.Load<Font>("Fuentes/Creepster-Regular");
+            if (GetComponent<MenuMusic>() == null)
+                gameObject.AddComponent<MenuMusic>();
         }
 
         public bool IsOpen => page != Page.None;
@@ -114,6 +116,9 @@ namespace TheLastNight
                     break;
                 case Page.Lobby:
                     LeaveRoom();
+                    break;
+                case Page.Voices:
+                    Show(Page.Pause);
                     break;
             }
         }
@@ -215,7 +220,7 @@ namespace TheLastNight
             if (page == Page.Controls || page == Page.HowTo)
                 Darken(vw, 0.9f);
             else if (page == Page.Main || page == Page.ConfirmNew || page == Page.Online || page == Page.Join || page == Page.Lobby
-                     || (optionsReturn == Page.Main && (page == Page.Options || page == Page.Credits)))
+                     || ((optionsReturn == Page.Main || optionsReturn == Page.Lobby) && (page == Page.Options || page == Page.Credits)))
                 DrawTitleBackdrop(vw);
             else
                 Darken(vw, 0.75f);
@@ -233,9 +238,15 @@ namespace TheLastNight
                 case Page.Online: OnlinePage(); break;
                 case Page.Join: JoinPage(); break;
                 case Page.Lobby: LobbyPage(); break;
+                case Page.Voices: VoicesPage(vw); break;
             }
             GUI.color = Color.white;
             GUI.matrix = old;
+            if (Event.current.type == EventType.Repaint)
+            {
+                if (!anyHover) hovered = default;
+                anyHover = false;
+            }
         }
 
         void DrawTitleBackdrop(float vw)
@@ -439,13 +450,7 @@ namespace TheLastNight
             float y = 430;
             GUI.Label(new Rect(120, y, 900, 50), Loc.F("net.players", coop.PlayerCount, CoopNetwork.MaxPlayers), label);
             y += 56;
-            for (int i = 0; i < NetAvatar.All.Count; i++)
-            {
-                var a = NetAvatar.All[i];
-                string who = a.DisplayName + (i == 0 ? " " + Loc.T("net.hostTag") : "") + (a.IsOwner ? " " + Loc.T("net.youTag") : "");
-                GUI.Label(new Rect(150, y, 900, 46), "·  " + who, label);
-                y += 48;
-            }
+            y = PlayerRows(150, y);
             // the voice chat: is it working here? (fewer in the channel than in the room = someone isn't connected)
             var voice = VoiceChat.Instance;
             string voiceLine = !Settings.VoiceChat ? Loc.T("net.voiceOff")
@@ -465,8 +470,53 @@ namespace TheLastNight
             }
             else
                 GUI.Label(new Rect(120, y, 1100, 64), Loc.T("net.waiting"), label);
-            if (Button(new Rect(120, y + 76, 520, 64), Loc.T("net.leave")))
+            if (Button(new Rect(120, y + 76, 520, 64), Loc.T("menu.options")))
+            {
+                optionsReturn = Page.Lobby;   // a setting to fix (the mic, the volume...) without leaving the room
+                Show(Page.Options);
+            }
+            if (Button(new Rect(120, y + 152, 520, 64), Loc.T("net.leave")))
                 LeaveRoom();
+        }
+
+        /// <summary>
+        /// One row per player: name (host, you), a mark while they talk, and how loud you hear them (only for
+        /// you; -50..50 for Vivox, shown 0-200 %). Returns the y under the last row.
+        /// </summary>
+        float PlayerRows(float x, float y)
+        {
+            var voice = VoiceChat.Instance;
+            bool voiceOn = voice != null && voice.Status == VoiceChat.State.On;
+            for (int i = 0; i < NetAvatar.All.Count; i++)
+            {
+                var a = NetAvatar.All[i];
+                string who = a.DisplayName + (i == 0 ? " " + Loc.T("net.hostTag") : "") + (a.IsOwner ? " " + Loc.T("net.youTag") : "");
+                bool talking = voiceOn && voice.IsSpeaking(a.OwnerClientId);
+                var c = GUI.color;
+                if (talking) GUI.color = new Color(0.55f, 1f, 0.6f, c.a);
+                GUI.Label(new Rect(x, y, 620, 46), "·  " + who + (talking ? "  )))" : ""), label);
+                GUI.color = c;
+                if (voiceOn && !a.IsOwner && voice.HasVoice(a.OwnerClientId))
+                {
+                    int v = voice.VolumeOf(a.OwnerClientId);
+                    float nv = GUI.HorizontalSlider(new Rect(x + 640, y + 18, 220, 30), v, -50f, 50f);
+                    if (Mathf.RoundToInt(nv) != v)
+                        voice.SetVolume(a.OwnerClientId, Mathf.RoundToInt(nv));
+                    GUI.Label(new Rect(x + 880, y, 120, 46), $"{(v + 50) * 2}%", label);
+                }
+                y += 48;
+            }
+            return y;
+        }
+
+        /// <summary>Co-op pause: everyone's voice and how loud you hear them.</summary>
+        void VoicesPage(float vw)
+        {
+            float x = vw / 2 - 500;
+            GUI.Label(new Rect(x, 150, 1000, 90), Loc.T("net.voices"), subtitleBig);
+            GUI.Label(new Rect(x, 240, 1000, 40), Loc.T("net.voicesHint"), small);
+            float y = PlayerRows(x, 300);
+            if (Button(new Rect(x, Mathf.Max(y + 40, 560), 520, 64), Loc.T("common.back"))) Show(Page.Pause);
         }
 
         void Warning(Rect r, string text)
@@ -493,45 +543,63 @@ namespace TheLastNight
             string goal = Guide.Objective();
             if (!string.IsNullOrEmpty(goal))
                 GUI.Label(new Rect(vw / 2 - 600, 350, 1200, 50), Loc.F("pause.objective", goal), smallCentered);
-            if (Button(new Rect(x, 420, 520, 64), Loc.T("pause.resume"))) Resume();
-            if (Button(new Rect(x, 496, 520, 64), Loc.T("pause.howto"))) Show(Page.HowTo);
-            if (Button(new Rect(x, 572, 520, 64), Loc.T("menu.options"))) { optionsReturn = Page.Pause; Show(Page.Options); }
-            if (Button(new Rect(x, 648, 520, 64), Loc.T("pause.menu"))) GameManager.Instance.QuitToMenu();
-            if (Button(new Rect(x, 724, 520, 64), Loc.T("pause.quit"))) GameManager.Instance.QuitGame();
-            GUI.Label(new Rect(0, 830, vw, 40), Loc.T("pause.saved"), smallCentered);
+            float py = 420;
+            if (Button(new Rect(x, py, 520, 64), Loc.T("pause.resume"))) Resume();
+            py += 76;
+            if (Button(new Rect(x, py, 520, 64), Loc.T("pause.howto"))) Show(Page.HowTo);
+            py += 76;
+            if (Button(new Rect(x, py, 520, 64), Loc.T("menu.options"))) { optionsReturn = Page.Pause; Show(Page.Options); }
+            py += 76;
+            if (Session.IsOnline)   // co-op: everyone's voice
+            {
+                if (Button(new Rect(x, py, 520, 64), Loc.T("net.voices"))) Show(Page.Voices);
+                py += 76;
+            }
+            if (Button(new Rect(x, py, 520, 64), Loc.T("pause.menu"))) GameManager.Instance.QuitToMenu();
+            py += 76;
+            if (Button(new Rect(x, py, 520, 64), Loc.T("pause.quit"))) GameManager.Instance.QuitGame();
+            GUI.Label(new Rect(0, py + 106, vw, 40), Loc.T("pause.saved"), smallCentered);
         }
 
         void OptionsPage(float vw)
         {
-            float x = optionsReturn == Page.Main ? 120 : vw / 2 - 400;
-            GUI.Label(new Rect(x, 150, 900, 90), Loc.T("options.title"), subtitleBig);
-            float y = 270;
+            float x = optionsReturn == Page.Main || optionsReturn == Page.Lobby ? 120 : vw / 2 - 450;
+            GUI.Label(new Rect(x, 120, 900, 90), Loc.T("options.title"), subtitleBig);
+            float y = 235;
+            rowStep = 60;
             Settings.Sensitivity = Slider(x, ref y, Loc.T("options.sensitivity"), Settings.Sensitivity, 0.03f, 0.4f, $"{Settings.Sensitivity / 0.12f:0.0}x");
             Settings.Volume = Slider(x, ref y, Loc.T("options.volume"), Settings.Volume, 0f, 1f, $"{Settings.Volume * 100f:0}%");
             Settings.Brightness = Slider(x, ref y, Loc.T("options.brightness"), Settings.Brightness, -1f, 1f, Settings.Brightness >= 0 ? $"+{Settings.Brightness:0.0}" : $"{Settings.Brightness:0.0}");
             bool inv = Toggle(x, ref y, Loc.T("options.invert"), Settings.InvertY);
             if (inv != Settings.InvertY) Settings.InvertY = inv;
-            bool full = Toggle(x, ref y, Loc.T("options.fullscreen"), Settings.Fullscreen);
-            if (full != Settings.Fullscreen) Settings.Fullscreen = full;
+            GUI.Label(new Rect(x, y, 420, 50), Loc.T("options.display"), label);
+            if (Button(new Rect(x + 430, y - 4, 480, 56), Loc.T("display." + Settings.WindowMode)))
+                Settings.WindowMode = (Settings.WindowMode + 1) % 3;   // fullscreen → borderless → window
+            y += rowStep;
             bool tips = Toggle(x, ref y, Loc.T("options.hints"), Settings.Hints);
             if (tips != Settings.Hints) Settings.Hints = tips;
             if (!Edition.IsDemo)   // co-op only
             {
                 bool voice = Toggle(x, ref y, Loc.T("options.voice"), Settings.VoiceChat);
                 if (voice != Settings.VoiceChat) Settings.VoiceChat = voice;
+                GUI.Label(new Rect(x, y, 420, 50), Loc.T("options.mic"), label);
+                if (Button(new Rect(x + 430, y - 4, 480, 56), Loc.F("mic." + Settings.MicMode, Controls.KeyName(GameAction.Hablar))))
+                    Settings.MicMode = (Settings.MicMode + 1) % 3;   // voice activation → push to talk → off
+                y += rowStep;
             }
             string q = QualitySettings.names[Settings.Quality];
             q = Loc.T("quality." + q, q);
             GUI.Label(new Rect(x, y, 420, 50), Loc.T("options.quality"), label);
-            if (Button(new Rect(x + 430, y - 4, 370, 56), q))
+            if (Button(new Rect(x + 430, y - 4, 480, 56), q))
                 Settings.Quality = (Settings.Quality + 1) % QualitySettings.names.Length;
-            y += 70;
+            y += rowStep;
             GUI.Label(new Rect(x, y, 420, 50), Loc.T("options.language"), label);
-            if (Button(new Rect(x + 430, y - 4, 370, 56), Loc.Names[Loc.Index]))
+            if (Button(new Rect(x + 430, y - 4, 480, 56), Loc.Names[Loc.Index]))
                 Loc.Next();
-            y += 80;
+            y += rowStep + 14;
+            rowStep = 70;
             if (Button(new Rect(x, y, 520, 64), Loc.T("options.controls"))) Show(Page.Controls);
-            y += 76;
+            y += 72;
             if (Button(new Rect(x, y, 520, 64), Loc.T("common.back"))) Show(optionsReturn);
         }
 
@@ -558,7 +626,7 @@ namespace TheLastNight
             FixedRow(right, fy, colW, Loc.T("controls.wheel"), Loc.T("controls.wheelKey"));
             FixedRow(right, fy + 62, colW, Loc.T("controls.pause"), "Esc");
 
-            float by = 880;
+            float by = 900;
             if (Button(new Rect(left, by, 760, 64), Loc.T("controls.reset")))
             {
                 Controls.ResetAll();
@@ -623,9 +691,23 @@ namespace TheLastNight
         }
 
         // ------------------------------------------------------------------ widgets
+        float rowStep = 70;
+        Rect hovered;
+        bool anyHover;
+
         bool Button(Rect r, string text)
         {
             bool hover = r.Contains(Event.current.mousePosition);
+            if (hover && Event.current.type == EventType.Repaint)
+            {
+                anyHover = true;
+                if (hovered != r)   // the cursor reaches a new option: a soft click
+                {
+                    hovered = r;
+                    if (AudioManager.Instance != null)
+                        AudioManager.Instance.PlayVaried(Sound.Tecla, 0.18f, 0.08f);
+                }
+            }
             var c = GUI.color;
             if (hover)
             {
@@ -649,7 +731,7 @@ namespace TheLastNight
             GUI.Label(new Rect(x, y, 420, 50), name, label);
             float v = GUI.HorizontalSlider(new Rect(x + 430, y + 18, 260, 30), value, min, max);
             GUI.Label(new Rect(x + 710, y, 120, 50), shown, label);
-            y += 70;
+            y += rowStep;
             return v;
         }
 
@@ -659,7 +741,7 @@ namespace TheLastNight
             bool v = value;
             if (Button(new Rect(x + 430, y - 4, 370, 56), value ? Loc.T("common.yes") : Loc.T("common.no")))
                 v = !value;
-            y += 70;
+            y += rowStep;
             return v;
         }
 

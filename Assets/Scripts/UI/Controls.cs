@@ -9,7 +9,7 @@ namespace TheLastNight
     public enum GameAction
     {
         Adelante, Atras, Izquierda, Derecha, Correr, Agacharse, AgacharseMantener, Saltar,
-        Interactuar, UsarObjeto, FotoLucia, Espacio1, Espacio2, Espacio3, Espacio4,
+        Interactuar, UsarObjeto, FotoLucia, Hablar, Espacio1, Espacio2, Espacio3, Espacio4,
     }
 
     /// <summary>
@@ -24,7 +24,7 @@ namespace TheLastNight
         static readonly Key[] Defaults =
         {
             Key.W, Key.S, Key.A, Key.D, Key.LeftShift, Key.C, Key.LeftCtrl, Key.Space,
-            Key.E, Key.F, Key.Q, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
+            Key.E, Key.F, Key.Q, Key.V, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
         };
 
         static Key[] current;
