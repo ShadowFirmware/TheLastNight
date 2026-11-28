@@ -34,6 +34,21 @@ namespace TheLastNight
         readonly NetworkVariable<Vector3> catchPoint = Owned(Vector3.zero);
         readonly NetworkVariable<Vector3> eyeForward = Owned(Vector3.forward);
         readonly NetworkVariable<float> eyeHeight = Owned(1.6f);
+        readonly NetworkVariable<Unity.Collections.FixedString64Bytes> playerName = Owned(new Unity.Collections.FixedString64Bytes());
+
+        /// <summary>The name its player chose, or "Jugador N".</summary>
+        public string DisplayName
+        {
+            get
+            {
+                string n = playerName.Value.ToString().Trim();
+                return n.Length > 0 ? n : Loc.F("net.player", Number);
+            }
+        }
+
+        /// <summary>Where the name floats, just above the head.</summary>
+        public Vector3 NameAnchor => transform.position + Vector3.up * (crouching.Value ? 1.45f : 2.0f);
+        public bool ShowsBody => !hidden.Value;
 
         static NetworkVariable<T> Owned<T>(T value) =>
             new NetworkVariable<T>(value, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -88,6 +103,8 @@ namespace TheLastNight
                 lamp.enabled = !mine;
             if (animator != null)
                 animator.enabled = !mine;  // nobody here looks at it
+            if (mine)
+                playerName.Value = new Unity.Collections.FixedString64Bytes(Settings.CleanName(Settings.PlayerName).Trim());
             lastPosition = transform.position;
             name = $"Avatar_{OwnerClientId}";
             Debug.Log($"[Red] jugador {OwnerClientId} en la sala{(mine ? " (este equipo)" : "")}: {All.Count} en total");

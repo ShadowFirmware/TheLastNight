@@ -214,6 +214,7 @@ net.subtitle = Coopération en ligne de 2 à 4 joueurs.
 net.host = Créer une salle
 net.join = Rejoindre avec un code
 net.codeLabel = Code de la salle
+net.yourName = Ton nom
 net.joinButton = Rejoindre
 net.connecting = Connexion...
 net.room = Salle

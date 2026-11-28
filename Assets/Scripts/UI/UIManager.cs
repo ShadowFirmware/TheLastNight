@@ -273,6 +273,7 @@ namespace TheLastNight
             }
             DrawHint(w);
             DrawInventory(w, h);
+            DrawNames(w, h);
 
             var sanity = SanitySystem.Instance;
             if (sanity != null)
@@ -288,6 +289,41 @@ namespace TheLastNight
                 Shadowed(new Rect(30, h - 96, 900, 36), Loc.F("hud.sanity", sanity.StageName) + candle, small);
             }
         }
+
+        /// <summary>
+        /// Co-op: the name of each other player over their head, when they are in sight (within 25 m, nothing in
+        /// between, not hidden): you know who is who without seeing anyone through the walls.
+        /// </summary>
+        void DrawNames(float w, float h)
+        {
+            if (!Session.IsOnline || NetAvatar.All.Count < 2)
+                return;
+            var cam = Players.LocalView;
+            if (cam == null)
+                return;
+            nameStyle ??= new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, wordWrap = false, fontSize = 22 };
+            float scale = Screen.height / 1080f;
+            foreach (var a in NetAvatar.All)
+            {
+                if (a == null || a.IsOwner || !a.ShowsBody)
+                    continue;
+                Vector3 head = a.NameAnchor;
+                Vector3 to = head - cam.transform.position;
+                float d = to.magnitude;
+                if (d > 25f || Vector3.Dot(cam.transform.forward, to) <= 0f)
+                    continue;
+                if (Physics.Raycast(cam.transform.position, to / d, d - 0.3f, ~0, QueryTriggerInteraction.Ignore))
+                    continue;   // a wall in between
+                Vector3 sp = cam.WorldToScreenPoint(head);
+                var r = new Rect(sp.x / scale - 200f, (Screen.height - sp.y) / scale - 18f, 400f, 36f);
+                var old = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((25f - d) / 6f) * 0.9f);
+                Shadowed(r, a.DisplayName, nameStyle);
+                GUI.color = old;
+            }
+        }
+
+        GUIStyle nameStyle;
 
         /// <summary>The current tip, in a box on the right; it fades in and out over a few seconds.</summary>
         void DrawHint(float w)

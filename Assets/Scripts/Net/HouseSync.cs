@@ -155,7 +155,8 @@ namespace TheLastNight
         /// <summary>This computer's player number.</summary>
         public static int LocalNumber => NetworkManager.Singleton != null ? NumberOf(NetworkManager.Singleton.LocalClientId) : 0;
 
-        /// <summary>"Jugador 2" in the player's language.</summary>
-        public static string PlayerName(int number) => Loc.F("net.player", number);
+        /// <summary>The name of player <paramref name="number"/> (what they typed, or "Jugador 2").</summary>
+        public static string PlayerName(int number) =>
+            number >= 1 && number <= NetAvatar.All.Count ? NetAvatar.All[number - 1].DisplayName : Loc.F("net.player", number);
     }
 }

@@ -220,6 +220,7 @@ net.subtitle = Cooperativo de 2 a 4 jugadores por internet.
 net.host = Crear sala
 net.join = Unirse con código
 net.codeLabel = Código de la sala
+net.yourName = Tu nombre
 net.joinButton = Unirse
 net.connecting = Conectando...
 net.room = Sala

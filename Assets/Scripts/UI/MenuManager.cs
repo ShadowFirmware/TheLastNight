@@ -35,7 +35,7 @@ namespace TheLastNight
             }
         }
         Texture2D headphones;
-        GUIStyle noticeText, noticeBody, codeField, roomCode;
+        GUIStyle noticeText, noticeBody, codeField, roomCode, nameField;
         string joinCode = "";
 
         /// <summary>The "use headphones" notice opens the game once per launch (not when coming back to the menu).</summary>
@@ -361,7 +361,11 @@ namespace TheLastNight
         {
             GUI.Label(new Rect(120, 180, 1100, 90), Loc.T("net.title"), subtitleBig);
             GUI.Label(new Rect(120, 268, 1100, 50), Loc.T("net.subtitle"), label);
-            float y = 370;
+            GUI.Label(new Rect(120, 340, 400, 56), Loc.T("net.yourName"), label);
+            string typedName = GUI.TextField(new Rect(430, 336, 420, 60), Settings.PlayerName, 16, nameField);
+            if (typedName != Settings.PlayerName)
+                Settings.PlayerName = typedName;   // used from the next room you make or join
+            float y = 440;
             if (CoopSave.Exists && Button(new Rect(120, y, 520, 64), Loc.T("net.continue")))
             {
                 CoopNetwork.Notice = null;
@@ -438,7 +442,7 @@ namespace TheLastNight
             for (int i = 0; i < NetAvatar.All.Count; i++)
             {
                 var a = NetAvatar.All[i];
-                string who = Loc.F("net.player", i + 1) + (i == 0 ? " " + Loc.T("net.hostTag") : "") + (a.IsOwner ? " " + Loc.T("net.youTag") : "");
+                string who = a.DisplayName + (i == 0 ? " " + Loc.T("net.hostTag") : "") + (a.IsOwner ? " " + Loc.T("net.youTag") : "");
                 GUI.Label(new Rect(150, y, 900, 46), "·  " + who, label);
                 y += 48;
             }
@@ -676,6 +680,7 @@ namespace TheLastNight
             codeField = new GUIStyle(GUI.skin.textField) { font = bodyFont, fontSize = 44, alignment = TextAnchor.MiddleCenter };
             codeField.normal.textColor = codeField.focused.textColor = codeField.hover.textColor = new Color(0.95f, 0.9f, 0.82f);
             roomCode = new GUIStyle(subtitleBig) { fontSize = 52 };
+            nameField = new GUIStyle(codeField) { fontSize = 32, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(16, 16, 6, 6) };
             roomCode.normal.textColor = new Color(0.95f, 0.85f, 0.6f);
         }
     }

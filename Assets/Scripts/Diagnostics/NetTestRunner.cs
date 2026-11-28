@@ -15,7 +15,7 @@ namespace TheLastNight
     /// </summary>
     public class NetTestRunner : MonoBehaviour
     {
-        string role, folder, scenario = "base";
+        string role, folder, scenario = "base", savedName;
         int failures;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -47,6 +47,8 @@ namespace TheLastNight
             yield return new WaitForSeconds(2f);
             if (MenuManager.Instance != null)
                 MenuManager.Instance.CloseNotice();
+            savedName = Settings.PlayerName;   // the player's own name comes back at the end
+            Settings.PlayerName = host ? "Ana" : "Beto";
             var coop = CoopNetwork.Ensure();
             bool internet = scenario == "internet";   // a real room over Unity Relay, joined with its code
             if (!internet)
@@ -131,6 +133,8 @@ namespace TheLastNight
             var own = NetAvatar.All.FirstOrDefault(x => x.IsOwner);
             Check(own != null && own.GetComponentsInChildren<Renderer>().All(r => !r.enabled), "tu propio cuerpo no te tapa la vista");
             Check(other != null && other.GetComponentsInChildren<Renderer>().Any(r => r.enabled), "el cuerpo del otro se ve");
+            Check(other != null && other.DisplayName == (host ? "Beto" : "Ana"), $"cada quien ve el nombre del otro ({(other != null ? other.DisplayName : "-")})");
+            Check(HouseSync.PlayerName(1) == "Ana" && HouseSync.PlayerName(2) == "Beto", "los avisos usan los nombres");
             yield return Shot(host ? "red_anfitrion" : "red_invitado");
 
             // the guest walks across in front of the host: the host must see it walking, not sliding
@@ -467,6 +471,8 @@ namespace TheLastNight
 
         async void Finish()
         {
+            if (savedName != null)
+                Settings.PlayerName = savedName;
             Debug.Log($"[PruebaRed] RESULTADO ({role}): {(failures == 0 ? "OK" : "FALLÓ")} — {failures} fallos");
             if (CoopNetwork.Instance != null)
                 await CoopNetwork.Instance.LeaveAsync();

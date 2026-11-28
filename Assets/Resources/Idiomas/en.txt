@@ -214,6 +214,7 @@ net.subtitle = Online co-op for 2 to 4 players.
 net.host = Create room
 net.join = Join with a code
 net.codeLabel = Room code
+net.yourName = Your name
 net.joinButton = Join
 net.connecting = Connecting...
 net.room = Room
