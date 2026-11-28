@@ -299,9 +299,63 @@ def coll(name):
         COLLS[name] = c
     return COLLS[name]
 
+def fix_coplanar(mb, push=0.0015):
+    """Two faces of different materials lying in the same plane, facing the same way and overlapping (where two
+    boxes meet: a tiled wall and the plaster next to it, a carved panel on a wardrobe) flicker in the game: the
+    GPU can't tell which one is in front. Nudge the smaller one (the detail) 1.5 mm outwards so it always wins.
+    Same-material overlaps look identical (world-projected UVs) and are left alone."""
+    buckets = {}
+    for fi, (face, mat) in enumerate(zip(mb.f, mb.m)):
+        if len(face) < 3:
+            continue
+        p0, p1, p2 = (Vector(mb.v[face[0]]), Vector(mb.v[face[1]]), Vector(mb.v[face[2]]))
+        n = (p1 - p0).cross(p2 - p0)
+        if n.length < 1e-8:
+            continue
+        n.normalize()
+        pts = [Vector(mb.v[i]) for i in face]
+        lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+        hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+        ext = sorted(hi - lo)
+        area = ext[1] * ext[2]
+        if area < 1e-4:
+            continue
+        key = (round(n.x, 2), round(n.y, 2), round(n.z, 2), round(n.dot(p0), 3))
+        buckets.setdefault(key, []).append((lo.x, fi, lo, hi, area, n, mat))
+    moved = set()
+    for key, faces in buckets.items():
+        if len(faces) < 2:
+            continue
+        faces.sort(key=lambda e: e[0])
+        for i in range(len(faces)):
+            _, fa, alo, ahi, aarea, n, amat = faces[i]
+            for j in range(i + 1, len(faces)):
+                _, fb, blo, bhi, barea, _, bmat = faces[j]
+                if blo.x - ahi.x > 0.02:
+                    break   # sorted by x: nothing further overlaps
+                if amat == bmat:
+                    continue
+                ov = sorted(min(ahi[k], bhi[k]) - max(alo[k], blo[k]) for k in range(3))
+                if not (ov[0] > -0.001 and ov[1] > 0.02 and ov[2] > 0.02):
+                    continue
+                small = fa if aarea < barea else fb
+                if small in moved:
+                    continue
+                moved.add(small)
+                for vi in set(mb.f[small]):
+                    mb.v[vi] = Vector(mb.v[vi]) + n * push
+    return len(moved)
+
+COPLANAR_FIXED = [0]
+
 def build(name, mb, collection, origin=None):
     if not mb.f:
         return None
+    for _ in range(4):   # a nudged detail may land on another one: until nothing is left
+        n = fix_coplanar(mb)
+        COPLANAR_FIXED[0] += n
+        if n == 0:
+            break
     o = Vector(origin) if origin is not None else Vector()
     me = bpy.data.meshes.new(name)
     me.from_pydata([v - o for v in mb.v], [], mb.f)
@@ -631,6 +685,7 @@ def check_clearance():
             bad.setdefault((label, why), []).append((round(mn.x, 1), round(mn.y, 1)))
     for (label, why), where in bad.items():
         print(f"CLEARANCE {label} invade {why}: {len(where)} piezas, p. ej. {where[0]}")
+    print(f"COPLANAR fixed {COPLANAR_FIXED[0]}")
     print(f"CLEARANCE total {len(bad)}")
 
 def wall_z(L, ext):

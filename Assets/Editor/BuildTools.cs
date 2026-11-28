@@ -22,7 +22,7 @@ namespace TheLastNight.EditorTools
         const string Scene = "Assets/Scenes/Mansion.unity";
         const string Icon = "Assets/Art/Icono.png";
         public const string Company = "AXOLOTL";
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
         /// <summary>
         /// Resources folders the demo leaves out (everything in Resources goes into a build): Lucía's voice, and the
         /// co-op mode's player body (the demo has no multiplayer).
