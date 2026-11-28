@@ -52,6 +52,8 @@ namespace TheLastNight
         {
             ShowMenuView(false);
             Phase = GamePhase.Playing;
+            // a new run spreads the memories, documents and pickups at random; a continued one keeps its draw
+            ItemShuffle.Apply(continueSaved && SaveManager.HasSave ? SaveManager.SavedSeed() : ItemShuffle.NewSeed());
             SaveManager.Instance.Begin(continueSaved);
             if (MonsterSpawnManager.Instance != null)
                 MonsterSpawnManager.Instance.Cooldown(continueSaved ? 15f : initialGrace);
@@ -135,6 +137,16 @@ namespace TheLastNight
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        /// <summary>Co-op: after an ending, back to the room's lobby (everyone, if the host does it).</summary>
+        public void ReturnToRoom()
+        {
+            Debug.Log("[GameManager] Volver a la sala desde la fase " + Phase);
+            if (CoopNetwork.Instance != null)
+                CoopNetwork.Instance.BackToRoom();
+            else
+                QuitToMenu();
+        }
+
         public void QuitGame()
         {
 #if UNITY_EDITOR
@@ -168,7 +180,15 @@ namespace TheLastNight
             }
             if (Phase == GamePhase.Ending && ui != null && ui.EndingReadyToClose && kb != null
                 && (kb.enterKey.wasPressedThisFrame || Controls.Pressed(GameAction.Interactuar)))
-                QuitToMenu();
+            {
+                if (CoopNetwork.Instance != null && CoopNetwork.Instance.InRun)
+                    ReturnToRoom();          // co-op: the same room, ready for another night
+                else
+                    QuitToMenu();
+            }
+            if (Phase == GamePhase.Ending && CoopNetwork.Instance != null && CoopNetwork.Instance.InRun
+                && ui != null && ui.EndingReadyToClose && kb != null && kb.escapeKey.wasPressedThisFrame)
+                QuitToMenu();                // co-op: leave the room for the main menu
             if (Phase == GamePhase.Ending && Edition.IsDemo && !string.IsNullOrEmpty(Edition.StoreUrl) && ui != null && ui.EndingReadyToClose
                 && kb != null && kb.spaceKey.wasPressedThisFrame)
                 Application.OpenURL(Edition.StoreUrl);   // the end of the demo: the store / donation page

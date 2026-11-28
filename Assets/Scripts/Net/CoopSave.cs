@@ -18,6 +18,14 @@ namespace TheLastNight
         class Data
         {
             public string[] keys, objects, documents, unlocked, consumed;
+            public int seed;
+        }
+
+        /// <summary>The saved night's draw of where things are (ItemShuffle).</summary>
+        public static int SavedSeed()
+        {
+            try { return Exists ? JsonUtility.FromJson<Data>(Read()).seed : 0; }
+            catch (Exception) { return 0; }
         }
 
         public static string SavePath => Path.Combine(Application.persistentDataPath, "thelastnight_grupo.json");
@@ -51,6 +59,7 @@ namespace TheLastNight
                 documents = s.Documents.ToArray(),
                 unlocked = s.UnlockedDoors.Where(d => !d.StartsWith("Puerta__Celda")).ToArray(),
                 consumed = s.Consumed.Where(c => !c.StartsWith("Llave__Celda")).ToArray(),
+                seed = ItemShuffle.Seed,
             });
         }
 

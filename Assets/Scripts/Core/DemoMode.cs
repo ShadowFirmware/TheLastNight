@@ -46,9 +46,12 @@ namespace TheLastNight
                 if (hiddenKeys.Contains(key.keyId))
                     key.gameObject.SetActive(false);
             Required.AddRange(FindObjectsByType<StoryItem>(FindObjectsInactive.Include)
-                .Where(s => s.transform.position.y > floors.x && s.transform.position.y < floors.y)
+                .Where(s => InDemoFloors(s.transform.position))
                 .Select(s => s.id).Distinct().OrderBy(id => id));
         }
+
+        /// <summary>On the ground or first floor (what the demo lets you explore).</summary>
+        public bool InDemoFloors(Vector3 p) => p.y > floors.x && p.y < floors.y;
 
         void Update()
         {

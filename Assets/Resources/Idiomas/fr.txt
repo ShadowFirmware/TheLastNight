@@ -139,6 +139,8 @@ read.showAll = tout afficher
 read.continue = continuer
 end.menu = [Entrée]  retour au menu
 end.store = [Espace]  ouvrir la page du jeu
+end.room = [Entrée]  retour à la salle
+end.leave = [Échap]  quitter vers le menu principal
 game.continued = Partie reprise depuis le dernier point de contrôle.
 
 sanity.Estable = stable

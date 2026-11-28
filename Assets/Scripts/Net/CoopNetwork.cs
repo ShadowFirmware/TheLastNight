@@ -239,9 +239,11 @@ namespace TheLastNight
         {
             if (!IsHost || started)
                 return;
-            using (var writer = new FastBufferWriter(1, Allocator.Temp))
+            // where the memories, documents and pickups go this night (the group save keeps its draw)
+            int seed = ContinueSaved && CoopSave.Exists ? CoopSave.SavedSeed() : ItemShuffle.NewSeed();
+            using (var writer = new FastBufferWriter(8, Allocator.Temp))
             {
-                writer.WriteValueSafe((byte)1);
+                writer.WriteValueSafe(seed);
                 net.CustomMessagingManager.SendNamedMessageToAll(StartMessage, writer);
             }
             if (session != null)   // nobody joins halfway through
@@ -250,7 +252,7 @@ namespace TheLastNight
                 hosted.IsLocked = true;
                 _ = hosted.SavePropertiesAsync();
             }
-            BeginRun();
+            BeginRun(seed);
             if (ContinueSaved && CoopSave.Exists)   // everyone starts from the group's saved progress
             {
                 string json = CoopSave.Read();
@@ -269,10 +271,53 @@ namespace TheLastNight
         }
 
         const string StateMessage = "tln_estado";
+        const string RoomMessage = "tln_sala";
+
+        /// <summary>A run is being played (false in the room's lobby).</summary>
+        public bool InRun => started;
+
+        /// <summary>
+        /// The night is over: back to this room's lobby without leaving it. Everyone reloads the mansion (a fresh
+        /// house), keeps their connection, their body (NetAvatar) and the voice chat, and lands on the room page;
+        /// the host can start again. When the host goes back, everyone goes with them. The room opens again to
+        /// new players while in the lobby.
+        /// </summary>
+        public void BackToRoom()
+        {
+            if (!started)
+                return;
+            started = false;
+            Session.Set(false, false);
+            ThreatManager.SetAggression(1f);
+            if (IsHost)
+            {
+                if (session != null)
+                {
+                    var hosted = session.AsHost();
+                    hosted.IsLocked = false;
+                    _ = hosted.SavePropertiesAsync();
+                }
+                var others = new System.Collections.Generic.List<ulong>();
+                foreach (var id in net.ConnectedClientsIds)
+                    if (id != net.LocalClientId) others.Add(id);
+                if (others.Count > 0)
+                {
+                    using var w = new FastBufferWriter(8, Allocator.Temp);
+                    w.WriteValueSafe((byte)1);
+                    net.CustomMessagingManager.SendNamedMessage(RoomMessage, others, w);
+                }
+            }
+            Debug.Log("[Red] de vuelta a la sala " + (Direct ? "(directa)" : Code));
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        }
 
         void OnStarted()
         {
             HouseSync.Register(net);
+            if (!net.IsServer)
+                net.CustomMessagingManager.RegisterNamedMessageHandler(RoomMessage, (sender, r) => BackToRoom());   // the host went back: so do we
             if (!net.IsServer)
                 net.CustomMessagingManager.RegisterNamedMessageHandler(StateMessage, (sender, r) =>
                 {
@@ -292,16 +337,18 @@ namespace TheLastNight
                 GameEvents.Noise += ForwardNoise;
             net.CustomMessagingManager.RegisterNamedMessageHandler(StartMessage, (sender, reader) =>
             {
+                reader.ReadValueSafe(out int seed);
                 if (!net.IsHost)
-                    BeginRun();
+                    BeginRun(seed);
             });
         }
 
-        void BeginRun()
+        void BeginRun(int seed)
         {
             if (started)
                 return;
             started = true;
+            ItemShuffle.Apply(seed);   // same seed, same house on every computer (before the house is indexed)
             int slot = 0;
             for (int i = 0; i < NetAvatar.All.Count; i++)
                 if (NetAvatar.All[i].IsOwner)

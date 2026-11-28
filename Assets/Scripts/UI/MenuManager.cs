@@ -41,6 +41,8 @@ namespace TheLastNight
         /// <summary>The "use headphones" notice opens the game once per launch (not when coming back to the menu).</summary>
         static bool noticeShown;
         public bool ShowingNotice => page == Page.Notice;
+        /// <summary>The co-op room page is open (tests).</summary>
+        public bool ShowingRoom => page == Page.Lobby;
 
         /// <summary>Go on from the notice to the title screen (any key does it; capture runs call it).</summary>
         public void CloseNotice()
@@ -56,7 +58,12 @@ namespace TheLastNight
         void Awake()
         {
             Instance = this;
-            if (!noticeShown)
+            if (CoopNetwork.Instance != null && CoopNetwork.Instance.Status == CoopNetwork.State.InRoom)
+            {
+                page = Page.Lobby;          // back from a co-op night: straight to the room
+                pageShownAt = Time.unscaledTime;
+            }
+            else if (!noticeShown)
             {
                 page = Page.Notice;
                 pageShownAt = Time.unscaledTime;

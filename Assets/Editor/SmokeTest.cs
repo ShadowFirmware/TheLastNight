@@ -66,6 +66,7 @@ namespace TheLastNight.EditorTools
         {
             SaveManager.DeleteSave();
             Loc.Force = "es";   // the checks read the Spanish texts
+            ItemShuffle.ForceSeed = 7;   // things are shuffled, the same way every test
             Loc.Use("es");
             EditorSceneManager.OpenScene("Assets/Scenes/Mansion.unity");
             SessionState.SetBool(Flag, true);
@@ -277,7 +278,16 @@ namespace TheLastNight.EditorTools
                         Controls.Restore(saved);
                     }
                     Shot("smoke_menu.png", GameManager.Instance.menuCamera);
+                    // things lie somewhere else every new run (ItemShuffle), in the same set of places
+                    var spotsBefore = Object.FindObjectsByType<StoryItem>().Cast<Component>().Concat(Object.FindObjectsByType<ResourcePickup>())
+                        .ToDictionary(c => c, c => c.transform.position);
                     GameManager.Instance.StartGame(false);
+                    int moved = spotsBefore.Count(kv => (kv.Key.transform.position - kv.Value).sqrMagnitude > 0.01f);
+                    var spotSet = new HashSet<Vector3>(spotsBefore.Values);
+                    Check(ItemShuffle.Seed == 7 && moved > spotsBefore.Count / 2 && spotsBefore.Keys.All(c => spotSet.Contains(c.transform.position)),
+                        $"recuerdos, documentos y recursos cambian de lugar en cada partida ({moved}/{spotsBefore.Count})");
+                    Check(Object.FindObjectsByType<StoryItem>().First(x => x.id == "nota_julian").transform.position == spotsBefore.First(kv => kv.Key is StoryItem si && si.id == "nota_julian").Value,
+                        "la nota de Julián sigue en la mano del esqueleto");
                     Check(GameManager.Instance.Phase == GamePhase.Playing, "«Nueva partida» empieza el juego");
                     Check(ui != null && ui.IsReading, "la introducción se muestra al empezar");
                     Check(ui.Typing, "la introducción se escribe a máquina");
@@ -668,6 +678,7 @@ namespace TheLastNight.EditorTools
             Edition.ForceDemo = false;
             demoRun = false;
             Loc.Force = null;
+            ItemShuffle.ForceSeed = null;
             bool ok = Failures.Count == 0 && Errors.Count == 0;
             Debug.Log($"[SmokeTest] RESULTADO: {(ok ? "OK" : "FALLÓ")} — {Failures.Count} fallos, {Errors.Count} errores");
             if (Application.isBatchMode)

@@ -78,6 +78,7 @@ namespace TheLastNight
         public override void OnNetworkSpawn()
         {
             renderers = GetComponentsInChildren<Renderer>(true);
+            DontDestroyOnLoad(gameObject);   // going back to the room reloads the mansion: the players stay
             All.Add(this);
             All.Sort((a, b) => a.OwnerClientId.CompareTo(b.OwnerClientId));
             bool mine = IsOwner;

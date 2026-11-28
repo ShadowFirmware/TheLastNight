@@ -19,6 +19,17 @@ namespace TheLastNight
             public float yaw;
             public float sanity;
             public string[] keys, objects, documents, unlocked, consumed, inventory;
+            /// <summary>Where things were put (ItemShuffle); 0 in saves from before it.</summary>
+            public int seed;
+        }
+
+        /// <summary>The draw of the saved run (0 when there is none, or it is older than ItemShuffle).</summary>
+        public static int SavedSeed()
+        {
+            if (!HasSave)
+                return 0;
+            try { return JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath)).seed; }
+            catch (Exception) { return 0; }
         }
 
         public static SaveManager Instance { get; private set; }
@@ -75,6 +86,7 @@ namespace TheLastNight
                 keys = s.Keys.ToArray(), objects = s.Objects.ToArray(), documents = s.Documents.ToArray(),
                 unlocked = s.UnlockedDoors.ToArray(), consumed = s.Consumed.ToArray(),
                 inventory = Inventory.Instance != null ? Inventory.Instance.Save() : null,
+                seed = ItemShuffle.Seed,
             };
             try { File.WriteAllText(SavePath, JsonUtility.ToJson(data)); }
             catch (IOException e) { Debug.LogWarning("No se pudo guardar la partida: " + e.Message); }

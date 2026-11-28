@@ -543,7 +543,10 @@ namespace TheLastNight
             if (EndingReadyToClose)
             {
                 GUI.color = new Color(1, 1, 1, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2f));
-                GUI.Label(new Rect(0, h - 90, w, 40), Loc.T("end.menu"), hint);
+                bool room = CoopNetwork.Instance != null && CoopNetwork.Instance.InRun;
+                GUI.Label(new Rect(0, h - 90, w, 40), Loc.T(room ? "end.room" : "end.menu"), hint);
+                if (room)
+                    GUI.Label(new Rect(0, h - 140, w, 40), Loc.T("end.leave"), hint);
                 if (Edition.IsDemo && !string.IsNullOrEmpty(Edition.StoreUrl))
                     GUI.Label(new Rect(0, h - 140, w, 40), Loc.T("end.store"), hint);
             }

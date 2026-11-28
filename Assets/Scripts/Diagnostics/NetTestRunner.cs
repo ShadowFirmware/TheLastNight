@@ -93,6 +93,11 @@ namespace TheLastNight
             Check(GameManager.Instance.Phase == GamePhase.Playing && Session.IsOnline, "la partida empieza para los dos");
             Check(Session.IsHost == host, host ? "este equipo es el anfitrión" : "este equipo es invitado");
             Check(!Session.PausesWorld, "en red, leer no detiene el mundo");
+            // where things lie this night: the same on both computers (logged: both sides compare the same list)
+            var layout = string.Join(";", FindObjectsByType<StoryItem>().Cast<Component>().Concat(FindObjectsByType<ResourcePickup>())
+                .OrderBy(c => c.name).ThenBy(c => c.transform.position.x).Select(c => c.name + "@" + Vector3Int.RoundToInt(c.transform.position * 10f)));
+            Debug.Log($"[PruebaRed] REPARTO ({role}) semilla {ItemShuffle.Seed} huella {layout.GetHashCode()}");
+            Check(ItemShuffle.Seed != 0, $"los objetos se reparten al azar (semilla {ItemShuffle.Seed})");
             var beast = MonsterNet.Tracked;
             Check(beast != null && beast.IsPuppet != host, host ? "la criatura vive en el anfitrión" : "el invitado ve una copia de la criatura que maneja el anfitrión");
             Check(MonsterSpawnManager.Instance != null && MonsterSpawnManager.Instance.enabled == host, "solo el anfitrión decide cuándo aparece");
@@ -307,6 +312,54 @@ namespace TheLastNight
                 Check(other != null && off < 0.6f, $"por internet, el otro jugador se ve donde está ({off:0.00} m)");
                 yield return Shot(host ? "internet_anfitrion" : "internet_invitado");
                 yield return new WaitForSeconds(host ? 6f : 2f);
+                Finish();
+                yield break;
+            }
+
+            if (scenario == "revancha")
+            {
+                // both escape through the gate...
+                var exit = Door.All.First(d => d.isExit);
+                UnityEngine.AI.NavMesh.SamplePosition(exit.transform.position, out var atGate, 4f, UnityEngine.AI.NavMesh.AllAreas);
+                Players.LocalController.Teleport(atGate.position + (host ? Vector3.zero : Vector3.right * 0.8f), 0f);
+                yield return new WaitForSeconds(2f);
+                if (host)
+                {
+                    var exitKey = FindObjectsByType<KeyPickup>().FirstOrDefault(k => k.keyId == exit.keyId);
+                    if (exitKey != null) Interactions.Use(Players.Local, exitKey);
+                    yield return new WaitForSeconds(0.5f);
+                    Interactions.Use(Players.Local, exit);
+                }
+                t = 0f;
+                while (UIManager.Instance.ShownEnding == null && t < 20f) { t += Time.deltaTime; yield return null; }
+                Check(UIManager.Instance.ShownEnding != null, $"la noche termina para los dos ({UIManager.Instance.ShownEnding})");
+                // ...and the host takes everyone back to the room, without leaving it
+                yield return new WaitForSeconds(4f);
+                if (host)
+                    GameManager.Instance.ReturnToRoom();
+                t = 0f;
+                while (!(MenuManager.Instance != null && MenuManager.Instance.ShowingRoom && GameManager.Instance.Phase == GamePhase.Menu) && t < 20f) { t += Time.unscaledDeltaTime; yield return null; }
+                Check(MenuManager.Instance.ShowingRoom && GameManager.Instance.Phase == GamePhase.Menu, "de vuelta en la sala, sin salir al menú");
+                var room = CoopNetwork.Instance;
+                Check(room != null && room.Status == CoopNetwork.State.InRoom && NetAvatar.All.Count == 2 && !room.InRun, $"la misma sala, con los dos ({NetAvatar.All.Count})");
+                Check(GameState.Instance.Keys.Count == 0 && GameState.Instance.Objects.Count == 0, "la casa empieza de nuevo");
+                yield return Shot(host ? "sala_anfitrion" : "sala_invitado");
+                // another night
+                if (host)
+                {
+                    yield return new WaitForSeconds(2f);
+                    room.StartRun();
+                }
+                t = 0f;
+                while (GameManager.Instance.Phase != GamePhase.Playing && t < 20f) { t += Time.unscaledDeltaTime; yield return null; }
+                Check(GameManager.Instance.Phase == GamePhase.Playing && Session.IsOnline && HouseSync.Count > 20, "empieza otra partida en la misma sala");
+                UIManager.Instance.CloseAll();
+                Players.LocalController.Teleport(host ? new Vector3(20f, 0.1f, -14f) : new Vector3(20f, 0.1f, -11f), host ? 0f : 180f, 0f);
+                yield return new WaitForSeconds(4f);
+                var buddy = NetAvatar.All.FirstOrDefault(x => !x.IsOwner);
+                Vector3 there = host ? new Vector3(20f, 0f, -11f) : new Vector3(20f, 0f, -14f);
+                Check(buddy != null && Vector3.Distance(Flat(buddy.transform.position), Flat(there)) < 0.6f, "en la nueva partida se siguen viendo");
+                yield return new WaitForSeconds(host ? 4f : 1f);
                 Finish();
                 yield break;
             }

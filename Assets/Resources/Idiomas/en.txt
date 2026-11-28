@@ -139,6 +139,8 @@ read.showAll = show all
 read.continue = continue
 end.menu = [Enter]  back to menu
 end.store = [Space]  open the game's page
+end.room = [Enter]  back to the room
+end.leave = [Esc]  leave to the main menu
 game.continued = Game continued from the last checkpoint.
 
 sanity.Estable = stable

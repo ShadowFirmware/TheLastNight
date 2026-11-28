@@ -145,6 +145,8 @@ read.showAll = mostrar todo
 read.continue = continuar
 end.menu = [Enter]  volver al menú
 end.store = [Espacio]  abrir la página del juego
+end.room = [Enter]  volver a la sala
+end.leave = [Esc]  salir al menú principal
 game.continued = Partida continuada desde el último punto de control.
 
 sanity.Estable = estable
