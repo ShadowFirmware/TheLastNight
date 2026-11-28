@@ -89,6 +89,10 @@
    "texto": "Les murs respirent. Le rire de Lucía vient de partout et de nulle part.\n\nTu t'assieds par terre dans le couloir et tu comptes jusqu'à cent, comme quand elle se cachait et que tu devais la trouver.\n\nQuand la créature arrive, tu n'as plus peur. Il ne te reste plus rien.\n\nPersonne ne revoit jamais Tomás Albarrán. Le manoir, enfin, a toute sa famille."
   },
   {
+   "id": "final_abandonado", "tipo": "final", "titulo": "ABANDONNÉ",
+   "texto": "Au loin, le portail rouillé grince en s'ouvrant. Puis des pas qui courent. Puis plus rien.\n\nTes amis sont sortis. Toi, tu es toujours en bas, derrière les barreaux, dans la cellule que quelqu'un a préparée avec tant de soin.\n\nDans le noir du couloir, quelque chose fredonne la chanson de la boîte à musique.\n\n« Tomi... toi, tu ne pars pas. »"
+  },
+  {
    "id": "final_demo", "tipo": "final", "titulo": "FIN DE LA DÉMO",
    "texto": "Sous tes pieds, quelque chose gratte l'escalier de la cave. Là-haut, au grenier, une porte fermée de l'intérieur attend sa clé.\n\nLucía t'attend toujours.\n\nMERCI D'AVOIR JOUÉ À LA DÉMO DE THE LAST NIGHT.\n\nLa cave, le grenier, la crypte et la vérité sur Lucía t'attendent dans le jeu complet.\n\nSi elle t'a plu, soutiens-nous avec un don : tu nous aides à terminer le jeu et à le sortir sur Steam.\n\n— AXOLOTL"
   }

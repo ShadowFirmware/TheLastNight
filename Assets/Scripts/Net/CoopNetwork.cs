@@ -39,6 +39,9 @@ namespace TheLastNight
         public bool Direct => direct;
         public int PlayerCount => NetAvatar.All.Count;
 
+        /// <summary>Host: start from the group save (CoopSave) instead of a fresh house.</summary>
+        public bool ContinueSaved { get; set; }
+
         NetworkManager net;
         ISession session;
         bool direct, leaving, started;
@@ -69,6 +72,7 @@ namespace TheLastNight
                 ConnectionApproval = false,
             };
             var coop = go.AddComponent<CoopNetwork>();
+            go.AddComponent<VoiceChat>();
             coop.net = nm;
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-red");
@@ -118,6 +122,7 @@ namespace TheLastNight
                     Code = session.Code;
                 }
                 Status = State.InRoom;
+                if (!direct) GetComponent<VoiceChat>().Join(Code);   // proximity voice from the lobby on
                 Debug.Log($"[Red] sala creada{(direct ? " (directa)" : ": " + Code)}");
             }
             catch (Exception e) { Fail(e); }
@@ -152,6 +157,7 @@ namespace TheLastNight
                     Code = session.Code;
                 }
                 Status = State.InRoom;
+                if (!direct) GetComponent<VoiceChat>().Join(Code);
                 Debug.Log($"[Red] unido a la sala{(direct ? " (directa)" : ": " + Code)}");
             }
             catch (Exception e) { Fail(e); }
@@ -173,6 +179,9 @@ namespace TheLastNight
             ThreatManager.SetAggression(1f);
             try
             {
+                var voice = GetComponent<VoiceChat>();
+                if (voice != null)
+                    await voice.LeaveAsync();
                 if (session != null)
                     await session.LeaveAsync();
             }
@@ -242,11 +251,34 @@ namespace TheLastNight
                 _ = hosted.SavePropertiesAsync();
             }
             BeginRun();
+            if (ContinueSaved && CoopSave.Exists)   // everyone starts from the group's saved progress
+            {
+                string json = CoopSave.Read();
+                CoopSave.Apply(json);
+                using var state = new FastBufferWriter(1024, Allocator.Temp, 65536);
+                state.WriteValueSafe(json);
+                var others = new System.Collections.Generic.List<ulong>();
+                foreach (var id in net.ConnectedClientsIds)
+                    if (id != net.LocalClientId) others.Add(id);
+                if (others.Count > 0)
+                    net.CustomMessagingManager.SendNamedMessage(StateMessage, others, state);
+            }
+            else
+                CoopSave.Delete();                  // a new group run replaces the old one
+            GameState.Instance.Changed += CoopSave.Save;   // checkpoints, kept by the host
         }
+
+        const string StateMessage = "tln_estado";
 
         void OnStarted()
         {
             HouseSync.Register(net);
+            if (!net.IsServer)
+                net.CustomMessagingManager.RegisterNamedMessageHandler(StateMessage, (sender, r) =>
+                {
+                    r.ReadValueSafe(out string json);
+                    CoopSave.Apply(json);
+                });
             MonsterNet.Register(net);
             CoopCapture.Register(net);
             if (net.IsServer)
@@ -286,6 +318,11 @@ namespace TheLastNight
         {
             if (leaving || net == null || net.IsServer || clientId != net.LocalClientId)
                 return;
+            if (GameManager.IsOver)   // the night is over: the host closing the room is expected; let the ending be read
+            {
+                Leave();
+                return;
+            }
             // the host closed the room or the connection dropped: back to the title screen
             Notice = Loc.T(started ? "net.disconnected" : "net.hostLeft");
             bool playing = started;

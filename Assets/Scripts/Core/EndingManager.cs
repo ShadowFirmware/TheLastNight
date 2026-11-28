@@ -24,7 +24,10 @@ namespace TheLastNight
 
         public void Escape()
         {
-            Finish(KnowsEverything ? "final_verdad" : "final_escape");
+            if (Session.IsOnline && Players.LocalController != null && Players.LocalController.Caught)
+                Finish("final_abandonado");   // co-op: the others got out; you are still in your cell
+            else
+                Finish(KnowsEverything ? "final_verdad" : "final_escape");
         }
 
         public void OpenLuciasCoffin()

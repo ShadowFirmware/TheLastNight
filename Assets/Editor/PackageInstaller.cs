@@ -20,6 +20,7 @@ namespace TheLastNight.EditorTools
             "com.unity.netcode.gameobjects",
             "com.unity.services.multiplayer",
             "com.unity.multiplayer.playmode",
+            "com.unity.services.vivox",   // proximity voice chat
         };
 
         static AddAndRemoveRequest request;

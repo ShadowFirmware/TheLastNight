@@ -75,6 +75,11 @@ namespace TheLastNight
                 PlaySound(Sound.PuertaTrabada, 0.7f);
                 return;
             }
+            if (isExit && Session.IsOnline && (!Locked || player.HasKey(keyId)) && !GroupAtGate(out int here, out int free))
+            {
+                player.Message(Loc.F("net.gateWait", here, free), 4f);   // nobody leaves alone
+                return;
+            }
             if (Locked)
             {
                 if (!player.HasKey(keyId))
@@ -89,10 +94,36 @@ namespace TheLastNight
 
         // ------------------------------------------------------------------ co-op (HouseSync)
         /// <summary>A rattle on a locked door (no key) or the demo's closed doors stay on this computer.</summary>
-        public bool IsShared(PlayerInteractor player) => !DemoClosed && (!Locked || player.HasKey(keyId));
+        public bool IsShared(PlayerInteractor player) => !DemoClosed && (!Locked || player.HasKey(keyId))
+                                                         && (!isExit || GroupAtGate(out _, out _));
 
         /// <summary>The group has its key (keys are shared), or it isn't locked.</summary>
-        public bool HostAllows() => !DemoClosed && (!Locked || (GameState.Instance != null && GameState.Instance.HasKey(keyId)));
+        public bool HostAllows() => !DemoClosed && (!Locked || (GameState.Instance != null && GameState.Instance.HasKey(keyId)))
+                                    && (!isExit || GroupAtGate(out _, out _));
+
+        /// <summary>
+        /// Co-op, the way out: everyone who is not locked in a cell must be at the gate (within 7 m) for it to open.
+        /// <paramref name="here"/> of <paramref name="free"/> are there now.
+        /// </summary>
+        bool GroupAtGate(out int here, out int free)
+        {
+            here = free = 0;
+            const float radius = 7f;
+            var me = Players.LocalController;
+            if (me != null && !me.Caught)
+            {
+                free++;
+                if (Vector3.Distance(me.transform.position, transform.position) < radius) here++;
+            }
+            foreach (var a in NetAvatar.All)
+            {
+                if (a == null || a.IsOwner || a.Caught)
+                    continue;
+                free++;
+                if (Vector3.Distance(a.transform.position, transform.position) < radius) here++;
+            }
+            return free > 0 && here >= free;
+        }
 
         public void ApplyShared(int byPlayer, bool mine, Vector3 at) => Use(mine, at);
 

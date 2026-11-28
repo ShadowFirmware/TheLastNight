@@ -15,7 +15,7 @@ namespace TheLastNight
     /// </summary>
     public class NetTestRunner : MonoBehaviour
     {
-        string role, folder;
+        string role, folder, scenario = "base";
         int failures;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -29,6 +29,8 @@ namespace TheLastNight
             var runner = new GameObject("NetTestRunner").AddComponent<NetTestRunner>();
             runner.role = args[i + 1];
             runner.folder = args[i + 2];
+            if (i + 3 < args.Length && !args[i + 3].StartsWith("-"))
+                runner.scenario = args[i + 3];   // base | guardar | continuar | fase4
             DontDestroyOnLoad(runner.gameObject);
         }
 
@@ -47,6 +49,7 @@ namespace TheLastNight
                 MenuManager.Instance.CloseNotice();
             var coop = CoopNetwork.Ensure();
             coop.UseDirect();
+            coop.ContinueSaved = host && scenario == "continuar";
             if (host) coop.Host();
             else coop.Join("");
             // (Finish leaves the room and waits for the network to stop before quitting)
@@ -78,6 +81,11 @@ namespace TheLastNight
             if (host)
                 MonsterSpawnManager.Instance.enabled = false;   // the test calls the creature itself, when it needs it
             UIManager.Instance.CloseAll();
+            if (scenario != "base")
+            {
+                yield return Extra(host);
+                yield break;
+            }
 
             // stand face to face, three metres apart, in the garden in front of the house
             var me = Players.LocalController;
@@ -252,6 +260,112 @@ namespace TheLastNight
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        /// <summary>
+        /// Phase 4 scenarios: "guardar" (the host keeps the group's progress, the single-player save is left alone),
+        /// "continuar" (a new session starts from it), "fase4" (a pause that stops nobody, the gate waits for the
+        /// whole group, whoever is left in a cell gets "Abandonado").
+        /// </summary>
+        IEnumerator Extra(bool host)
+        {
+            float t;
+            var key = FindObjectsByType<KeyPickup>().Where(k => !k.keyId.StartsWith("Celda") && k.keyId != "Reja").OrderBy(k => k.keyId).First();
+            string keyId = key.keyId;
+            if (host && MonsterSpawnManager.Instance != null)
+                MonsterSpawnManager.Instance.enabled = false;   // the creature only comes when the test calls it
+
+            if (scenario == "guardar")
+            {
+                if (!host)
+                {
+                    yield return new WaitForSeconds(1f);
+                    Interactions.Use(Players.Local, key);
+                    Interactions.Use(Players.Local, FindObjectsByType<StoryItem>().First(x => x.id == "dibujo"));
+                    yield return new WaitForSeconds(0.5f);
+                    UIManager.Instance.CloseAll();
+                    yield return new WaitForSeconds(3f);
+                }
+                else
+                {
+                    t = 0f;
+                    while (!(GameState.Instance.HasKey(keyId) && GameState.Instance.Objects.Contains("dibujo")) && t < 20f) { t += Time.deltaTime; yield return null; }
+                    yield return new WaitForSeconds(0.5f);
+                    string saved = CoopSave.Read();
+                    Check(CoopSave.Exists && saved.Contains(keyId) && saved.Contains("dibujo"), $"el anfitrión guarda el progreso del grupo ({keyId}, dibujo)");
+                    Check(!SaveManager.HasSave, "la partida de un jugador no se toca");
+                    yield return new WaitForSeconds(2f);
+                }
+                Finish();
+                yield break;
+            }
+
+            if (scenario == "continuar")
+            {
+                yield return new WaitForSeconds(2f);
+                string savedKey = GameState.Instance.Keys.FirstOrDefault();   // the key taken in the saved session
+                Check(GameState.Instance.Keys.Count == 1 && GameState.Instance.Objects.Contains("dibujo"), $"la partida continúa con el progreso del grupo ({savedKey}, dibujo)");
+                Check(savedKey != null && !FindObjectsByType<KeyPickup>().Any(k => k.keyId == savedKey), "lo que ya tomaron no vuelve a aparecer");
+                Check(ThreatManager.Instance.Level == 1, $"la amenaza sigue donde iba ({ThreatManager.Instance.Level})");
+                yield return new WaitForSeconds(host ? 3f : 1f);
+                Finish();
+                yield break;
+            }
+
+            // ---- fase4
+            var me = Players.LocalController;
+            var gate = Door.All.First(d => d.isExit);
+            var guestAvatar = NetAvatar.All.FirstOrDefault(x => x.OwnerClientId != Unity.Netcode.NetworkManager.ServerClientId);
+            if (host)
+            {
+                // a pause that stops nobody
+                GameManager.Instance.Pause();
+                yield return null;
+                yield return null;
+                Check(GameManager.Instance.LocalMenu && GameManager.Instance.Phase == GamePhase.Playing && Time.timeScale == 1f
+                      && MenuManager.Instance.IsOpen && UIManager.Instance.BlocksInput, "en red, la pausa abre el menú sin detener la partida");
+                yield return Shot("red_pausa");
+                GameManager.Instance.Resume();
+                yield return null;
+                yield return null;
+                Check(!GameManager.Instance.LocalMenu && !MenuManager.Instance.IsOpen && !UIManager.Instance.BlocksInput, "reanudar vuelve al juego");
+
+                // the gate waits for everyone
+                var gateKey = FindObjectsByType<KeyPickup>().FirstOrDefault(k => k.keyId == gate.keyId);
+                if (gateKey != null)
+                    Interactions.Use(Players.Local, gateKey);
+                UnityEngine.AI.NavMesh.SamplePosition(gate.transform.position, out var nearGate, 4f, UnityEngine.AI.NavMesh.AllAreas);
+                me.Teleport(nearGate.position, 0f);
+                yield return new WaitForSeconds(1f);
+                Check(Vector3.Distance(guestAvatar.transform.position, gate.transform.position) > 7f, "el invitado está lejos de la reja");
+                Interactions.Use(Players.Local, gate);
+                yield return new WaitForSeconds(0.5f);
+                Check(!gate.IsOpen && UIManager.Instance.ShownEnding == null, "la reja no se abre mientras falta alguien");
+
+                // the guest is caught: the host, the only one free, may leave
+                CoopCapture.HostCatch(MonsterNet.Tracked, guestAvatar);
+                t = 0f;
+                while (!guestAvatar.Caught && t < 20f) { t += Time.deltaTime; yield return null; }
+                yield return new WaitForSeconds(MonsterAI.KillLength + 1.5f);
+                me.Teleport(nearGate.position, 0f);
+                Interactions.Use(Players.Local, gate);
+                t = 0f;
+                while (UIManager.Instance.ShownEnding == null && t < 10f) { t += Time.deltaTime; yield return null; }
+                Check(UIManager.Instance.ShownEnding == "final_escape", $"con todos los libres en la reja, escapan ({UIManager.Instance.ShownEnding})");
+                Check(!CoopSave.Exists, "terminar la noche borra la partida en grupo");
+                yield return new WaitForSeconds(4f);
+            }
+            else
+            {
+                me.Teleport(new Vector3(20f, 0.1f, -14f), 0f);
+                t = 0f;
+                while (UIManager.Instance.ShownEnding == null && t < 90f) { t += Time.deltaTime; yield return null; }
+                Check(UIManager.Instance.ShownEnding == "final_abandonado", $"el que quedó encerrado recibe el final «Abandonado» ({UIManager.Instance.ShownEnding})");
+                yield return new WaitForSeconds(7f);
+                Check(GameManager.Instance.Phase == GamePhase.Ending && UIManager.Instance.ShownEnding == "final_abandonado", "el final sigue en pantalla aunque el anfitrión cierre la sala");
+                yield return Shot("red_abandonado");
+            }
+            Finish();
+        }
 
         IEnumerator Shot(string name)
         {

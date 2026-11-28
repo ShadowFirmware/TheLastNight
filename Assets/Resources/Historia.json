@@ -89,6 +89,10 @@
    "texto": "Las paredes respiran. La risa de Lucía sale de todas partes y de ninguna.\n\nTe sientas en el suelo del pasillo y cuentas hasta cien, como cuando ella se escondía y tú tenías que buscarla.\n\nCuando la criatura llega, ya no tienes miedo. Ya no te queda nada.\n\nNadie vuelve a ver a Tomás Albarrán. La mansión, por fin, tiene a toda su familia."
   },
   {
+   "id": "final_abandonado", "tipo": "final", "titulo": "ABANDONADO",
+   "texto": "A lo lejos, la reja oxidada chirría al abrirse. Luego, pasos que corren. Luego, nada.\n\nTus compañeros salieron. Tú sigues aquí abajo, detrás de los barrotes, en la celda que alguien preparó con tanto cuidado.\n\nEn la oscuridad del pasillo, algo tararea la canción de la caja musical.\n\n«Tomi... tú no te vas a ir.»"
+  },
+  {
    "id": "final_demo", "tipo": "final", "titulo": "FIN DE LA DEMO",
    "texto": "Bajo tus pies, algo rasca la escalera del sótano. Arriba, en el ático, una puerta cerrada por dentro espera su llave.\n\nLucía todavía te está esperando.\n\nGRACIAS POR JUGAR LA DEMO DE THE LAST NIGHT.\n\nEl sótano, el ático, la cripta y la verdad sobre Lucía te esperan en el juego completo.\n\nSi te gustó, apóyanos con una donación: nos ayudas a terminar el juego y a llevarlo a Steam.\n\n— AXOLOTL"
   }

@@ -15,7 +15,8 @@ namespace TheLastNight
         public static UIManager Instance { get; private set; }
 
         /// <summary>An inspection panel or ending is open: gameplay input is ignored.</summary>
-        public bool BlocksInput => reading != null || ending != null;
+        public bool BlocksInput => reading != null || ending != null
+                                   || (GameManager.Instance != null && GameManager.Instance.LocalMenu);   // co-op pause menu
         public bool EndingReadyToClose => ending != null && endingType != null && endingType.Done && Time.unscaledTime - endingType.DoneAt > 1f;
         /// <summary>The intro or an ending is still being typed out.</summary>
         public bool Typing => (reading != null && readingType != null && !readingType.Done) || (ending != null && endingType != null && !endingType.Done);

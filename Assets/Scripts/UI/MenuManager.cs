@@ -173,9 +173,10 @@ namespace TheLastNight
             var gm = GameManager.Instance;
             if (gm == null)
                 return;
-            if (gm.Phase == GamePhase.Paused && page == Page.None)
+            bool paused = gm.Phase == GamePhase.Paused || gm.LocalMenu;   // co-op: a menu over a house that goes on
+            if (paused && page == Page.None)
                 Show(Page.Pause);
-            else if (gm.Phase != GamePhase.Paused && gm.Phase != GamePhase.Menu && page != Page.None)
+            else if (!paused && gm.Phase != GamePhase.Menu && page != Page.None)
                 page = Page.None;
         }
 
@@ -354,6 +355,15 @@ namespace TheLastNight
             GUI.Label(new Rect(120, 180, 1100, 90), Loc.T("net.title"), subtitleBig);
             GUI.Label(new Rect(120, 268, 1100, 50), Loc.T("net.subtitle"), label);
             float y = 370;
+            if (CoopSave.Exists && Button(new Rect(120, y, 520, 64), Loc.T("net.continue")))
+            {
+                CoopNetwork.Notice = null;
+                var coop = CoopNetwork.Ensure();
+                coop.ContinueSaved = true;
+                coop.Host();
+                Show(Page.Lobby);
+            }
+            if (CoopSave.Exists) y += 76;
             if (Button(new Rect(120, y, 520, 64), Loc.T("net.host")))
             {
                 CoopNetwork.Notice = null;
@@ -472,8 +482,8 @@ namespace TheLastNight
         void OptionsPage(float vw)
         {
             float x = optionsReturn == Page.Main ? 120 : vw / 2 - 400;
-            GUI.Label(new Rect(x, 180, 900, 90), Loc.T("options.title"), subtitleBig);
-            float y = 310;
+            GUI.Label(new Rect(x, 150, 900, 90), Loc.T("options.title"), subtitleBig);
+            float y = 270;
             Settings.Sensitivity = Slider(x, ref y, Loc.T("options.sensitivity"), Settings.Sensitivity, 0.03f, 0.4f, $"{Settings.Sensitivity / 0.12f:0.0}x");
             Settings.Volume = Slider(x, ref y, Loc.T("options.volume"), Settings.Volume, 0f, 1f, $"{Settings.Volume * 100f:0}%");
             Settings.Brightness = Slider(x, ref y, Loc.T("options.brightness"), Settings.Brightness, -1f, 1f, Settings.Brightness >= 0 ? $"+{Settings.Brightness:0.0}" : $"{Settings.Brightness:0.0}");
@@ -483,6 +493,11 @@ namespace TheLastNight
             if (full != Settings.Fullscreen) Settings.Fullscreen = full;
             bool tips = Toggle(x, ref y, Loc.T("options.hints"), Settings.Hints);
             if (tips != Settings.Hints) Settings.Hints = tips;
+            if (!Edition.IsDemo)   // co-op only
+            {
+                bool voice = Toggle(x, ref y, Loc.T("options.voice"), Settings.VoiceChat);
+                if (voice != Settings.VoiceChat) Settings.VoiceChat = voice;
+            }
             string q = QualitySettings.names[Settings.Quality];
             q = Loc.T("quality." + q, q);
             GUI.Label(new Rect(x, y, 420, 50), Loc.T("options.quality"), label);

@@ -87,10 +87,21 @@ namespace TheLastNight
             UIManager.Instance.QueueReading(Loc.T("howto.heading"), Guide.HowToPlay());
         }
 
+        /// <summary>
+        /// Co-op: this player has the pause menu open. The house, the creature and the others go on (only this
+        /// player's input stops): the run is shared, nobody can freeze it for everyone.
+        /// </summary>
+        public bool LocalMenu { get; private set; }
+
         public void Pause()
         {
             if (Phase != GamePhase.Playing)
                 return;
+            if (Session.IsOnline)
+            {
+                LocalMenu = true;
+                return;
+            }
             Phase = GamePhase.Paused;
             if (Session.PausesWorld)   // online the house keeps going while your menu is open
             {
@@ -101,6 +112,11 @@ namespace TheLastNight
 
         public void Resume()
         {
+            if (LocalMenu)
+            {
+                LocalMenu = false;
+                return;
+            }
             if (Phase != GamePhase.Paused)
                 return;
             Phase = GamePhase.Playing;
@@ -144,11 +160,11 @@ namespace TheLastNight
         {
             var kb = Keyboard.current;
             var ui = UIManager.Instance;
-            bool panel = ui != null && ui.BlocksInput;
+            bool panel = ui != null && (ui.IsReading || ui.ShownEnding != null);
             if (kb != null && kb.escapeKey.wasPressedThisFrame && !panel && (MenuManager.Instance == null || !MenuManager.Instance.CapturingKey))
             {
-                if (Phase == GamePhase.Playing) Pause();
-                else if (Phase == GamePhase.Paused && MenuManager.Instance != null) MenuManager.Instance.Back();
+                if (Phase == GamePhase.Playing && !LocalMenu) Pause();
+                else if ((Phase == GamePhase.Paused || LocalMenu) && MenuManager.Instance != null) MenuManager.Instance.Back();
             }
             if (Phase == GamePhase.Ending && ui != null && ui.EndingReadyToClose && kb != null
                 && (kb.enterKey.wasPressedThisFrame || Controls.Pressed(GameAction.Interactuar)))
@@ -157,7 +173,7 @@ namespace TheLastNight
                 && kb != null && kb.spaceKey.wasPressedThisFrame)
                 Application.OpenURL(Edition.StoreUrl);   // the end of the demo: the store / donation page
 
-            bool locked = (Phase == GamePhase.Playing && !panel) || Phase == GamePhase.Capture;   // no cursor over a death
+            bool locked = (Phase == GamePhase.Playing && !panel && !LocalMenu) || Phase == GamePhase.Capture;   // no cursor over a death
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
         }
@@ -200,6 +216,7 @@ namespace TheLastNight
 
         IEnumerator CoopCaptureRoutine(MonsterAI monster, int cell)
         {
+            LocalMenu = false;
             Phase = GamePhase.Capture;
             player.enabled = false;
             var ui = UIManager.Instance;
@@ -310,6 +327,9 @@ namespace TheLastNight
         {
             if (Phase == GamePhase.Ending)
                 return;
+            LocalMenu = false;
+            if (Session.IsOnline && Session.IsHost)
+                CoopSave.Delete();   // the group's night is over
             Phase = GamePhase.Ending;
             player.enabled = false;
             foreach (var monster in MonsterAI.All.ToArray())   // Freeze disables it, which removes it from All

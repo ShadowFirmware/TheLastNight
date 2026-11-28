@@ -89,6 +89,10 @@
    "texto": "The walls breathe. Lucía's laughter comes from everywhere and nowhere.\n\nYou sit down on the hallway floor and count to a hundred, like when she hid and you had to find her.\n\nWhen the creature arrives, you aren't afraid anymore. You have nothing left.\n\nNo one ever sees Tomás Albarrán again. The mansion, at last, has its whole family."
   },
   {
+   "id": "final_abandonado", "tipo": "final", "titulo": "LEFT BEHIND",
+   "texto": "Far away, the rusty gate creaks open. Then running footsteps. Then nothing.\n\nYour friends got out. You are still down here, behind the bars, in the cell someone prepared so carefully.\n\nIn the dark of the corridor, something hums the music box song.\n\n“Tomi... you're not leaving.”"
+  },
+  {
    "id": "final_demo", "tipo": "final", "titulo": "END OF THE DEMO",
    "texto": "Beneath your feet, something scratches at the cellar stairs. Up in the attic, a door locked from the inside waits for its key.\n\nLucía is still waiting for you.\n\nTHANK YOU FOR PLAYING THE DEMO OF THE LAST NIGHT.\n\nThe cellar, the attic, the crypt and the truth about Lucía are waiting for you in the full game.\n\nIf you enjoyed it, support us with a donation: you'll help us finish the game and bring it to Steam.\n\n— AXOLOTL"
   }

@@ -14,6 +14,9 @@ namespace TheLastNight
         public static bool InvertY { get => Get("invy", 0f) > 0.5f; set => Set("invy", value ? 1f : 0f); }
         /// <summary>First-time tips (TutorialHints). Switching them back on shows them all again.</summary>
         public static bool Hints { get => Get("hints", 1f) > 0.5f; set { if (value && !Hints) TutorialHints.ResetSeen(); Set("hints", value ? 1f : 0f); } }
+        /// <summary>Co-op proximity voice chat (VoiceChat).</summary>
+        public static bool VoiceChat { get => Get("voz", 1f) > 0.5f; set => Set("voz", value ? 1f : 0f); }
+
         public static bool Fullscreen
         {
             get => Get("full", 1f) > 0.5f;

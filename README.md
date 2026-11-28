@@ -160,7 +160,8 @@ Modo **cooperativo de 2 a 4 jugadores**, aparte del modo de un jugador (que no c
 - **Personaje:** el protagonista de Mixamo (`Assets/Models/Protagonista`, preparado por `Tools/Blender/mixamo_import.py`) con sus animaciones: quieto, caminar, correr, agachado y atrapado.
 - **Fase 2 (lista):** la casa es una sola para todo el grupo (`Net/HouseSync`): puertas, llaves, recuerdos, documentos, recursos y caja musical. Quien usa algo le pide al anfitrión, que decide (el primero que toma una vela se la lleva) y avisa a todos; los demás ven «Jugador 2 encontró…». El progreso y la amenaza son del grupo. Esconderse, el inventario y volver a leer siguen siendo de cada uno.
 - **Fase 3 (lista):** la criatura vive solo en el anfitrión (`Net/MonsterNet`): los invitados ven una copia que sigue su posición, animación, saltos y rugidos. Caza a cualquiera del grupo (`Monster/Prey`: el jugador local o el avatar de otro) y oye los ruidos de todos. Si atrapa a alguien (`Net/CoopCapture`), la víctima ve su muerte como jugando solo y los demás ven el ataque desde fuera; luego despierta encerrado en su celda bajo la cripta (4 celdas nuevas en `mansion_gen.py`, al oeste de la antesala) y la llave de esa celda aparece en algún lugar de la casa: quien la encuentra y abre la celda lo libera. Si atrapa a todos, termina la partida. Desmayarse por cordura también lleva a la celda. Con cada jugador la criatura es más agresiva (aparece N veces más seguido, persigue N veces más tiempo...) y más monstruosa (más grande, más oscura).
-- **Siguientes:** cordura y sustos por jugador, finales de grupo (reja y ataúd), guardado en red y chat de voz (fase 4), pruebas y balance (fase 5).
+- **Fase 4 (lista):** cordura, inventario, alucinaciones y sustos son de cada jugador. La pausa en red abre el menú solo para quien la abre: la casa y la criatura siguen. La reja solo se abre con todos los que no están encerrados junto a ella; quien se queda en una celda recibe el final «Abandonado». El ataúd de Lucía termina la noche para todo el grupo. El anfitrión guarda el progreso del grupo (`Net/CoopSave`, archivo aparte del de un jugador) y «Continuar partida en grupo» empieza una sala desde ahí. Chat de voz por proximidad (`Net/VoiceChat`, Vivox): solo en salas por internet, se apaga en Opciones; la criatura oye a quien habla fuerte.
+- **Siguiente:** pruebas con personas reales y balance (fase 5).
 
 **Para jugar por internet** el proyecto debe estar vinculado a Unity Gaming Services (Unity: *Edit → Project Settings → Services*) con Relay y Lobby activados; sin eso, el juego avisa que el multijugador por internet no está activado.
 
@@ -171,7 +172,7 @@ TheLastNight.exe -pruebaRed anfitrion <carpeta>
 TheLastNight.exe -pruebaRed invitado  <carpeta>
 ```
 
-Cada una registra `[PruebaRed] PASS/FAIL` y `RESULTADO`, y guarda una captura de lo que ve. Para una partida por red local sin internet: `-red directo <ip del anfitrión>`.
+Cada una registra `[PruebaRed] PASS/FAIL` y `RESULTADO`, y guarda una captura de lo que ve. Un cuarto argumento elige el escenario: `base` (por omisión: conexión, casa compartida, criatura, celdas y rescate), `guardar` y luego `continuar` (partida en grupo guardada), `fase4` (pausa, reja y final «Abandonado»). Para una partida por red local sin internet: `-red directo <ip del anfitrión>`.
 
 ## Juego completo y demo
 
