@@ -235,3 +235,5 @@ net.noServices = el multijugador por internet todavía no está activado en este
 net.badCode = la sala no existe o ya está llena.
 net.hostLeft = El anfitrión cerró la sala.
 net.disconnected = Se perdió la conexión con la sala.
+net.foundKey = {0} encontró la {1}.
+net.foundStory = {0} encontró: {1}

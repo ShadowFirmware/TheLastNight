@@ -6,7 +6,7 @@ namespace TheLastNight
     /// Lucía's music box (design doc §5): restores sanity gradually while it plays nearby, but the lullaby
     /// carries through the house and draws the creature. Reusable after a cooldown.
     /// </summary>
-    public class MusicBox : MonoBehaviour, IInteractable
+    public class MusicBox : MonoBehaviour, ISharedInteractable
     {
         public float recoverPerSecond = 1.6f;
         public float listenRadius = 6f;
@@ -23,13 +23,21 @@ namespace TheLastNight
             return Loc.T("music.wind");
         }
 
-        public void Interact(PlayerInteractor player)
+        public void Interact(PlayerInteractor player) => ApplyShared(0, true, player.transform.position);
+
+        // co-op: wound by anyone, heard by everyone (HouseSync)
+        bool Ready => playing == null && Time.time >= readyAt;
+        public bool IsShared(PlayerInteractor player) => Ready;
+        public bool HostAllows() => Ready;
+
+        public void ApplyShared(int byPlayer, bool mine, Vector3 at)
         {
-            if (playing != null || Time.time < readyAt || AudioManager.Instance == null)
+            if (!Ready || AudioManager.Instance == null)
                 return;
             playing = AudioManager.Instance.PlayAt(Sound.CajaMusical, transform.position, 0.9f);
             readyAt = Time.time + cooldown;
-            UIManager.Instance.Message(Loc.T("music.msg"));
+            if (mine)
+                UIManager.Instance.Message(Loc.T("music.msg"));
             if (LuciaVoices.Instance != null)   // she giggles along
                 LuciaVoices.Instance.Say("risa", transform.position + Vector3.up * 0.4f, 0.8f);
         }

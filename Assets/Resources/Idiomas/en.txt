@@ -229,3 +229,5 @@ net.noServices = online multiplayer isn't enabled for this project yet.
 net.badCode = that room doesn't exist or is already full.
 net.hostLeft = The host closed the room.
 net.disconnected = The connection to the room was lost.
+net.foundKey = {0} found the {1}.
+net.foundStory = {0} found: {1}

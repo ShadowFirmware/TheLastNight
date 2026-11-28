@@ -96,8 +96,9 @@ namespace TheLastNight
     }
 
     /// <summary>
-    /// The one door every interaction goes through (E on a door, a key, a memory...). Alone it acts at once;
-    /// online the host will check the request and apply it for everyone (co-op phase 2).
+    /// The one door every interaction goes through (E on a door, a key, a memory...). Alone it acts at once.
+    /// Online, a use that changes the shared house goes to the host, which decides and applies it for everyone
+    /// (HouseSync); anything else stays on this computer.
     /// </summary>
     public static class Interactions
     {
@@ -105,6 +106,11 @@ namespace TheLastNight
         {
             if (player == null || target == null)
                 return;
+            if (Session.IsOnline && target is ISharedInteractable shared && shared.IsShared(player))
+            {
+                HouseSync.Request(shared, player.transform.position);
+                return;
+            }
             target.Interact(player);
         }
     }

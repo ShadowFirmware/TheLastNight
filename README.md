@@ -157,7 +157,9 @@ Modo **cooperativo de 2 a 4 jugadores**, aparte del modo de un jugador (que no c
 
 - **Fase 0 (lista):** registro de jugadores (`Players`), `Session` (en red, leer y pausar no detienen el mundo), un solo punto de interacción y la criatura elige objetivo entre los jugadores.
 - **Fase 1 (lista):** el anfitrión crea una sala y comparte un código de 6 letras (Unity Relay con *Multiplayer Services*); los demás lo escriben en «Unirse con código». Cada jugador sigue usando su personaje de siempre y los demás lo ven como un avatar en red (`Resources/Red/Avatar`, hecho por `Editor/MultiplayerBuilder`). En esta fase la criatura no aparece y no se toca la partida guardada de un jugador.
-- **Siguientes:** casa compartida (fase 2), criatura en grupo con rescate (fase 3), cordura por jugador y chat de voz (fase 4), pruebas y balance (fase 5).
+- **Personaje:** el protagonista de Mixamo (`Assets/Models/Protagonista`, preparado por `Tools/Blender/mixamo_import.py`) con sus animaciones: quieto, caminar, correr, agachado y atrapado.
+- **Fase 2 (lista):** la casa es una sola para todo el grupo (`Net/HouseSync`): puertas, llaves, recuerdos, documentos, recursos y caja musical. Quien usa algo le pide al anfitrión, que decide (el primero que toma una vela se la lleva) y avisa a todos; los demás ven «Jugador 2 encontró…». El progreso y la amenaza son del grupo. Esconderse, el inventario y volver a leer siguen siendo de cada uno.
+- **Siguientes:** criatura en grupo con rescate (fase 3), cordura por jugador, finales de grupo, guardado en red y chat de voz (fase 4), pruebas y balance (fase 5).
 
 **Para jugar por internet** el proyecto debe estar vinculado a Unity Gaming Services (Unity: *Edit → Project Settings → Services*) con Relay y Lobby activados; sin eso, el juego avisa que el multijugador por internet no está activado.
 

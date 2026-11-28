@@ -9,7 +9,7 @@ namespace TheLastNight
     /// it is used later from there: medicine +30, a lit candle burns in your hand for a while (sanity comes back slowly, losses are smaller), a photo of Lucía is
     /// looked at for +15 (PhotoController). If the four slots are full it stays where it is.
     /// </summary>
-    public class ResourcePickup : MonoBehaviour, IInteractable
+    public class ResourcePickup : MonoBehaviour, ISharedInteractable
     {
         public const float MedicineAmount = 30f;
         /// <summary>Candle: sanity losses are multiplied by this for <see cref="CandleSeconds"/>.</summary>
@@ -38,11 +38,23 @@ namespace TheLastNight
                 player.Message(Loc.T("pickup.noRoom"));
                 return;
             }
+            ApplyShared(0, true, player.transform.position);
+        }
+
+        // co-op: it goes into the pockets of whoever reached it first (HouseSync); a full pocket stays local
+        public bool IsShared(PlayerInteractor player) => Inventory.Instance != null && !Inventory.Instance.IsFull;
+        public bool HostAllows() => true;
+
+        public void ApplyShared(int byPlayer, bool mine, Vector3 at)
+        {
             GameState.Instance.MarkConsumed(name);   // before adding: adding takes the checkpoint
-            inv.TryAdd(type);
-            player.Message(Loc.T("pickup.got." + type));
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.Play2D(Sound.Recoger, 0.5f);
+            if (mine && Inventory.Instance != null)
+            {
+                Inventory.Instance.TryAdd(type);
+                UIManager.Instance.Message(Loc.T("pickup.got." + type));
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.Play2D(Sound.Recoger, 0.5f);
+            }
             Destroy(gameObject);
         }
     }

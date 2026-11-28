@@ -229,3 +229,5 @@ net.noServices = le multijoueur en ligne n'est pas encore activé pour ce projet
 net.badCode = cette salle n'existe pas ou elle est déjà pleine.
 net.hostLeft = L'hôte a fermé la salle.
 net.disconnected = La connexion à la salle a été perdue.
+net.foundKey = {0} a trouvé la {1}.
+net.foundStory = {0} a trouvé : {1}

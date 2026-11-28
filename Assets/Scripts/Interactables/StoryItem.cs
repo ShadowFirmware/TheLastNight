@@ -7,7 +7,7 @@ namespace TheLastNight
     /// true endings). Text comes from Historia.json by id; reading it pauses the game. It stays where it is:
     /// only the first look counts towards progress (and stirs the creature); later looks just show the story.
     /// </summary>
-    public class StoryItem : MonoBehaviour, IInteractable
+    public class StoryItem : MonoBehaviour, ISharedInteractable
     {
         public string id;
 
@@ -46,12 +46,27 @@ namespace TheLastNight
             return Loc.F(IsObject ? "story.examine" : "story.read", entry.titulo);
         }
 
-        public void Interact(PlayerInteractor player)
+        public void Interact(PlayerInteractor player) => ApplyShared(0, true, player.transform.position);
+
+        // co-op: the first look counts for the whole group (progress, threat); a second look stays on this computer
+        public bool IsShared(PlayerInteractor player) => !Seen;
+        public bool HostAllows() => true;
+
+        public void ApplyShared(int byPlayer, bool mine, Vector3 at)
         {
             var entry = Entry;
             if (entry == null)
                 return;
             bool first = !Seen;
+            if (!mine)
+            {
+                if (first)
+                {
+                    GameState.Instance.AddStory(entry);
+                    UIManager.Instance.Message(Loc.F("net.foundStory", HouseSync.PlayerName(byPlayer), entry.titulo), 4f);
+                }
+                return;
+            }
             if (first)
                 GameState.Instance.AddStory(entry);   // progress and threat, only once
             if (AudioManager.Instance != null)

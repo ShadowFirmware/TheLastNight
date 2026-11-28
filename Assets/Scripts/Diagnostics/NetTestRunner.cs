@@ -78,6 +78,13 @@ namespace TheLastNight
             Vector3 a = new Vector3(20f, 0.1f, -14f), b = a + Vector3.forward * 3f;
             Vector3 mine = host ? a : b, theirs = host ? b : a;
             me.Teleport(mine, Quaternion.LookRotation(theirs - mine).eulerAngles.y, 0f);
+            // the shared house (phase 2): pick, on both computers, the same things before anyone touches them
+            Check(HouseSync.Count > 20, $"la casa compartida tiene sus cosas ({HouseSync.Count})");
+            var door = Door.All.Where(d => !d.Locked && !d.IsOpen && !d.isExit).OrderBy(d => Vector3.Distance(d.transform.position, a)).First();
+            var key = FindObjectsByType<KeyPickup>().OrderBy(k => k.keyId).First();
+            string keyId = key.keyId;
+            var memory = FindObjectsByType<StoryItem>().First(x => x.id == "foto");
+            var candle = FindObjectsByType<ResourcePickup>().Where(r => r.type == ResourceType.Vela).OrderBy(r => r.name).ThenBy(r => r.transform.position.x).First();
             yield return new WaitForSeconds(4f);
             var other = NetAvatar.All.FirstOrDefault(x => !x.IsOwner);
             float off = other != null ? Vector3.Distance(Flat(other.transform.position), Flat(theirs)) : 99f;
@@ -105,6 +112,68 @@ namespace TheLastNight
                     yield return null;
                 }
             }
+
+            // 1. the guest opens a door: it opens for the host too
+            if (!host)
+            {
+                Interactions.Use(Players.Local, door);
+                yield return new WaitForSeconds(1f);
+                Check(door.IsOpen, "abrir una puerta la abre");
+            }
+            else
+            {
+                t = 0f;
+                while (!door.IsOpen && t < 25f) { t += Time.deltaTime; yield return null; }
+                Check(door.IsOpen, $"la puerta que abrió el invitado también se abre aquí ({door.name})");
+            }
+
+            // 2. the host takes a key: the guest has it too, and it is gone from the house
+            double raceAt;
+            if (host)
+            {
+                yield return new WaitForSeconds(1f);
+                Interactions.Use(Players.Local, key);
+                yield return null;
+                Check(GameState.Instance.HasKey(keyId) && key == null, $"el anfitrión toma la {keyId}");
+                raceAt = Unity.Netcode.NetworkManager.Singleton.ServerTime.Time + 8.0;
+            }
+            else
+            {
+                t = 0f;
+                while (!(GameState.Instance.HasKey(keyId) && key == null) && t < 25f) { t += Time.deltaTime; yield return null; }
+                Check(GameState.Instance.HasKey(keyId) && key == null, $"la llave que tomó el anfitrión también la tiene el invitado y desaparece ({keyId})");
+                raceAt = Unity.Netcode.NetworkManager.Singleton.ServerTime.Time + 8.0;
+            }
+
+            // 3. the guest finds a memory: progress and threat go up for the group
+            if (!host)
+            {
+                yield return new WaitForSeconds(1f);
+                Interactions.Use(Players.Local, memory);
+                yield return new WaitForSeconds(0.5f);
+                Check(UIManager.Instance.IsReading, "quien encuentra el recuerdo lo lee");
+                UIManager.Instance.CloseAll();
+                Check(GameState.Instance.Objects.Contains("foto"), "el recuerdo cuenta para el progreso");
+            }
+            else
+            {
+                t = 0f;
+                while (!GameState.Instance.Objects.Contains("foto") && t < 25f) { t += Time.deltaTime; yield return null; }
+                yield return null;
+                Check(GameState.Instance.Objects.Contains("foto") && !UIManager.Instance.IsReading,
+                    "el recuerdo que encontró el invitado cuenta también aquí (sin abrirle la lectura)");
+                Check(ThreatManager.Instance.Level == 1, $"la amenaza sube para todo el grupo ({ThreatManager.Instance.Level})");
+            }
+
+            // 4. both grab the same candle at the same moment: only one gets it
+            while (Unity.Netcode.NetworkManager.Singleton.ServerTime.Time < raceAt) yield return null;
+            int before = Inventory.Instance.Count(ResourceType.Vela);
+            Interactions.Use(Players.Local, candle);
+            yield return new WaitForSeconds(2f);
+            int got = Inventory.Instance.Count(ResourceType.Vela) - before;
+            Check(candle == null, "la vela desaparece de la casa para todos");
+            Debug.Log($"[PruebaRed] VELA ({role}) {got}");
+            yield return new WaitForSeconds(host ? 3f : 1f);
             Finish();
         }
 

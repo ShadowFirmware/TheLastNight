@@ -12,7 +12,7 @@ namespace TheLastNight
     /// when it opens; when it closes, the hinges started early enough that the latch hits as the leaf shuts;
     /// a rattling handle when it is locked.
     /// </summary>
-    public class Door : MonoBehaviour, IInteractable
+    public class Door : MonoBehaviour, ISharedInteractable
     {
         public string keyId;
         public bool isExit;
@@ -79,12 +79,32 @@ namespace TheLastNight
                     PlaySound(Sound.PuertaTrabada, 0.7f);   // the handle rattles, it won't give
                     return;
                 }
-                player.Message(Loc.F("door.used", KeyNames.Get(keyId)));
+            }
+            Use(true, player.transform.position);
+        }
+
+        // ------------------------------------------------------------------ co-op (HouseSync)
+        /// <summary>A rattle on a locked door (no key) or the demo's closed doors stay on this computer.</summary>
+        public bool IsShared(PlayerInteractor player) => !DemoClosed && (!Locked || player.HasKey(keyId));
+
+        /// <summary>The group has its key (keys are shared), or it isn't locked.</summary>
+        public bool HostAllows() => !DemoClosed && (!Locked || (GameState.Instance != null && GameState.Instance.HasKey(keyId)));
+
+        public void ApplyShared(int byPlayer, bool mine, Vector3 at) => Use(mine, at);
+
+        /// <summary>Unlock it if needed, then open or close it (swinging away from <paramref name="from"/>).</summary>
+        void Use(bool mine, Vector3 from)
+        {
+            if (Locked)
+            {
+                if (mine && UIManager.Instance != null)
+                    UIManager.Instance.Message(Loc.F("door.used", KeyNames.Get(keyId)));
+                string door = name;
                 Unlock();
-                GameState.Instance.MarkUnlocked(name);
+                GameState.Instance.MarkUnlocked(door);
             }
             if (IsOpen) Close();
-            else Open(player.transform.position);
+            else Open(from);
         }
 
         void Unlock()

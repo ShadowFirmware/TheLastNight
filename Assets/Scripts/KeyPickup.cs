@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TheLastNight
 {
     /// <summary>A key lying in the house: keys unlock new areas (story objects drive the threat instead).</summary>
-    public class KeyPickup : MonoBehaviour, IInteractable
+    public class KeyPickup : MonoBehaviour, ISharedInteractable
     {
         public string keyId;
 
@@ -11,12 +11,19 @@ namespace TheLastNight
 
         public string Prompt(PlayerInteractor player) => Loc.F("key.take", KeyNames.Get(keyId));
 
-        public void Interact(PlayerInteractor player)
+        public void Interact(PlayerInteractor player) => ApplyShared(0, true, player.transform.position);
+
+        // co-op: keys belong to the group (HouseSync)
+        public bool IsShared(PlayerInteractor player) => true;
+        public bool HostAllows() => true;
+
+        public void ApplyShared(int byPlayer, bool mine, Vector3 at)
         {
             GameState.Instance.MarkConsumed(name);
             GameState.Instance.AddKey(keyId);
-            UIManager.Instance.Message(Loc.F("key.found", KeyNames.Get(keyId)));
-            if (AudioManager.Instance != null)
+            UIManager.Instance.Message(mine ? Loc.F("key.found", KeyNames.Get(keyId))
+                                            : Loc.F("net.foundKey", HouseSync.PlayerName(byPlayer), KeyNames.Get(keyId)));
+            if (mine && AudioManager.Instance != null)
                 AudioManager.Instance.Play2D(Sound.Recoger, 0.6f);
             Destroy(gameObject);
         }

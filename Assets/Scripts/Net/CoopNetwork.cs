@@ -245,6 +245,7 @@ namespace TheLastNight
 
         void OnStarted()
         {
+            HouseSync.Register(net);
             net.CustomMessagingManager.RegisterNamedMessageHandler(StartMessage, (sender, reader) =>
             {
                 if (!net.IsHost)
@@ -261,6 +262,7 @@ namespace TheLastNight
             for (int i = 0; i < NetAvatar.All.Count; i++)
                 if (NetAvatar.All[i].IsOwner)
                     slot = i;
+            HouseSync.Index();   // before anything in the house moves or is taken
             Session.Set(true, IsHost);
             Debug.Log($"[Red] empieza la partida: jugador {slot + 1} de {NetAvatar.All.Count}");
             if (MenuManager.Instance != null)
