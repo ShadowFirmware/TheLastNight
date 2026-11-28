@@ -446,7 +446,18 @@ namespace TheLastNight
                 GUI.Label(new Rect(150, y, 900, 46), "·  " + who, label);
                 y += 48;
             }
-            y = Mathf.Max(y + 30, 760);
+            // the voice chat: is it working here? (fewer in the channel than in the room = someone isn't connected)
+            var voice = VoiceChat.Instance;
+            string voiceLine = !Settings.VoiceChat ? Loc.T("net.voiceOff")
+                : voice == null || coop.Direct ? Loc.T("net.voiceDirect")
+                : voice.Status == VoiceChat.State.On ? Loc.F("net.voiceOn", voice.InChannel)
+                : voice.Status == VoiceChat.State.Unavailable ? Loc.F("net.voiceFailed", voice.LastError)
+                : Loc.T("net.voiceConnecting");
+            GUI.Label(new Rect(120, y + 14, 1100, 40), voiceLine, small);
+            if (voice != null && voice.Status == VoiceChat.State.Unavailable && !coop.Direct && Settings.VoiceChat
+                && Button(new Rect(120, y + 56, 520, 56), Loc.T("net.voiceRetry")))
+                voice.Retry();
+            y = Mathf.Max(y + 130, 760);
             if (coop.IsHost)
             {
                 if (Button(new Rect(120, y, 520, 64), Loc.T("net.start")))
