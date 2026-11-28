@@ -134,6 +134,13 @@ namespace TheLastNight
         /// <summary>Black at once (the bite).</summary>
         public void Blackout() => fade = 1f;
 
+        /// <summary>Wipe the blood off the view (co-op: waking up in a cell after the attack).</summary>
+        public void ClearBlood()
+        {
+            blood = 0f;
+            splats.Clear();
+        }
+
         /// <summary>Blood over the view, 0..1 (the creature's claw); it only grows.</summary>
         public void Bleed(float amount) => blood = Mathf.Max(blood, Mathf.Clamp01(amount));
 

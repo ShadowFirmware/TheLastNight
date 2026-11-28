@@ -39,8 +39,12 @@ namespace TheLastNight
         /// <summary>Where the latch hits the frame in the PuertaCerrar recording, seconds.</summary>
         const float LatchAt = 1.70f;
 
+        /// <summary>The key it was made with (a cell locks again with it, co-op).</summary>
+        string originalKey;
+
         void Awake()
         {
+            originalKey = keyId;
             closedRotation = transform.rotation;
             targetRotation = closedRotation;
             var leaf = GetComponentInChildren<Renderer>();
@@ -104,7 +108,24 @@ namespace TheLastNight
                 GameState.Instance.MarkUnlocked(door);
             }
             if (IsOpen) Close();
-            else Open(from);
+            else
+            {
+                Open(from);
+                if (Session.IsOnline)
+                    CoopCapture.CellOpened(this);   // a cell: its prisoner walks out
+            }
+        }
+
+        /// <summary>Co-op: someone was locked in this cell again: shut it with its own key.</summary>
+        public void Relock()
+        {
+            if (string.IsNullOrEmpty(originalKey))
+                return;
+            keyId = originalKey;
+            Close(false);
+            transform.rotation = closedRotation;
+            if (obstacle != null)
+                obstacle.enabled = true;
         }
 
         void Unlock()

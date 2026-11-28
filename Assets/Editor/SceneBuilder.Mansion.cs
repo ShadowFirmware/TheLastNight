@@ -325,7 +325,8 @@ namespace TheLastNight.EditorTools
         static void CheckReachability(Vector3 from, GameObject mansion)
         {
             // pickups lie on tables: test the floor next to them, not the table top
-            var pickups = mansion.GetComponentsInChildren<KeyPickup>().Cast<Component>()
+            // (the co-op cell keys wait out of reach on purpose until someone is caught: CoopCapture)
+            var pickups = mansion.GetComponentsInChildren<KeyPickup>().Where(k => !k.keyId.StartsWith("Celda")).Cast<Component>()
                 .Concat(mansion.GetComponentsInChildren<StoryItem>())
                 .Concat(mansion.GetComponentsInChildren<ResourcePickup>())
                 .Concat(mansion.GetComponentsInChildren<MusicBox>());
@@ -341,7 +342,9 @@ namespace TheLastNight.EditorTools
                                 // the mausoleum and what is under it
                                 ("Mausoleo_altar", new Vector3(58.0f, -0.6f, 25.4f)), ("Mausoleo_descanso", new Vector3(56.2f, -2.5f, 28.8f)),
                                 ("Antesala", new Vector3(56.0f, -4.4f, 20.5f)), ("Laboratorio", new Vector3(51.0f, -4.4f, 17.8f)),
-                                ("Celda_dentro", new Vector3(60.5f, -4.4f, 14.0f)) })
+                                ("Celda_dentro", new Vector3(60.5f, -4.4f, 14.0f)),
+                                // the co-op cells: the corridor in front of them
+                                ("Celdas_pasillo", new Vector3(45.85f, -4.4f, 20.6f)) })
                 .ToList();
             NavMesh.SamplePosition(from, out var start, 3f, NavMesh.AllAreas);
             var path = new NavMeshPath();

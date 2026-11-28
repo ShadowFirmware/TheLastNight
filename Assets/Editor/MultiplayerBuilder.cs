@@ -234,6 +234,9 @@ namespace TheLastNight.EditorTools
                 var any = sm.AddAnyStateTransition(grabbed);
                 any.AddCondition(AnimatorConditionMode.If, 0f, "Caught");
                 any.hasExitTime = false; any.duration = 0.1f;
+                any.canTransitionToSelf = false;
+                var back = grabbed.AddTransition(standing);   // then up again (in the cell, co-op)
+                back.hasExitTime = true; back.exitTime = 1f; back.duration = 0.4f;
             }
             EditorUtility.SetDirty(ac);
             return ac;

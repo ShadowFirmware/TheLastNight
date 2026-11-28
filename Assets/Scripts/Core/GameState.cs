@@ -77,6 +77,9 @@ namespace TheLastNight
 
         public void AddKey(string id) { Keys.Add(id); Changed?.Invoke(); }
 
+        /// <summary>A key leaves the group's hands (a cell key hidden again, co-op).</summary>
+        public void RemoveKey(string id) { if (Keys.Remove(id)) Changed?.Invoke(); }
+
         public void AddStory(StoryEntry entry)
         {
             (entry.tipo == "objeto" ? Objects : Documents).Add(entry.id);

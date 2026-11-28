@@ -966,6 +966,15 @@
    "energy": 35.0
   },
   {
+   "name": "LuzPos_Celdas",
+   "color": [
+    1.0,
+    0.5,
+    0.3499999940395355
+   ],
+   "energy": 16.0
+  },
+  {
    "name": "LuzPos_Cocina",
    "color": [
     0.75,

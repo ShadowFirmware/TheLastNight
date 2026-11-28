@@ -65,16 +65,21 @@ namespace TheLastNight
         }
 
         /// <summary>
-        /// A co-op run begins (CoopNetwork, on every computer at once). Phase 1: everyone walks the house together
-        /// and sees each other; the shared house (phase 2) and the creature (phase 3) come later, so it stays away,
-        /// and nothing touches the single-player save. <paramref name="slot"/> 0-3 spreads the players out.
+        /// A co-op run begins (CoopNetwork, on every computer at once): the shared house (HouseSync), the creature
+        /// run by the host (MonsterNet), being caught = a cell under the crypt (CoopCapture). Nothing touches the
+        /// single-player save. <paramref name="slot"/> 0-3 spreads the players out.
         /// </summary>
         public void StartOnline(int slot)
         {
             ShowMenuView(false);
             Phase = GamePhase.Playing;
+            CoopCapture.Begin();
+            MonsterNet.Begin();   // the host runs the creature, guests show a puppet of it
             if (MonsterSpawnManager.Instance != null)
-                MonsterSpawnManager.Instance.enabled = false;
+            {
+                MonsterSpawnManager.Instance.enabled = Session.IsHost;
+                MonsterSpawnManager.Instance.Cooldown(initialGrace);
+            }
             var me = Players.LocalController;
             if (me != null)
                 me.Teleport(me.transform.position + me.transform.right * (slot - 1.5f) * 1.3f, me.transform.eulerAngles.y);
@@ -168,8 +173,64 @@ namespace TheLastNight
         /// <summary>Sanity reached zero: the mind gives out and the run ends ("La mansión", madness).</summary>
         public void SanityCollapse()
         {
-            if (Phase == GamePhase.Playing)
-                StartCoroutine(Death(true));
+            if (Phase != GamePhase.Playing)
+                return;
+            if (Session.IsOnline)   // co-op: you faint and wake up in a cell; the others play on
+            {
+                if (!faintAsked)
+                {
+                    faintAsked = true;
+                    CoopCapture.RequestFaint();
+                }
+                return;
+            }
+            StartCoroutine(Death(true));
+        }
+
+        bool faintAsked;
+
+        /// <summary>
+        /// Co-op: caught (by <paramref name="monster"/>, or fainted when null). The death plays as in single player,
+        /// then you wake up locked in cell <paramref name="cell"/> under the crypt, out of play until rescued.
+        /// </summary>
+        public void CoopCaptured(MonsterAI monster, int cell)
+        {
+            StartCoroutine(CoopCaptureRoutine(monster, cell));
+        }
+
+        IEnumerator CoopCaptureRoutine(MonsterAI monster, int cell)
+        {
+            Phase = GamePhase.Capture;
+            player.enabled = false;
+            var ui = UIManager.Instance;
+            if (monster != null)
+                yield return KilledBy(monster);
+            else
+            {
+                if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.Scream(0.55f);
+                    AudioManager.Instance.Play2D(Sound.Colapso, 1f);
+                }
+                yield return new WaitForSeconds(0.8f);
+                yield return ui.Fade(1f, 1.5f);
+                yield return new WaitForSeconds(1.5f);
+            }
+            // waking up in the cell
+            ui.ClearBlood();
+            if (player.TryGetComponent<CharacterController>(out var cc))
+                cc.enabled = true;
+            var marker = CoopCapture.Cell(cell);
+            if (marker != null)
+                player.Teleport(marker.position, 0f);   // facing the bars
+            player.Caught = true;
+            faintAsked = false;
+            if (SanitySystem.Instance != null)
+                SanitySystem.Instance.Value = Mathf.Max(SanitySystem.Instance.Value, 60f);
+            Phase = GamePhase.Playing;
+            player.enabled = true;
+            yield return ui.Fade(0f, 1.5f);
+            ui.Message(Loc.F("net.inCell", cell), 8f);
         }
 
         IEnumerator Death(bool madness)

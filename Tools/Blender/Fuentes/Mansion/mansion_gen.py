@@ -2799,6 +2799,61 @@ def flight(mb, x0, x1, y_top, y_bottom, z_top, z_bottom, mat="AB_Escalera"):
 def wall_box(mb, x0, y0, x1, y1, z0, z1, mat):
     mb.box((x0, y0, z0), (x1, y1, z1), mat)
 
+CELLS_X = (42.3, 44.15, 46.0, 47.85, 49.7)   # the four cells side by side, west of the underground hall
+
+def build_cells(u, conc, zc):
+    """Co-op: a corridor off the underground hall (west of it) with four barred cells. Whoever the creature
+    catches is locked in cell N (their player number) until the others find its key: Llave__CeldaN waits out
+    of reach (under the world) until then, and the game hides it somewhere in the house. Celda__N marks where
+    the prisoner stands. The cells use their own dice so the rest of the house comes out exactly the same."""
+    rng = random.Random(77)
+    y_front, y_back = 18.7, 15.3
+    for (a, b, c, d) in ((42.0, 19.0, 49.7, 22.3), (42.0, 15.0, 49.7, 19.0)):   # floors and ceilings
+        u.box((a, b, ZU - 0.3), (c, d, ZU), "AB_PisoConcreto")
+        u.box((a, b, zc), (c, d, zc + 0.3), conc)
+    for (a, b, c, d) in ((42.0, 22.0, 49.7, 22.3),                               # corridor, north wall
+                         (42.0, 15.0, 42.3, 22.3),                               # the far end
+                         (42.0, 15.0, 49.7, 15.3)):                              # the back of the cells
+        u.box((a, b, ZU), (c, d, zc), conc)
+    for x in CELLS_X[1:-1]:                                                      # between the cells
+        u.box((x - 0.1, y_back, ZU), (x + 0.1, y_front - 0.05, zc), conc)
+    for k in range(5):                                                           # pipes along the corridor
+        u.beam((42.3, 21.8 - k * 0.08, zc - 0.15 - k * 0.04), (49.7, 21.8 - k * 0.08, zc - 0.15 - k * 0.04), 0.05, 0.05, "AB_MetalOxidado" if k % 2 else "AB_Negro")
+    for n in range(4):
+        a, b = CELLS_X[n], CELLS_X[n + 1]
+        cx = (a + b) / 2
+        d0, d1 = cx - 0.45, cx + 0.45                                            # the door
+        x = a + 0.12
+        while x < b - 0.08:                                                      # bars on both sides of the door
+            if not (d0 - 0.06 < x < d1 + 0.06):
+                u.cyl((x, y_front, ZU), 0.022, zc - ZU, "AB_MetalOxidado", 6)
+            x += 0.14
+        u.box((a, y_front - 0.04, ZU + 2.3), (b, y_front + 0.04, ZU + 2.38), "AB_MetalOxidado")   # rails
+        u.box((a, y_front - 0.04, ZU + 1.0), (d0 - 0.04, y_front + 0.04, ZU + 1.06), "AB_MetalOxidado")
+        u.box((d1 + 0.04, y_front - 0.04, ZU + 1.0), (b, y_front + 0.04, ZU + 1.06), "AB_MetalOxidado")
+        x = d0
+        while x <= d1 + 0.01:                                                    # bars above the door
+            u.cyl((x, y_front, ZU + 2.38), 0.022, zc - ZU - 2.38, "AB_MetalOxidado", 6)
+            x += 0.15
+        # inside: a plank bed on chains, a bucket, a shackle on the floor, scratches on the back wall
+        B(u, T(a + 0.12, y_back + 0.15, ZU), 0, 0, 0.42, 0.62, 1.85, 0.48, "AB_MaderaOscura")
+        for yy in (0.2, 1.75):
+            chain(u, (a + 0.14, y_back + 0.15 + yy, ZU + 1.25), 9, out=(1, 0, 0))
+        u.cyl((b - 0.35, y_back + 0.4, ZU), 0.15, 0.32, "AB_MetalOxidado", 10, rz=0.13)
+        shackle(u, (b - 0.5, y_back + 1.4, ZU), rng.uniform(0, 360))
+        for k in range(12):
+            xx = rng.uniform(a + 0.3, b - 0.3); zz = rng.uniform(0.6, 1.9)
+            u.beam((xx, y_back + 0.005, ZU + zz), (xx + rng.uniform(-0.15, 0.15), y_back + 0.005, ZU + zz - rng.uniform(0.2, 0.6)), 0.02, 0.005, "AB_Negro")
+        for k in range(3):                                                       # dried blood
+            c = (rng.uniform(a + 0.3, b - 0.3), rng.uniform(y_back + 0.4, y_front - 0.5), ZU + 0.002 + k * 0.0004)
+            u.cyl(c, rng.uniform(0.05, 0.18), 0.002, "AB_Sangre", 10)
+        gate = iron_gate_leaf(d1 - d0, 2.28)
+        w = MB(); w.v = [T(d0, y_front, ZU) @ v for v in gate.v]; w.f = gate.f; w.m = gate.m
+        build(f"Puerta__Celda{n + 1}_00_0__LLAVE_Celda{n + 1}", w, "Interactivos", (d0, y_front, ZU))
+        empty(f"Celda__{n + 1}", (cx, 16.9, ZU + 0.05), "Interactivos")
+        kp = Vector((44.0 + n * 0.5, 17.0, -60.0))                               # its key, out of reach for now
+        build(f"Llave__Celda{n + 1}", key_mesh(kp + Vector((0, 0, 0.005))), "Interactivos", kp)
+
 def build_mausoleum():
     """The family mausoleum: iron door, a stone altar with an empty niche (EasterEgg_Punto marks where the
     easter egg goes) and a U-shaped stair down to Julián's secret: a corridor, the hall, the experiment room
@@ -2883,13 +2938,15 @@ def build_mausoleum():
     for (a, b, c, d) in floors[:2]:
         u.box((a, b, zc), (c, d, zc + 0.3), conc)
     walls = [(55.65, 22.0, 55.95, 25.6), (57.95, 22.0, 58.25, 25.6), (57.85, 25.6, 58.25, 25.9),       # corridor
-             (49.7, 22.0, 55.95, 22.3), (57.95, 22.0, 62.3, 22.3), (49.7, 19.0, 50.0, 22.3), (62.0, 19.0, 62.3, 22.3),   # hall
+             (49.7, 22.0, 55.95, 22.3), (57.95, 22.0, 62.3, 22.3), (49.7, 19.0, 50.0, 20.05), (49.7, 21.25, 50.0, 22.3), (62.0, 19.0, 62.3, 22.3),   # hall
              (49.7, 18.7, 52.5, 19.0), (54.0, 18.7, 58.5, 19.0), (60.0, 18.7, 62.3, 19.0),
              (49.7, 12.2, 50.0, 18.7), (49.7, 12.2, 62.3, 12.5), (56.0, 12.5, 56.5, 18.7), (62.0, 12.5, 62.3, 18.7)]
     for (a, b, c, d) in walls:
         u.box((a, b, ZU), (c, d, zc), conc)
     for (a, c) in ((52.5, 54.0), (58.5, 60.0)):                                               # lintels over the doorways
         u.box((a, 18.7, ZU + 2.4), (c, 19.0, zc), conc)
+    u.box((49.7, 20.05, ZU + 2.4), (50.0, 21.25, zc), conc)                                   # ... and the one into the cells
+    build_cells(u, conc, zc)
     for k in range(5):                                                                        # pipes and cables along the hall
         u.beam((50.0, 21.8 - k * 0.08, zc - 0.15 - k * 0.04), (62.0, 21.8 - k * 0.08, zc - 0.15 - k * 0.04), 0.05, 0.05, random.choice(["AB_MetalOxidado", "AB_Negro"]))
     # the hall: a desk with papers, a filing cabinet, crates under sheets
@@ -2978,6 +3035,7 @@ def build_mausoleum():
     for name, pos, energy, colr in (("Luz_Laboratorio", (53.0, 15.75, ZU + 2.6), 45, (0.75, 1.0, 0.8)),
                                     ("Luz_Celda", (59.25, 15.75, ZU + 2.6), 35, (1.0, 0.45, 0.3)),
                                     ("Luz_Antesala", (56.0, 20.5, ZU + 2.6), 20, (0.8, 0.85, 1.0)),
+                                    ("Luz_Celdas", (45.85, 20.6, ZU + 2.6), 16, (1.0, 0.5, 0.35)),
                                     ("Luz_Mausoleo", (58.4, 27.5, ZG + 1.6), 12, (1.0, 0.6, 0.3))):
         ld = bpy.data.lights.new(name, 'POINT')
         ld.energy = energy; ld.color = colr; ld.shadow_soft_size = 0.2

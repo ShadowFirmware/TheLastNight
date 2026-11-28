@@ -330,7 +330,8 @@ namespace TheLastNight.EditorTools
                 case 2:   // interaction up close: standing next to each pickup and pointing roughly at it is enough
                 {
                     var pickups = Object.FindObjectsByType<StoryItem>().Cast<MonoBehaviour>()
-                        .Concat(Object.FindObjectsByType<KeyPickup>()).Concat(Object.FindObjectsByType<ResourcePickup>())
+                        .Concat(Object.FindObjectsByType<KeyPickup>().Where(k => !k.keyId.StartsWith("Celda")))   // cell keys: co-op only, out of reach until needed
+                        .Concat(Object.FindObjectsByType<ResourcePickup>())
                         .Concat(Object.FindObjectsByType<MusicBox>()).ToList();
                     var missed = new List<string>();
                     foreach (var pickup in pickups)

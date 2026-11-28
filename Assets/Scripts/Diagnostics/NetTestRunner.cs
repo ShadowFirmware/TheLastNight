@@ -70,7 +70,13 @@ namespace TheLastNight
             Check(GameManager.Instance.Phase == GamePhase.Playing && Session.IsOnline, "la partida empieza para los dos");
             Check(Session.IsHost == host, host ? "este equipo es el anfitrión" : "este equipo es invitado");
             Check(!Session.PausesWorld, "en red, leer no detiene el mundo");
-            Check(MonsterSpawnManager.Instance == null || !MonsterSpawnManager.Instance.enabled, "la criatura no aparece todavía (fase 3)");
+            var beast = MonsterNet.Tracked;
+            Check(beast != null && beast.IsPuppet != host, host ? "la criatura vive en el anfitrión" : "el invitado ve una copia de la criatura que maneja el anfitrión");
+            Check(MonsterSpawnManager.Instance != null && MonsterSpawnManager.Instance.enabled == host, "solo el anfitrión decide cuándo aparece");
+            Check(Mathf.Approximately(ThreatManager.Aggression, 2f) && ThreatManager.Instance.Current.appearInterval.x < ThreatManager.Instance.levels[ThreatManager.Instance.Level].appearInterval.x,
+                $"con 2 jugadores la criatura es el doble de agresiva (aparece cada {ThreatManager.Instance.Current.appearInterval.x:0}-{ThreatManager.Instance.Current.appearInterval.y:0} s)");
+            if (host)
+                MonsterSpawnManager.Instance.enabled = false;   // the test calls the creature itself, when it needs it
             UIManager.Instance.CloseAll();
 
             // stand face to face, three metres apart, in the garden in front of the house
@@ -173,7 +179,75 @@ namespace TheLastNight
             int got = Inventory.Instance.Count(ResourceType.Vela) - before;
             Check(candle == null, "la vela desaparece de la casa para todos");
             Debug.Log($"[PruebaRed] VELA ({role}) {got}");
-            yield return new WaitForSeconds(host ? 3f : 1f);
+            yield return new WaitForSeconds(2f);
+
+            // 5. the creature catches the guest: their death through their own eyes, the attack from outside for the
+            //    host; then the guest is locked in cell 2 and its key turns up somewhere in the house
+            var guestAvatar = NetAvatar.All.FirstOrDefault(x => x.OwnerClientId != Unity.Netcode.NetworkManager.ServerClientId);
+            var cellKey = FindObjectsByType<KeyPickup>(FindObjectsInactive.Include).First(k => k.keyId == "Celda2");
+            var cellDoor = CoopCapture.CellDoor(2);
+            var cellMarker = CoopCapture.Cell(2);
+            Check(cellKey != null && cellDoor != null && cellMarker != null && cellDoor.Locked, "existen la celda 2, su puerta cerrada y su llave");
+            if (host)
+            {
+                CoopCapture.HostCatch(beast, guestAvatar);
+                yield return new WaitForSeconds(1.6f);
+                Check(beast.State == MonsterState.Atacando, "el anfitrión ve a la criatura atacar al invitado");
+                yield return Shot("red_anfitrion_ataque");
+                t = 0f;
+                while (!(cellKey.gameObject.activeInHierarchy && cellKey.transform.position.y > -20f) && t < 20f) { t += Time.deltaTime; yield return null; }
+                Check(cellKey.gameObject.activeInHierarchy && cellKey.transform.position.y > -20f, $"la llave de la celda 2 aparece en la casa ({cellKey.transform.position})");
+                Check(cellDoor.Locked && !cellDoor.IsOpen, "la celda 2 queda cerrada");
+                t = 0f;
+                while (!(guestAvatar.Caught && Vector3.Distance(Flat(guestAvatar.transform.position), Flat(cellMarker.position)) < 1.5f) && t < 20f) { t += Time.deltaTime; yield return null; }
+                Check(guestAvatar.Caught && Vector3.Distance(Flat(guestAvatar.transform.position), Flat(cellMarker.position)) < 1.5f, "el invitado aparece encerrado en su celda");
+                Check(beast.enabled && beast.State == MonsterState.Oculto, "después del ataque la criatura vuelve a cazar");
+                Check(!Prey.All.Contains(guestAvatar), "la criatura deja en paz al que está encerrado");
+
+                // 6. the host rescues them: takes the key, opens the cell
+                yield return new WaitForSeconds(1f);
+                Interactions.Use(Players.Local, cellKey);
+                yield return null;
+                Check(GameState.Instance.HasKey("Celda2") && !cellKey.gameObject.activeSelf, "el anfitrión toma la llave de la celda 2");
+                Interactions.Use(Players.Local, cellDoor);
+                yield return null;
+                Check(cellDoor.IsOpen, "la celda se abre con su llave");
+                t = 0f;
+                while (guestAvatar.Caught && t < 10f) { t += Time.deltaTime; yield return null; }
+                Check(!guestAvatar.Caught && Prey.All.Contains(guestAvatar), "el invitado queda libre y vuelve al juego");
+
+                // 7. everyone caught: the run ends for all
+                yield return new WaitForSeconds(2f);
+                CoopCapture.HostCatch(beast, guestAvatar);
+                yield return new WaitForSeconds(MonsterAI.KillLength + 2.5f);
+                Check(cellDoor.Locked, "si lo vuelve a atrapar, su celda se cierra otra vez");
+                CoopCapture.HostCatch(beast, Players.LocalController);
+                t = 0f;
+                while (UIManager.Instance.ShownEnding == null && t < 30f) { t += Time.deltaTime; yield return null; }
+                Check(UIManager.Instance.ShownEnding == "final_mansion_muerte", $"si atrapa a todos, la partida termina ({UIManager.Instance.ShownEnding})");
+                yield return new WaitForSeconds(2f);
+            }
+            else
+            {
+                t = 0f;
+                while (GameManager.Instance.Phase != GamePhase.Capture && t < 20f) { t += Time.deltaTime; yield return null; }
+                Check(GameManager.Instance.Phase == GamePhase.Capture, "el invitado ve su propia muerte");
+                yield return new WaitForSeconds(1.6f);
+                yield return Shot("red_invitado_muerte");
+                t = 0f;
+                while (!(Players.LocalController.Caught && GameManager.Instance.Phase == GamePhase.Playing) && t < 25f) { t += Time.deltaTime; yield return null; }
+                Check(Players.LocalController.Caught && GameManager.Instance.Phase == GamePhase.Playing, "el invitado despierta encerrado y sigue jugando");
+                Check(Vector3.Distance(Flat(Players.LocalTransform.position), Flat(cellMarker.position)) < 1f, "despierta en la celda 2, bajo la cripta");
+                yield return new WaitForSeconds(2.5f);
+                yield return Shot("red_invitado_celda");
+                t = 0f;
+                while (Players.LocalController.Caught && t < 30f) { t += Time.deltaTime; yield return null; }
+                Check(!Players.LocalController.Caught && cellDoor.IsOpen, "el anfitrión lo rescata: la celda se abre");
+                t = 0f;
+                while (UIManager.Instance.ShownEnding == null && t < 60f) { t += Time.deltaTime; yield return null; }
+                Check(UIManager.Instance.ShownEnding == "final_mansion_muerte", $"si atrapa a todos, la partida termina también aquí ({UIManager.Instance.ShownEnding})");
+                yield return new WaitForSeconds(1f);
+            }
             Finish();
         }
 

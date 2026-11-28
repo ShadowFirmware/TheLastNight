@@ -17,9 +17,22 @@ namespace TheLastNight
 
         public static MonsterSpawnManager Instance { get; private set; }
 
-        Transform player;
-        Camera view;
         float nextAppearance;
+
+        /// <summary>
+        /// Whom an appearance is about: its current prey, or the player nearest to it (alone: always you).
+        /// In co-op the host decides for everyone: the creature turns up near someone in the group.
+        /// </summary>
+        IPrey Focus
+        {
+            get
+            {
+                var p = monster != null ? monster.Target : null;
+                if (p != null && !p.Caught)
+                    return p;
+                return Prey.Nearest(monster != null ? monster.transform.position : Vector3.zero);
+            }
+        }
         float provokeAt = -1f;
         int provokedLevel;
 
@@ -33,8 +46,6 @@ namespace TheLastNight
 
         void Start()
         {
-            player = Players.LocalTransform;
-            view = Players.LocalView;
             nextAppearance = Time.time + initialGrace;
         }
 
@@ -63,8 +74,11 @@ namespace TheLastNight
                 return;
             }
             var mode = hunt ? MonsterState.Siguiendo : MonsterState.Acechando;
-            bool found = hunt ? TryFindPoint(player.position, 12f, 26f, false, out var point)
-                              : TryFindPoint(player.position, 6f, 14f, true, out point);
+            var focus = Focus;
+            if (focus == null)
+                return;
+            bool found = hunt ? TryFindPoint(focus.Body.position, 12f, 26f, false, out var point)
+                              : TryFindPoint(focus.Body.position, 6f, 14f, true, out point);
             if (!found)
             {
                 provokeAt = Time.time + 2f;   // nowhere suitable yet: try again shortly
@@ -95,7 +109,10 @@ namespace TheLastNight
                 _ => MonsterState.Siguiendo,
             };
             bool needSight = mode != MonsterState.Siguiendo;
-            if (TryFindPoint(player.position, settings.appearDistance.x, settings.appearDistance.y, needSight, out var point))
+            var who = Focus;
+            if (who == null)
+                return;
+            if (TryFindPoint(who.Body.position, settings.appearDistance.x, settings.appearDistance.y, needSight, out var point))
                 monster.Appear(mode, point);
             else
                 nextAppearance = Time.time + 5f;   // nothing suitable right now; try again soon
@@ -106,7 +123,8 @@ namespace TheLastNight
             // a loud noise (music box, running) draws a hidden creature towards it from level 1 on
             if (monster == null || monster.State != MonsterState.Oculto || ThreatManager.Instance.Level < 1 || GameManager.IsBusy)
                 return;
-            if (Vector3.Distance(position, player.position) > radius)
+            var heard = Prey.Nearest(position);   // only if someone is near the noise
+            if (heard == null || Vector3.Distance(position, heard.Body.position) > radius)
                 return;
             if (TryFindPoint(position, 8f, 16f, false, out var point))
             {
@@ -125,9 +143,9 @@ namespace TheLastNight
                 float d = Vector3.Distance(Flat(pos), Flat(around));
                 if (d < minDistance || d > maxDistance || Mathf.Abs(pos.y - around.y) > 2.5f)
                     continue;
-                if (InPlayerView(pos))
+                if (Prey.AnyoneSees(pos + Vector3.up))   // never in front of anyone's eyes
                     continue;
-                if (needSightOfPlayer && !HasLineOfSight(pos + Vector3.up * 2f, view.transform.position))
+                if (needSightOfPlayer && !HasLineOfSight(pos + Vector3.up * 2f, EyeNear(around)))
                     continue;
                 result = pos;
                 return true;
@@ -136,11 +154,11 @@ namespace TheLastNight
             return false;
         }
 
-        bool InPlayerView(Vector3 pos)
+        /// <summary>The eyes of the player standing at <paramref name="around"/> (the one it should be seen by).</summary>
+        static Vector3 EyeNear(Vector3 around)
         {
-            Vector3 to = pos + Vector3.up - view.transform.position;
-            return Vector3.Angle(view.transform.forward, to) < view.fieldOfView * 0.75f
-                   && HasLineOfSight(view.transform.position, pos + Vector3.up);
+            var p = Prey.Nearest(around);
+            return p != null ? p.EyePosition : around + Vector3.up * 1.6f;
         }
 
         static bool HasLineOfSight(Vector3 a, Vector3 b)

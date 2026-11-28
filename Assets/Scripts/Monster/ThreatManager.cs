@@ -37,7 +37,55 @@ namespace TheLastNight
         public static event Action<int> LevelChanged;
 
         public int Level { get; private set; } = -1;
-        public LevelSettings Current => levels[Mathf.Clamp(Level, 0, levels.Length - 1)];
+        /// <summary>
+        /// Co-op: how many players are hunted (1 alone). Each one makes the creature more aggressive: it comes
+        /// N times as often, chases N times as long, gets a roll per player to turn a sighting into a chase,
+        /// shows up a little closer, tolerates being stared at less and runs a bit faster (capped, so a sprint
+        /// can still save you). Alone everything stays as designed.
+        /// </summary>
+        public static float Aggression { get; private set; } = 1f;
+
+        public static void SetAggression(float players)
+        {
+            Aggression = Mathf.Max(1f, players);
+            if (Instance != null)
+                Instance.scaledFor = -1;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Aggression = 1f;
+
+        LevelSettings scaled;
+        int scaledFor = -1;
+        float scaledAggression;
+
+        public LevelSettings Current
+        {
+            get
+            {
+                var basis = levels[Mathf.Clamp(Level, 0, levels.Length - 1)];
+                if (Aggression <= 1f)
+                    return basis;
+                if (scaledFor != Level || scaledAggression != Aggression)
+                {
+                    float a = Aggression, extra = a - 1f;
+                    scaled = new LevelSettings
+                    {
+                        appearInterval = basis.appearInterval / a,
+                        appearDistance = basis.appearDistance * Mathf.Max(0.7f, 1f - 0.1f * extra),
+                        lookTime = basis.lookTime / (1f + 0.25f * extra),
+                        chaseChance = 1f - Mathf.Pow(1f - basis.chaseChance, a),
+                        chaseDuration = basis.chaseDuration * a,
+                        chaseSpeed = basis.chaseSpeed > 0f ? Mathf.Min(basis.chaseSpeed * (1f + 0.08f * extra), 4.8f) : 0f,
+                        environmentInterval = basis.environmentInterval / Mathf.Sqrt(a),
+                        staticOnLook = basis.staticOnLook,
+                    };
+                    scaledFor = Level;
+                    scaledAggression = a;
+                }
+                return scaled;
+            }
+        }
         public bool FinalEvent => Level >= GameState.MainObjects;
 
         void Awake()

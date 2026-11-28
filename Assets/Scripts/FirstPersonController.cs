@@ -9,7 +9,7 @@ namespace TheLastNight
     /// crouching is quiet. In the old house scene (no FlashlightController) F still toggles the flashlight.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class FirstPersonController : MonoBehaviour
+    public class FirstPersonController : MonoBehaviour, IPrey
     {
         public Transform cameraPivot;
         public Light flashlight;
@@ -46,6 +46,15 @@ namespace TheLastNight
         public Vector3 CatchPoint => IsHidden ? hidingSpot.exitPoint.position : transform.position;
         /// <summary>A standing position to come back to (outside any hiding spot).</summary>
         public Vector3 SafePosition => IsHidden ? hidingSpot.exitPoint.position : transform.position;
+
+        // IPrey: what the creature asks about this player
+        public Transform Body => transform;
+        public Vector3 EyePosition => Eye.transform.position;
+        public Vector3 EyeForward => Eye.transform.forward;
+        public float EyeFov => Eye.fieldOfView;
+        /// <summary>Locked in a cell (co-op): out of play until rescued; the creature leaves them alone.</summary>
+        public bool Caught { get; set; }
+        public bool IsLocal => true;
 
         /// <summary>Downward speed while grounded (m/s); also used by the stair test.</summary>
         public const float GroundSnap = 8f;

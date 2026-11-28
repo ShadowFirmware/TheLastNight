@@ -170,6 +170,7 @@ namespace TheLastNight
                 return;
             leaving = true;
             Session.Set(false, false);
+            ThreatManager.SetAggression(1f);
             try
             {
                 if (session != null)
@@ -246,6 +247,17 @@ namespace TheLastNight
         void OnStarted()
         {
             HouseSync.Register(net);
+            MonsterNet.Register(net);
+            CoopCapture.Register(net);
+            if (net.IsServer)
+                net.CustomMessagingManager.RegisterNamedMessageHandler(NoiseMessage, (sender, r) =>
+                {
+                    r.ReadValueSafe(out Vector3 at);
+                    r.ReadValueSafe(out float radius);
+                    GameEvents.MakeNoise(at, radius);   // a guest ran, or wound the music box: the creature hears it here
+                });
+            else
+                GameEvents.Noise += ForwardNoise;
             net.CustomMessagingManager.RegisterNamedMessageHandler(StartMessage, (sender, reader) =>
             {
                 if (!net.IsHost)
@@ -282,8 +294,26 @@ namespace TheLastNight
                 GameManager.Instance.QuitToMenu();
         }
 
+        const string NoiseMessage = "tln_ruido";
+        float nextNoise;
+
+        /// <summary>Guest: a noise this player made goes to the host, where the creature lives.</summary>
+        void ForwardNoise(Vector3 at, float radius)
+        {
+            if (!started || net == null || !net.IsConnectedClient || Time.unscaledTime < nextNoise)
+                return;
+            nextNoise = Time.unscaledTime + 0.3f;
+            using var w = new FastBufferWriter(32, Allocator.Temp);
+            w.WriteValueSafe(at);
+            w.WriteValueSafe(radius);
+            net.CustomMessagingManager.SendNamedMessage(NoiseMessage, NetworkManager.ServerClientId, w);
+        }
+
+        void Update() => MonsterNet.HostTick();
+
         void OnDestroy()
         {
+            GameEvents.Noise -= ForwardNoise;
             if (net != null)
             {
                 net.OnClientStarted -= OnStarted;

@@ -100,7 +100,7 @@ namespace TheLastNight
 
         void Update()
         {
-            if (GameManager.IsBusy || Time.timeScale == 0f)
+            if (GameManager.IsBusy || Time.timeScale == 0f || player.Caught)   // locked in a cell (co-op): waiting, not losing
                 return;
             float dt = Time.deltaTime;
             float loss = 0f;
@@ -109,9 +109,9 @@ namespace TheLastNight
             {
                 if (!m.IsVisible)
                     continue;
-                if (m.PlayerLooking)
+                if (m.LocalLooking)
                     loss += seeingMonster;
-                float d = m.DistanceToPlayer;
+                float d = m.DistanceToLocal;
                 if (d < nearRadius)
                     loss += nearMonster * (1f - d / nearRadius);
             }

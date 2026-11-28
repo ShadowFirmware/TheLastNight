@@ -62,10 +62,10 @@ namespace TheLastNight
             {
                 if (!m.IsVisible)
                     continue;
-                float d = m.DistanceToPlayer;
+                float d = m.DistanceToLocal;
                 float p = 1f - Mathf.InverseLerp(veryCloseDistance, farDistance, d);
                 p = p * p;
-                if (m.PlayerLooking && threat >= 2)
+                if (m.LocalLooking && threat >= 2)
                     p += 0.25f;
                 proximity = Mathf.Max(proximity, p * Mathf.Lerp(0.7f, 1.15f, threat / 6f));
             }

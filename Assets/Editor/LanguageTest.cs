@@ -49,7 +49,7 @@ namespace TheLastNight.EditorTools
             foreach (SanityStage s in Enum.GetValues(typeof(SanityStage))) used.Add("sanity." + s);
             foreach (var k in new[] { "Space", "LeftShift", "RightShift", "LeftCtrl", "RightCtrl", "LeftAlt", "RightAlt", "Tab", "Enter", "Backspace", "UpArrow", "DownArrow", "LeftArrow", "RightArrow" })
                 used.Add("key." + k);
-            foreach (var k in new[] { "Despacho", "Sotano", "Nino", "Atico", "Reja" }) used.Add("keyname." + k);
+            foreach (var k in new[] { "Despacho", "Sotano", "Nino", "Atico", "Reja", "Celda1", "Celda2", "Celda3", "Celda4" }) used.Add("keyname." + k);
             foreach (var k in new[] { "sotano", "cripta", "atico" }) used.Add("area." + k);
             foreach (var q in QualitySettings.names) used.Add("quality." + q);
             var missingInCode = used.Where(k => !es.ContainsKey(k)).ToList();

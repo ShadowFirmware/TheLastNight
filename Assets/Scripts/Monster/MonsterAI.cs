@@ -59,16 +59,25 @@ namespace TheLastNight
         public MonsterState State { get; private set; } = MonsterState.Oculto;
         public bool IsVisible => State != MonsterState.Oculto;
         public float DistanceToPlayer => target != null ? Vector3.Distance(transform.position, target.position) : float.MaxValue;
-        /// <summary>True while the player's camera is pointed at the creature with nothing in between.</summary>
+        /// <summary>True while its prey's eyes are on the creature with nothing in between.</summary>
         public bool PlayerLooking { get; private set; }
+
+        /// <summary>
+        /// The player at THIS computer: how far the creature is and whether they are looking at it (sanity, the
+        /// screen's static). Alone it is the same as its prey; in co-op it may be hunting someone else.
+        /// </summary>
+        public float DistanceToLocal => Players.LocalTransform != null ? Vector3.Distance(transform.position, Players.LocalTransform.position) : float.MaxValue;
+        public bool LocalLooking { get; private set; }
+
+        /// <summary>Who it is after (null when nobody is in play).</summary>
+        public IPrey Target => prey;
 
         static readonly int VelocidadId = Animator.StringToHash("Velocidad");
         static readonly int BipedoId = Animator.StringToHash("Bipedo");
         static readonly int SaltarId = Animator.StringToHash("Saltar");
 
         NavMeshAgent agent;
-        FirstPersonController player;
-        Camera view;
+        IPrey prey;
         Renderer[] renderers;
         bool standalone;
         float huntUntil = -1f;
@@ -95,15 +104,14 @@ namespace TheLastNight
         {
             if (fixedTarget)
                 return;
-            bool committed = target != null && (State == MonsterState.Persiguiendo || State == MonsterState.Atacando);
-            if (committed && Players.All.Count > 0)
+            bool committed = prey != null && !prey.Caught && (State == MonsterState.Persiguiendo || State == MonsterState.Atacando);
+            if (committed)
                 return;
-            var best = Players.Nearest(transform.position);
-            if (best != null && best.transform != target)
+            var best = Prey.Nearest(transform.position);
+            if (best != null && best != prey)
             {
-                target = best.transform;
-                player = best.Controller;
-                view = player.Eye;
+                prey = best;
+                target = best.Body;
             }
         }
 
@@ -113,10 +121,7 @@ namespace TheLastNight
         {
             fixedTarget = target != null && target.GetComponent<PlayerInteractor>() == null;   // a test dummy, not a player
             if (target != null)
-            {
-                player = target.GetComponent<FirstPersonController>();
-                view = player != null ? player.Eye : null;
-            }
+                prey = target.GetComponent<IPrey>();
             ChooseTarget();
             // the agent starts disabled in the scene: by Start every NavMeshSurface has registered its data
             agent.enabled = true;
@@ -150,7 +155,7 @@ namespace TheLastNight
         }
 
         /// <summary>Actively hunt the player (instead of keeping its distance) for a while: it was provoked.</summary>
-        public void HuntFor(float seconds) => huntUntil = Mathf.Max(huntUntil, Time.time + seconds);
+        public void HuntFor(float seconds) => huntUntil = Mathf.Max(huntUntil, Time.time + seconds * ThreatManager.Aggression);
 
         /// <summary>Heads for the player and chases on sight: threat 5-6, while provoked, or in the old house.</summary>
         bool IsHunting => standalone || Time.time < huntUntil
@@ -202,23 +207,12 @@ namespace TheLastNight
         /// </summary>
         public void Kill(Transform victim)
         {
-            if (handBone == null)
-            {
-                foreach (var t in animator.GetComponentsInChildren<Transform>(true))
-                {
-                    if (t.name == "Hand.R") handBone = t;
-                    else if (t.name == "Head") headBone = t;
-                    else if (t.name == "Jaw") jawBone = t;
-                    else if (t.name == "Cara") faceBone = t;
-                }
-            }
-            if (agent.enabled && agent.isOnNavMesh)
-                agent.isStopped = true;
-            agent.enabled = false;            // placed by hand from here on
-            enabled = false;
+            PrepareKill();
+            if (IsPuppet)
+                puppetKilling = true;         // a guest being killed: its own copy plays it, the host's stream waits
+            else
+                enabled = false;
             State = MonsterState.Atacando;
-            foreach (var twitch in GetComponentsInChildren<MonsterTwitch>())
-                twitch.enabled = false;       // it edits the head after the animation
 
             Vector3 feet = victim.position;
             Vector3 from = transform.position - feet;
@@ -247,6 +241,25 @@ namespace TheLastNight
             animator.SetTrigger(MatarId);
         }
 
+        void PrepareKill()
+        {
+            if (handBone == null)
+            {
+                foreach (var t in animator.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name == "Hand.R") handBone = t;
+                    else if (t.name == "Head") headBone = t;
+                    else if (t.name == "Jaw") jawBone = t;
+                    else if (t.name == "Cara") faceBone = t;
+                }
+            }
+            if (agent.enabled && agent.isOnNavMesh)
+                agent.isStopped = true;
+            agent.enabled = false;            // placed by hand from here on
+            foreach (var twitch in GetComponentsInChildren<MonsterTwitch>())
+                twitch.enabled = false;       // it edits the head after the animation
+        }
+
         /// <summary>Stops everything (endings, capture).</summary>
         public void Freeze()
         {
@@ -259,18 +272,24 @@ namespace TheLastNight
         // ------------------------------------------------------------------ state machine
         void Update()
         {
+            if (IsPuppet)
+            {
+                UpdatePuppet();
+                return;
+            }
             ChooseTarget();
             if (State == MonsterState.Oculto || GameManager.IsBusy)
             {
-                PlayerLooking = false;
+                PlayerLooking = LocalLooking = false;
                 return;
             }
+            LocalLooking = SeenByLocal();
             var settings = ThreatManager.Instance != null ? ThreatManager.Instance.Current : null;
             PlayerLooking = ComputePlayerLooking();
             lookTime = PlayerLooking ? lookTime + Time.deltaTime : Mathf.Max(0f, lookTime - Time.deltaTime);
             float lookLimit = settings != null ? settings.lookTime : 2f;
 
-            bool hidden = player != null && player.IsHidden;
+            bool hidden = prey != null && prey.IsHidden;
             if (hidden && !playerWasHidden)   // it only knows the hiding place if it was watching
                 sawPlayerHide = State == MonsterState.Persiguiendo && Time.time - lastSeen < 0.75f;
             playerWasHidden = hidden;
@@ -278,7 +297,7 @@ namespace TheLastNight
             if (detects)
             {
                 lastSeen = Time.time;
-                lastKnownPosition = player != null ? player.CatchPoint : target.position;
+                lastKnownPosition = prey != null ? prey.CatchPoint : target.position;
             }
 
             switch (State)
@@ -343,7 +362,9 @@ namespace TheLastNight
                     if (stateTime > 0.6f && !GameManager.IsBusy)
                     {
                         onCatch?.Invoke();
-                        if (GameManager.Instance != null)
+                        if (Session.IsOnline && prey != null)
+                            CoopCapture.HostCatch(this, prey);       // co-op: they end up in a cell, the others play on
+                        else if (GameManager.Instance != null)
                             GameManager.Instance.CapturePlayer();   // the run ends: it stays, looming over the player
                         else
                         {
@@ -371,6 +392,7 @@ namespace TheLastNight
                 animator.SetTrigger(SaltarId);
                 if (AudioManager.Instance != null)
                     AudioManager.Instance.PlayAt(Sound.Grito, transform.position + Vector3.up * 2f, 1f);   // its roar, as it catches you
+                MonsterNet.HostJumpAndRoar(this);
             }
         }
 
@@ -387,6 +409,7 @@ namespace TheLastNight
             Enter(MonsterState.Persiguiendo);
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlayAt(Sound.Grito, transform.position + Vector3.up * 2f, 1f);   // the same roar as when it is enraged
+            MonsterNet.HostJumpAndRoar(this);
         }
 
         void LoseTrack()
@@ -412,13 +435,13 @@ namespace TheLastNight
         /// <summary>Active hunt (threat 5-6): heads for the player, through the house, until it sees them.</summary>
         void Hunt()
         {
-            if (player != null && player.IsHidden && !sawPlayerHide)
+            if (prey != null && prey.IsHidden && !sawPlayerHide)
             {
                 Wander();   // a good hiding place works even during the hunt
                 return;
             }
             if (stateTime % 1f < Time.deltaTime || !agent.hasPath)
-                agent.SetDestination(player != null ? player.CatchPoint : target.position);
+                agent.SetDestination(prey != null ? prey.CatchPoint : target.position);
         }
 
         void Wander()
@@ -436,27 +459,163 @@ namespace TheLastNight
             Vector3 eye = transform.position + Vector3.up * eyeHeight;
             Vector3 toTarget = target.position + Vector3.up * 1.4f - eye;
             float distance = toTarget.magnitude;
-            float hearing = player == null ? hearingRange
-                          : player.IsSprinting ? sprintHearingRange
-                          : player.IsCrouching ? hearingRange * 0.5f : hearingRange;
+            float hearing = prey == null ? hearingRange
+                          : prey.IsSprinting ? sprintHearingRange
+                          : prey.IsCrouching ? hearingRange * 0.5f : hearingRange;
             if (distance < hearing)
                 return true;
             if (distance > sightRange || Vector3.Angle(transform.forward, toTarget) > sightAngle * 0.5f)
                 return false;
+            // seen when nothing stands in between (a remote player's body has no collider of its own)
             if (Physics.Raycast(eye, toTarget / distance, out var hit, distance, sightMask, QueryTriggerInteraction.Ignore))
-                return hit.transform == target || hit.transform.IsChildOf(target);
+                return hit.transform == target || hit.transform.IsChildOf(target) || hit.distance > distance - 0.35f;
             return true;
         }
 
-        bool ComputePlayerLooking()
+        bool ComputePlayerLooking() => prey != null && !prey.IsHidden && SeenFrom(prey.EyePosition, prey.EyeForward);
+
+        /// <summary>Is the player at this computer looking at it?</summary>
+        bool SeenByLocal()
         {
-            if (view == null || (player != null && player.IsHidden))
-                return false;
+            var me = Players.LocalController;
+            return me != null && !me.IsHidden && SeenFrom(me.EyePosition, me.EyeForward);
+        }
+
+        bool SeenFrom(Vector3 eye, Vector3 forward)
+        {
             Vector3 chest = transform.position + Vector3.up * standHeight * 0.6f;
-            Vector3 to = chest - view.transform.position;
-            if (to.magnitude > 35f || Vector3.Angle(view.transform.forward, to) > 18f)
+            Vector3 to = chest - eye;
+            if (to.magnitude > 35f || Vector3.Angle(forward, to) > 18f)
                 return false;
-            return !Physics.Raycast(view.transform.position, to.normalized, to.magnitude - 0.5f, sightMask, QueryTriggerInteraction.Ignore);
+            return !Physics.Raycast(eye, to.normalized, to.magnitude - 0.5f, sightMask, QueryTriggerInteraction.Ignore);
+        }
+
+        // ------------------------------------------------------------------ co-op
+        /// <summary>
+        /// On a guest's computer the creature is only a puppet: the host runs the real one and streams where it
+        /// is and what it does (MonsterNet). It still counts as visible, near, looked at... for this player's
+        /// sanity, static and sounds.
+        /// </summary>
+        public bool IsPuppet { get; private set; }
+
+        Vector3 netPosition;
+        Quaternion netRotation;
+        bool puppetKilling;
+
+        public void BecomePuppet()
+        {
+            IsPuppet = true;
+            if (agent.enabled && agent.isOnNavMesh)
+                agent.isStopped = true;
+            agent.enabled = false;
+            netPosition = transform.position;
+            netRotation = transform.rotation;
+        }
+
+        /// <summary>
+        /// Co-op, on every computer: the more players it hunts, the more monstrous it looks: 10 % bigger per
+        /// extra player, its skin darker and redder, its twitches more violent. Alone it is left as it is.
+        /// </summary>
+        public void MakeMonstrous(int players)
+        {
+            float extra = Mathf.Clamp(players, 1, 4) - 1f;
+            if (extra <= 0f || animator == null)
+                return;
+            float size = 1f + 0.1f * extra;
+            animator.transform.localScale *= size;
+            standHeight *= size;      // the kill distance and the headroom checks grow with it
+            eyeHeight *= size;
+            var tint = Color.Lerp(Color.white, new Color(0.72f, 0.42f, 0.4f), extra / 3f);
+            foreach (var r in renderers)
+                foreach (var m in r.materials)
+                {
+                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", m.GetColor("_BaseColor") * tint);
+                    else if (m.HasProperty("_Color")) m.SetColor("_Color", m.GetColor("_Color") * tint);
+                }
+            foreach (var twitch in GetComponentsInChildren<MonsterTwitch>(true))
+            {
+                twitch.jerkStrength *= 1f + 0.35f * extra;
+                twitch.jerkInterval /= 1f + 0.3f * extra;
+            }
+            Debug.Log($"[Red] criatura para {players} jugadores: tamaño x{size:0.00}");
+        }
+
+        /// <summary>Puppet: the host's latest word on where it is and what it is doing.</summary>
+        public void ApplyNet(Vector3 position, float yaw, MonsterState state, float speed, bool biped, float animSpeed)
+        {
+            if (puppetKilling)
+                return;
+            bool wasVisible = IsVisible;
+            State = state;
+            netPosition = position;
+            netRotation = Quaternion.Euler(0f, yaw, 0f);
+            if (IsVisible != wasVisible)
+            {
+                SetVisible(IsVisible);
+                transform.SetPositionAndRotation(netPosition, netRotation);   // appears where it is, no sliding in
+            }
+            if (!IsVisible)
+                return;
+            animator.SetFloat(VelocidadId, speed, 0.15f, Time.deltaTime);
+            animator.SetBool(BipedoId, biped);
+            animator.speed = animSpeed;
+        }
+
+        /// <summary>Puppet: it leaps (a chase starts, or it lunges to catch someone).</summary>
+        public void NetJump()
+        {
+            if (!puppetKilling && IsVisible)
+                animator.SetTrigger(SaltarId);
+        }
+
+        /// <summary>Puppet: it is killing someone else here (seen from outside), at the host's position.</summary>
+        public void NetKillAt(Vector3 position, float yaw)
+        {
+            PrepareKill();
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            SetVisible(true);
+            animator.speed = 1f;
+            animator.ResetTrigger(SaltarId);
+            animator.SetFloat(VelocidadId, 0f);
+            animator.SetTrigger(MatarId);
+            State = MonsterState.Atacando;
+            puppetKilling = true;
+        }
+
+        void UpdatePuppet()
+        {
+            LocalLooking = IsVisible && SeenByLocal();
+            PlayerLooking = LocalLooking;
+            if (puppetKilling || !IsVisible)
+                return;
+            float k = 1f - Mathf.Exp(-12f * Time.deltaTime);
+            transform.SetPositionAndRotation(Vector3.Lerp(transform.position, netPosition, k), Quaternion.Slerp(transform.rotation, netRotation, k));
+        }
+
+        /// <summary>
+        /// Co-op: the kill is over and the run goes on: back to its normal self, gone for a while.
+        /// (Alone the kill ends the run, so it never comes back from it.)
+        /// </summary>
+        public void RecoverAfterKill()
+        {
+            animator.Rebind();
+            animator.Update(0f);
+            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            foreach (var twitch in GetComponentsInChildren<MonsterTwitch>())
+                twitch.enabled = true;
+            puppetKilling = false;
+            if (IsPuppet)
+            {
+                State = MonsterState.Oculto;
+                SetVisible(false);
+                return;
+            }
+            enabled = true;
+            agent.enabled = true;
+            agent.Warp(transform.position);
+            Vanish();
+            if (MonsterSpawnManager.Instance != null)
+                MonsterSpawnManager.Instance.Cooldown(25f);
         }
 
         // ------------------------------------------------------------------ presentation

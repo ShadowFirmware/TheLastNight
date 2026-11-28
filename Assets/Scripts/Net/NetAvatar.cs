@@ -13,7 +13,7 @@ namespace TheLastNight
     /// Animation: the speed comes from how fast the body moves on each screen (nothing extra is sent); only
     /// crouching is shared, written by the owner.
     /// </summary>
-    public class NetAvatar : NetworkBehaviour
+    public class NetAvatar : NetworkBehaviour, IPrey
     {
         /// <summary>Everyone in the room, in join order.</summary>
         public static readonly List<NetAvatar> All = new List<NetAvatar>();
@@ -26,13 +26,42 @@ namespace TheLastNight
         [Tooltip("The player's speeds (FirstPersonController), to read speed as walk / run")]
         public float walkSpeed = 2.2f, runSpeed = 4.5f, crouchSpeed = 1.1f;
 
-        readonly NetworkVariable<bool> crouching = new NetworkVariable<bool>(false,
-            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        // what its computer reports (the owner writes them): the host's creature hunts with them (IPrey)
+        readonly NetworkVariable<bool> crouching = Owned(false);
+        readonly NetworkVariable<bool> hidden = Owned(false);
+        readonly NetworkVariable<bool> sprinting = Owned(false);
+        readonly NetworkVariable<bool> caught = Owned(false);
+        readonly NetworkVariable<Vector3> catchPoint = Owned(Vector3.zero);
+        readonly NetworkVariable<Vector3> eyeForward = Owned(Vector3.forward);
+        readonly NetworkVariable<float> eyeHeight = Owned(1.6f);
+
+        static NetworkVariable<T> Owned<T>(T value) =>
+            new NetworkVariable<T>(value, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        // IPrey (a remote player, on the host)
+        public Transform Body => transform;
+        public Vector3 CatchPoint => catchPoint.Value;
+        public bool IsHidden => hidden.Value;
+        public bool IsSprinting => sprinting.Value;
+        public bool IsCrouching => crouching.Value;
+        public Vector3 EyePosition => transform.position + Vector3.up * eyeHeight.Value;
+        public Vector3 EyeForward => eyeForward.Value;
+        public float EyeFov => Players.LocalView != null ? Players.LocalView.fieldOfView : 70f;
+        public bool Caught => caught.Value;
+        public bool IsLocal => false;
 
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int CrouchId = Animator.StringToHash("Crouch");
+        static readonly int CaughtId = Animator.StringToHash("Caught");
 
         Renderer[] renderers;
+        bool wasCaught;
+
+        static void Write(NetworkVariable<bool> v, bool value)
+        {
+            if (v.Value != value)
+                v.Value = value;
+        }
         Vector3 lastPosition;
         float speed;
 
@@ -79,11 +108,30 @@ namespace TheLastNight
                 if (me == null)
                     return;
                 transform.SetPositionAndRotation(me.transform.position, Quaternion.Euler(0f, me.transform.eulerAngles.y, 0f));
-                bool crouch = me.IsCrouching;
-                if (crouching.Value != crouch)
-                    crouching.Value = crouch;
+                Write(crouching, me.IsCrouching);
+                Write(hidden, me.IsHidden);
+                Write(sprinting, me.IsSprinting);
+                Write(caught, me.Caught);
+                if ((catchPoint.Value - me.CatchPoint).sqrMagnitude > 0.01f)
+                    catchPoint.Value = me.CatchPoint;
+                if (Vector3.Angle(eyeForward.Value, me.EyeForward) > 3f)
+                    eyeForward.Value = me.EyeForward;
+                float eh = me.EyePosition.y - me.transform.position.y;
+                if (Mathf.Abs(eyeHeight.Value - eh) > 0.05f)
+                    eyeHeight.Value = eh;
                 return;
             }
+
+            // hidden in a wardrobe or under a bed: nothing of them shows
+            bool show = !hidden.Value;
+            if (renderers != null && renderers.Length > 0 && renderers[0].enabled != show)
+                foreach (var r in renderers)
+                    r.enabled = show;
+            if (lamp != null)
+                lamp.enabled = show;
+            if (caught.Value && !wasCaught && animator != null)
+                animator.SetTrigger(CaughtId);   // grabbed: the others see it happen
+            wasCaught = caught.Value;
 
             // someone else's body: animate it from how it moves here
             Vector3 delta = transform.position - lastPosition;
