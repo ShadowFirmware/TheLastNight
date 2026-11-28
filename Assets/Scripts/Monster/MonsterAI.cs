@@ -104,6 +104,11 @@ namespace TheLastNight
         {
             if (fixedTarget)
                 return;
+            if (prey is Object gone && gone == null)   // co-op: that player left the room
+            {
+                prey = null;
+                target = null;
+            }
             bool committed = prey != null && !prey.Caught && (State == MonsterState.Persiguiendo || State == MonsterState.Atacando);
             if (committed)
                 return;
