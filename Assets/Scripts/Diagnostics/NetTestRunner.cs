@@ -48,15 +48,35 @@ namespace TheLastNight
             if (MenuManager.Instance != null)
                 MenuManager.Instance.CloseNotice();
             var coop = CoopNetwork.Ensure();
-            coop.UseDirect();
+            bool internet = scenario == "internet";   // a real room over Unity Relay, joined with its code
+            if (!internet)
+                coop.UseDirect();
             coop.ContinueSaved = host && scenario == "continuar";
-            if (host) coop.Host();
+            string codeFile = Path.Combine(folder, "codigo.txt");
+            if (host)
+            {
+                if (File.Exists(codeFile)) File.Delete(codeFile);
+                coop.Host();
+            }
+            else if (internet)
+            {
+                float wait = 0f;   // the host writes the room code once its room exists
+                while (!File.Exists(codeFile) && wait < 90f) { wait += Time.unscaledDeltaTime; yield return null; }
+                string code = File.Exists(codeFile) ? File.ReadAllText(codeFile).Trim() : "";
+                Check(code.Length == 6, $"el invitado recibe el código de la sala ({code})");
+                coop.Join(code);
+            }
             else coop.Join("");
             // (Finish leaves the room and waits for the network to stop before quitting)
 
             float t = 0f;
             while (coop.Status != CoopNetwork.State.InRoom && coop.Status != CoopNetwork.State.Failed && t < 30f) { t += Time.unscaledDeltaTime; yield return null; }
-            Check(coop.Status == CoopNetwork.State.InRoom, host ? "la sala se crea" : $"el invitado entra a la sala {coop.Error}");
+            Check(coop.Status == CoopNetwork.State.InRoom, host ? $"la sala se crea {coop.Code} {coop.Error}" : $"el invitado entra a la sala {coop.Code} {coop.Error}");
+            if (host && internet && coop.Status == CoopNetwork.State.InRoom)
+            {
+                Check(coop.Code.Length == 6, $"la sala por internet tiene su código de 6 letras ({coop.Code})");
+                File.WriteAllText(codeFile, coop.Code);
+            }
             if (coop.Status != CoopNetwork.State.InRoom) { Finish(); yield break; }
 
             t = 0f;
@@ -273,6 +293,23 @@ namespace TheLastNight
             string keyId = key.keyId;
             if (host && MonsterSpawnManager.Instance != null)
                 MonsterSpawnManager.Instance.enabled = false;   // the creature only comes when the test calls it
+
+            if (scenario == "internet")
+            {
+                float v = 0f;
+                while (VoiceChat.Instance != null && VoiceChat.Instance.Status == VoiceChat.State.Connecting && v < 30f) { v += Time.unscaledDeltaTime; yield return null; }
+                Check(VoiceChat.Instance != null && VoiceChat.Instance.Status == VoiceChat.State.On, $"el chat de voz se conecta ({(VoiceChat.Instance != null ? VoiceChat.Instance.Status.ToString() : "-")})");
+                Players.LocalController.Teleport(host ? new Vector3(20f, 0.1f, -14f) : new Vector3(20f, 0.1f, -11f), host ? 0f : 180f, 0f);
+                yield return new WaitForSeconds(4f);
+                var other = NetAvatar.All.FirstOrDefault(x => !x.IsOwner);
+                Vector3 expected = host ? new Vector3(20f, 0f, -11f) : new Vector3(20f, 0f, -14f);
+                float off = other != null ? Vector3.Distance(Flat(other.transform.position), Flat(expected)) : 99f;
+                Check(other != null && off < 0.6f, $"por internet, el otro jugador se ve donde está ({off:0.00} m)");
+                yield return Shot(host ? "internet_anfitrion" : "internet_invitado");
+                yield return new WaitForSeconds(host ? 6f : 2f);
+                Finish();
+                yield break;
+            }
 
             if (scenario == "guardar")
             {

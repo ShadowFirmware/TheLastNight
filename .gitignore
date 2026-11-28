@@ -118,3 +118,7 @@ Tools/Audio/Voces_TTS_provisionales/
 
 # Descargas originales de Mixamo (54 MB cada una; el juego usa las versiones de Assets/Models/Protagonista)
 Tools/Mixamo_originales/
+
+# Copias de recuperación de escenas que Unity crea tras un cierre inesperado
+Assets/_Recovery/
+Assets/_Recovery.meta
