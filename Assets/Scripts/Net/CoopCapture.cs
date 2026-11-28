@@ -206,6 +206,8 @@ namespace TheLastNight
             if (UIManager.Instance != null)
                 UIManager.Instance.Message(Loc.F("net.caught", HouseSync.PlayerName(n)), 6f);
             var avatar = n - 1 >= 0 && n - 1 < NetAvatar.All.Count ? NetAvatar.All[n - 1] : null;
+            if (avatar != null)
+                avatar.PlayCapture(faint ? null : MonsterNet.Tracked);   // the others see it happen, from outside
             if (avatar != null && AudioManager.Instance != null)
                 AudioManager.Instance.PlayAt(Sound.GritoAgonia, avatar.transform.position + Vector3.up * 1.6f, 0.9f);
         }

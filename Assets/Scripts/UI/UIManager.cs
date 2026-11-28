@@ -319,7 +319,8 @@ namespace TheLastNight
                 var old = GUI.color;
                 bool talking = VoiceChat.Instance != null && VoiceChat.Instance.IsSpeaking(a.OwnerClientId);
                 GUI.color = talking ? new Color(0.55f, 1f, 0.6f, 0.95f) : new Color(1f, 1f, 1f, Mathf.Clamp01((25f - d) / 6f) * 0.9f);
-                Shadowed(r, talking ? a.DisplayName + "  )))" : a.DisplayName, nameStyle);
+                string text = talking ? a.DisplayName + "  )))" : a.DisplayName;
+                Shadowed(r, text, nameStyle);
                 GUI.color = old;
             }
             // everyone talking, wherever they are (you too), bottom right

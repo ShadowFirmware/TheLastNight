@@ -450,7 +450,7 @@ namespace TheLastNight
             float y = 430;
             GUI.Label(new Rect(120, y, 900, 50), Loc.F("net.players", coop.PlayerCount, CoopNetwork.MaxPlayers), label);
             y += 56;
-            y = PlayerRows(150, y);
+            y = PlayerRows(150, y, true);
             // the voice chat: is it working here? (fewer in the channel than in the room = someone isn't connected)
             var voice = VoiceChat.Instance;
             string voiceLine = !Settings.VoiceChat ? Loc.T("net.voiceOff")
@@ -483,7 +483,9 @@ namespace TheLastNight
         /// One row per player: name (host, you), a mark while they talk, and how loud you hear them (only for
         /// you; -50..50 for Vivox, shown 0-200 %). Returns the y under the last row.
         /// </summary>
-        float PlayerRows(float x, float y)
+        GUIStyle pingStyle;
+
+        float PlayerRows(float x, float y, bool showPing = false)
         {
             var voice = VoiceChat.Instance;
             bool voiceOn = voice != null && voice.Status == VoiceChat.State.On;
@@ -494,8 +496,13 @@ namespace TheLastNight
                 bool talking = voiceOn && voice.IsSpeaking(a.OwnerClientId);
                 var c = GUI.color;
                 if (talking) GUI.color = new Color(0.55f, 1f, 0.6f, c.a);
-                GUI.Label(new Rect(x, y, 620, 46), "·  " + who + (talking ? "  )))" : ""), label);
+                // the connection only in the room, before the night: its own column before the names (aligned)
+                float nameX = showPing ? x + 175 : x;
+                GUI.Label(new Rect(x, y, 40, 46), "·", label);
+                GUI.Label(new Rect(nameX + (showPing ? 0 : 24), y, 620 - (nameX - x), 46), who + (talking ? "  )))" : ""), label);
                 GUI.color = c;
+                if (showPing)
+                    Signal.Draw(new Rect(x + 24, y + 10, 34, 26), a.PingMs, pingStyle ??= new GUIStyle(label) { fontSize = Mathf.RoundToInt(label.fontSize * 0.8f), wordWrap = false, alignment = TextAnchor.MiddleLeft }, c.a);
                 if (voiceOn && !a.IsOwner && voice.HasVoice(a.OwnerClientId))
                 {
                     int v = voice.VolumeOf(a.OwnerClientId);

@@ -40,7 +40,7 @@ namespace TheLastNight
             drip.Play();
 
             // the pool under the body, a few overlapping blots that spread
-            if (Physics.Raycast(wound, Vector3.down, out var floor, 4f, ~0, QueryTriggerInteraction.Ignore))
+            if (FloorBelow(wound, out var floor))
             {
                 for (int i = 0; i < 4; i++)
                 {
@@ -92,6 +92,22 @@ namespace TheLastNight
             stretch.sharedMaterial = mat;
             stretch.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return ps;
+        }
+
+        /// <summary>The floor under a point: the first thing below that is not a body (the creature, a fallen player).</summary>
+        static bool FloorBelow(Vector3 from, out RaycastHit floor)
+        {
+            floor = default;
+            float best = float.MaxValue;
+            foreach (var hit in Physics.RaycastAll(from, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.distance >= best || hit.collider.GetComponentInParent<MonsterAI>() != null
+                    || hit.collider.attachedRigidbody != null || hit.collider.GetComponentInParent<NetAvatar>() != null)
+                    continue;
+                best = hit.distance;
+                floor = hit;
+            }
+            return best < float.MaxValue;
         }
 
         /// <summary>One spurt from the wound; 1 = a heartbeat, more for the impale and the bite.</summary>

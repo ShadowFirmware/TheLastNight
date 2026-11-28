@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TheLastNight
 {
     // new sounds go at the end: AudioManager overrides are stored by index
-    public enum Sound { Estatica, Latido, Ambiente, Golpe, Pasos, Susurro, Rechinido, Grunido, Colapso, CajaMusical, Portazo, Recoger, Grito, Respiracion, Chasquidos, Desgarro, Mordida, GritoAgonia, Ahogo, Paso, Tecla, Retorno, Chillido, Susto, PasoPiedra, PasoHierba, PuertaAbrir, PuertaCerrar, PuertaTrabada }
+    public enum Sound { Estatica, Latido, Ambiente, Golpe, Pasos, Susurro, Rechinido, Grunido, Colapso, CajaMusical, Portazo, Recoger, Grito, Respiracion, Chasquidos, Desgarro, Mordida, GritoAgonia, Ahogo, Paso, Tecla, Retorno, Chillido, Susto, PasoPiedra, PasoHierba, PuertaAbrir, PuertaCerrar, PuertaTrabada, Piano }
 
     /// <summary>
     /// Placeholder sounds synthesised in code so the game is never silent. Every one of them can be replaced
@@ -28,6 +28,7 @@ namespace TheLastNight
                 Sound.Grunido => Growl(rng),
                 Sound.Colapso => Collapse(rng),
                 Sound.CajaMusical => MusicBox(),
+                Sound.Piano => PianoLullaby(rng),
                 Sound.Portazo => Slam(rng),
                 Sound.Grito => Scream(rng),
                 Sound.Respiracion => Breathing(rng),
@@ -549,6 +550,72 @@ namespace TheLastNight
                     s[i0 + i] += (Mathf.Sin(2f * Mathf.PI * f * t) + 0.3f * Mathf.Sin(2f * Mathf.PI * f * 3.01f * t)) * Mathf.Exp(-t * 3.5f);
                 }
                 time += beats[n] * beat;
+            }
+            return s;
+        }
+
+        /// <summary>
+        /// The music room's grand piano, decades out of tune: Lucía's lullaby (Brahms, public domain) an octave
+        /// lower than the music box, slow, with the left hand's chords; every key a little off and beating against
+        /// its second string, one note always sour. Struck-string timbre: stretched overtones that die faster the
+        /// higher they are, a felt thump at the attack. ~16 s.
+        /// </summary>
+        static float[] PianoLullaby(System.Random rng)
+        {
+            int[] notes = { 76, 76, 79, 76, 76, 79, 76, 79, 84, 83, 81, 81, 79, 74, 76, 77, 74, 74, 76, 77, 74, 77, 83, 81, 79, 83, 84 };
+            float[] beats = { 0.5f, 0.5f, 1.5f, 0.5f, 0.5f, 1.5f, 0.5f, 0.5f, 1, 1, 1, 1, 1, 0.5f, 0.5f, 1, 1, 0.5f, 0.5f, 1.5f, 0.5f, 0.5f, 0.5f, 0.5f, 1, 1, 2 };
+            float beat = 0.56f;
+            float total = beats.Sum() * beat;
+            var s = Buffer(total + 3f);
+            var offKey = new System.Collections.Generic.Dictionary<int, float>();   // each key's own wrong tuning (cents)
+            float Cents(int midi)
+            {
+                if (!offKey.TryGetValue(midi, out var c))
+                    offKey[midi] = c = (float)(rng.NextDouble() * 2.0 - 1.0) * 22f;
+                return c;
+            }
+            int sour = 79;   // this key went badly flat years ago
+            void Strike(int midi, float at, float gain, float length)
+            {
+                float cents = Cents(midi) + (midi == sour ? -70f : 0f);
+                float f = 440f * Mathf.Pow(2f, (midi - 69 + cents / 100f) / 12f);
+                float beatHz = 1.2f + (float)rng.NextDouble() * 2.5f;   // the two strings disagree
+                int i0 = (int)(at * Rate);
+                int n = (int)(length * Rate);
+                for (int k = 1; k <= 6; k++)
+                {
+                    float fk = k * f * Mathf.Sqrt(1f + 0.0004f * k * k);
+                    if (fk > Rate * 0.45f)
+                        break;
+                    float amp = gain / Mathf.Pow(k, 1.15f);
+                    float decay = 1.1f + 0.7f * k + f / 900f;
+                    float w = 2f * Mathf.PI * fk / Rate, w2 = 2f * Mathf.PI * (fk + beatHz) / Rate;
+                    for (int i = 0; i < n && i0 + i < s.Length; i++)
+                    {
+                        float t = i / (float)Rate;
+                        float env = Mathf.Exp(-t * decay) * Mathf.Min(1f, t * 400f);
+                        s[i0 + i] += amp * env * 0.5f * (Mathf.Sin(w * i) + Mathf.Sin(w2 * i));
+                    }
+                }
+                for (int i = 0; i < Rate * 0.012f && i0 + i < s.Length; i++)   // the hammer's felt
+                    s[i0 + i] += gain * 0.25f * Noise(rng) * (1f - i / (Rate * 0.012f));
+            }
+            float time = 0.1f;
+            for (int n = 0; n < notes.Length; n++)
+            {
+                Strike(notes[n] - 12, time, 1f, 2.6f);
+                time += beats[n] * beat;
+            }
+            // left hand: a low root and its chord at the start of every bar (3/4), I and V of C major
+            int[][] chords = { new[] { 36, 48, 52, 55 }, new[] { 43, 47, 50, 55 } };
+            int[] plan = { 0, 0, 1, 1, 1, 1, 0, 0, 0, 0 };
+            for (int bar = 0; bar * 3 * beat < total && bar < plan.Length; bar++)
+            {
+                var chord = chords[plan[bar]];
+                float at = 0.1f + bar * 3 * beat;
+                Strike(chord[0], at, 0.8f, 3.0f);
+                for (int c = 1; c < chord.Length; c++)
+                    Strike(chord[c], at + beat * (c == 1 ? 1f : 2f) + 0.02f * c, 0.35f, 1.8f);
             }
             return s;
         }

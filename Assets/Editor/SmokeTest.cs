@@ -283,9 +283,11 @@ namespace TheLastNight.EditorTools
                         .ToDictionary(c => c, c => c.transform.position);
                     GameManager.Instance.StartGame(false);
                     int moved = spotsBefore.Count(kv => (kv.Key.transform.position - kv.Value).sqrMagnitude > 0.01f);
-                    var spotSet = new HashSet<Vector3>(spotsBefore.Values);
-                    Check(ItemShuffle.Seed == 7 && moved > spotsBefore.Count / 2 && spotsBefore.Keys.All(c => spotSet.Contains(c.transform.position)),
-                        $"recuerdos, documentos y recursos cambian de lugar en cada partida ({moved}/{spotsBefore.Count})");
+                    var julian = spotsBefore.Keys.OfType<StoryItem>().First(s => s.id == "nota_julian");
+                    int levels = spotsBefore.Keys.Select(c => Mathf.FloorToInt(c.transform.position.y / 3f)).Distinct().Count();
+                    Check(ItemShuffle.Seed == 7 && moved > spotsBefore.Count / 2 && levels >= 4,
+                        $"recuerdos, documentos y recursos cambian de lugar en cada partida, por toda la casa ({moved}/{spotsBefore.Count}, {levels} alturas)");
+                    Check((julian.transform.position - spotsBefore[julian]).sqrMagnitude < 0.0001f, "la nota de Julián sigue en la mano del esqueleto");
                     Check(Object.FindObjectsByType<StoryItem>().First(x => x.id == "nota_julian").transform.position == spotsBefore.First(kv => kv.Key is StoryItem si && si.id == "nota_julian").Value,
                         "la nota de Julián sigue en la mano del esqueleto");
                     Check(GameManager.Instance.Phase == GamePhase.Playing, "«Nueva partida» empieza el juego");
@@ -342,7 +344,7 @@ namespace TheLastNight.EditorTools
                     var pickups = Object.FindObjectsByType<StoryItem>().Cast<MonoBehaviour>()
                         .Concat(Object.FindObjectsByType<KeyPickup>().Where(k => !k.keyId.StartsWith("Celda")))   // cell keys: co-op only, out of reach until needed
                         .Concat(Object.FindObjectsByType<ResourcePickup>())
-                        .Concat(Object.FindObjectsByType<MusicBox>()).ToList();
+                        .Concat(Object.FindObjectsByType<MusicBox>()).Concat(Object.FindObjectsByType<Piano>()).ToList();
                     var missed = new List<string>();
                     foreach (var pickup in pickups)
                     {
@@ -365,6 +367,13 @@ namespace TheLastNight.EditorTools
                     foreach (var m in missed.Take(8))
                         Debug.Log("[SmokeTest] interacción fallida: " + m);
                     Check(missed.Count == 0, $"cada objeto se puede tomar de cerca apuntando aproximado ({pickups.Count - missed.Count}/{pickups.Count})");
+                    var piano = Object.FindAnyObjectByType<Piano>();
+                    Check(piano != null && piano.Prompt(Player) == Loc.T("piano.play"), "el piano del salón de música se puede tocar");
+                    if (piano != null)
+                    {
+                        piano.Interact(Player);
+                        Check(piano.IsPlaying && piano.Prompt(Player) == Loc.T("piano.playing"), "al tocarlo suena la canción de cuna (desafinada)");
+                    }
                     Next();
                     break;
                 }

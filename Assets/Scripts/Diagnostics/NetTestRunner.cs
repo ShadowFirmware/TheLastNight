@@ -87,7 +87,9 @@ namespace TheLastNight
             Check(NetAvatar.All.Count(a => a.IsOwner) == 1, "cada equipo controla un solo avatar");
             if (host)
             {
-                yield return new WaitForSeconds(1.5f);
+                MenuManager.Instance?.OpenOnline(true);   // the room as the players see it
+                yield return new WaitForSeconds(2.5f);
+                yield return Shot("red_sala");
                 coop.StartRun();
             }
             t = 0f;
@@ -135,14 +137,26 @@ namespace TheLastNight
             Check(other != null && other.GetComponentsInChildren<Renderer>().Any(r => r.enabled), "el cuerpo del otro se ve");
             Check(other != null && other.DisplayName == (host ? "Beto" : "Ana"), $"cada quien ve el nombre del otro ({(other != null ? other.DisplayName : "-")})");
             Check(HouseSync.PlayerName(1) == "Ana" && HouseSync.PlayerName(2) == "Beto", "los avisos usan los nombres");
+            Check(other != null && other.PingMs > 0 && other.PingMs < 2000, $"se ve la conexión del otro ({(other != null ? other.PingMs : -1)} ms)");
             yield return Shot(host ? "red_anfitrion" : "red_invitado");
 
             // the guest walks across in front of the host: the host must see it walking, not sliding
             if (host)
             {
-                yield return new WaitForSeconds(2.5f);
-                Check(other != null && other.ShownSpeed > 1.2f && other.animator.GetFloat("Speed") > 1.2f && other.animator.cullingMode == AnimatorCullingMode.AlwaysAnimate,
-                    $"el otro jugador camina con su animación ({(other != null ? other.ShownSpeed : 0f):0.0} m/s)");
+                yield return new WaitForSeconds(1.5f);
+                // the legs must really move: the left foot swings back and forth relative to the body
+                var foot = other != null && other.animator != null ? other.animator.GetBoneTransform(HumanBodyBones.LeftFoot) : null;
+                float lo = 99f, hi = -99f;
+                for (float w = 0f; w < 1.5f && foot != null; w += Time.deltaTime)
+                {
+                    float z = other.transform.InverseTransformPoint(foot.position).z;
+                    lo = Mathf.Min(lo, z); hi = Mathf.Max(hi, z);
+                    yield return null;
+                }
+                var clips = other != null ? string.Join(",", other.animator.GetCurrentAnimatorClipInfo(0).Select(c => $"{c.clip.name}:{c.weight:0.0}")) : "-";
+                Debug.Log($"[PruebaRed] animación del otro: {clips} Speed={other.animator.GetFloat("Speed"):0.0} pie {lo:0.00}..{hi:0.00}");
+                Check(other != null && other.ShownSpeed > 1.2f && hi - lo > 0.15f,
+                    $"el otro jugador camina moviendo las piernas ({(other != null ? other.ShownSpeed : 0f):0.0} m/s, pie {hi - lo:0.00} m)");
                 yield return Shot("red_anfitrion_caminando");
                 yield return new WaitForSeconds(4f);   // the host stays until the guest is done
             }
@@ -151,14 +165,27 @@ namespace TheLastNight
                 yield return new WaitForSeconds(0.5f);
                 Vector3 from = b + Vector3.left * 2.5f;
                 me.Teleport(from, 90f, 0f);
-                var body = me.GetComponent<CharacterController>();   // a real walk, like a player's: back and forth
+                // a real walk: W held down on the keyboard, the player's own controller moves (like a person playing)
+                var keyboard = UnityEngine.InputSystem.Keyboard.current;
+                // two copies on one screen: this window may not have the focus, the keys must still count
+                UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+                var body = me.GetComponent<CharacterController>();
+                bool keys = true;
                 for (float w = 0f; w < 4f; w += Time.deltaTime)
                 {
-                    float side = w * 2.2f % 10f < 5f ? 1f : -1f;
-                    me.transform.rotation = Quaternion.Euler(0f, side > 0f ? 90f : 270f, 0f);
-                    body.Move(Vector3.right * side * 2.2f * Time.deltaTime + Vector3.down * 0.05f);
+                    if (keys && w > 0.6f && Vector3.Distance(me.transform.position, from) < 0.3f)
+                    {
+                        keys = false;   // the game ignores the keyboard without the focus: walk the controller instead
+                        Debug.Log("[PruebaRed] sin foco: el invitado camina moviendo su cuerpo");
+                    }
+                    if (keys)
+                        UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
+                    else
+                        body.Move(Vector3.right * 2.2f * Time.deltaTime + Vector3.down * 0.05f);
                     yield return null;
                 }
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                Debug.Log($"[PruebaRed] el invitado caminó con W hasta {me.transform.position}");
             }
 
             // 1. the guest opens a door: it opens for the host too
@@ -240,10 +267,32 @@ namespace TheLastNight
             Check(cellKey != null && cellDoor != null && cellMarker != null && cellDoor.Locked, "existen la celda 2, su puerta cerrada y su llave");
             if (host)
             {
+                float ground = guestAvatar.transform.position.y, lift = 0f;
                 CoopCapture.HostCatch(beast, guestAvatar);
-                yield return new WaitForSeconds(1.6f);
+                bool shot = false, biteShot = false;
+                for (float w = 0f; w < MonsterAI.BiteTime + 1.5f; w += Time.deltaTime)
+                {
+                    lift = Mathf.Max(lift, guestAvatar.ShownBodyPosition.y - ground);
+                    if (!biteShot && beast.KillClock >= MonsterAI.BiteTime + 0.25f)
+                    {
+                        biteShot = true;
+                        yield return Shot("red_anfitrion_mordida");
+                    }
+                    if (!shot && beast.KillClock > MonsterAI.StareTime + 0.6f)
+                    {
+                        shot = true;
+                        yield return Shot("red_anfitrion_ataque");
+                    }
+                    yield return null;
+                }
                 Check(beast.State == MonsterState.Atacando, "el anfitrión ve a la criatura atacar al invitado");
-                yield return Shot("red_anfitrion_ataque");
+                Check(guestAvatar.CaptureStage == 1 && lift > 0.2f, $"desde fuera, la garra levanta el cuerpo del invitado ({lift:0.00} m)");
+                float hipsUp = guestAvatar.HipsPosition.y - ground;
+                Check(guestAvatar.Headless && hipsUp < 0.45f && hipsUp > -0.3f, $"después de la mordida el cuerpo cae al suelo, sin cabeza (cadera a {hipsUp:0.00} m)");
+                Vector3 toBody = guestAvatar.HipsPosition - me.transform.position;   // look at it, for the picture
+                me.Teleport(me.transform.position, Mathf.Atan2(toBody.x, toBody.z) * Mathf.Rad2Deg, 30f);
+                yield return new WaitForSeconds(0.6f);
+                yield return Shot("red_anfitrion_caido");
                 t = 0f;
                 while (!(cellKey.gameObject.activeInHierarchy && cellKey.transform.position.y > -20f) && t < 20f) { t += Time.deltaTime; yield return null; }
                 Check(cellKey.gameObject.activeInHierarchy && cellKey.transform.position.y > -20f, $"la llave de la celda 2 aparece en la casa ({cellKey.transform.position})");

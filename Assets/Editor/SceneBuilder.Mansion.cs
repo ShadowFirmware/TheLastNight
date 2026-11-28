@@ -67,6 +67,13 @@ namespace TheLastNight.EditorTools
                         (ResourceType)System.Enum.Parse(typeof(ResourceType), n.Split("__")[1]);
                 else if (n.StartsWith("CajaMusical__"))
                     PickupCollider(t).AddComponent<MusicBox>();
+                else if (n.StartsWith("Piano__"))   // over the keyboard: a trigger the player's aim finds
+                {
+                    var aim = t.gameObject.AddComponent<SphereCollider>();
+                    aim.isTrigger = true;
+                    aim.radius = 0.55f;
+                    t.gameObject.AddComponent<Piano>();
+                }
                 else if (n == "Tumba_Lucia")
                     t.gameObject.AddComponent<LuciaCoffin>();
                 else if (n == "Rampas")   // invisible stair ramps: keep the collider only

@@ -69,8 +69,10 @@ namespace TheLastNight
                 NetworkTransport = transport,
                 PlayerPrefab = prefab,
                 EnableSceneManagement = false,   // everyone already has the mansion loaded
-                ConnectionApproval = false,
+                ConnectionApproval = true,       // only players with this very same build (see Approve)
+                ConnectionData = System.Text.Encoding.UTF8.GetBytes(BuildId),
             };
+            nm.ConnectionApprovalCallback = Approve;
             var coop = go.AddComponent<CoopNetwork>();
             go.AddComponent<VoiceChat>();
             coop.net = nm;
@@ -91,6 +93,24 @@ namespace TheLastNight
             nm.OnClientDisconnectCallback += coop.OnDisconnected;
             Instance = coop;
             return coop;
+        }
+
+        /// <summary>This exact build (changes with every build): two different builds don't play together well.</summary>
+        static string BuildId => Application.buildGUID ?? "";
+        const string WrongBuild = "tln_version";
+
+        /// <summary>Host: let someone in only if they run the same build of the game.</summary>
+        static void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
+        {
+            string theirs = request.Payload != null ? System.Text.Encoding.UTF8.GetString(request.Payload) : "";
+            bool same = request.ClientNetworkId == NetworkManager.ServerClientId || BuildId.Length == 0 || theirs == BuildId;
+            response.Approved = same;
+            response.CreatePlayerObject = same;
+            if (!same)
+            {
+                response.Reason = WrongBuild;
+                Debug.LogWarning($"[Red] rechazado el jugador {request.ClientNetworkId}: otra versión del juego ({theirs} ≠ {BuildId})");
+            }
         }
 
         /// <summary>Tests: connect by IP instead of a room code.</summary>
@@ -371,7 +391,7 @@ namespace TheLastNight
                 return;
             }
             // the host closed the room or the connection dropped: back to the title screen
-            Notice = Loc.T(started ? "net.disconnected" : "net.hostLeft");
+            Notice = net.DisconnectReason == WrongBuild ? Loc.T("net.otherBuild") : Loc.T(started ? "net.disconnected" : "net.hostLeft");
             bool playing = started;
             Leave();
             if (playing && GameManager.Instance != null)

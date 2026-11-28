@@ -1488,15 +1488,691 @@ def rocking_horse(mb, M):
         for y in (0.25, 0.85):
             mb.beam(M @ Vector((x, y, 0.05)), M @ Vector((0, y, 0.4)), 0.04, 0.04, "AB_Madera")
 
-def piano(mb, M):
-    B(mb, M, -0.75, 0, 0.65, 0.75, 1.9, 0.95, "AB_Negro")
-    B(mb, M, -0.75, 1.9, 0.65, 0.75, 2.2, 0.95, "AB_Negro")
-    lid = M @ T(-0.75, 0.0, 0.95) @ Matrix.Rotation(math.radians(-35), 4, 'Y')
-    B(mb, lid, 0, 0, 0, 1.5, 2.0, 0.03, "AB_Negro")
-    B(mb, M, -0.7, -0.15, 0.7, 0.7, 0.05, 0.75, "AB_Blanco")
-    for p in ((-0.65, 0.1), (0.6, 0.1), (0, 1.9)):
-        B(mb, M, p[0] - 0.05, p[1] - 0.05, 0, p[0] + 0.05, p[1] + 0.05, 0.65, "AB_Negro")
-    B(mb, M, -0.45, -0.7, 0.45, 0.45, -0.35, 0.5, "AB_Negro")
+# ---------------------------------------------------------------- curved shapes (instruments, attic pieces)
+# Everything below draws with its own random.Random (never the global one), so adding or changing a piece does
+# not reshuffle the rest of the house.
+
+def catmull(pts, n=6, closed=False):
+    """Smooth curve through pts (2D or 3D): n samples per segment (Catmull-Rom)."""
+    P = [Vector(p) for p in pts]
+    m = len(P)
+    out = []
+    segs = m if closed else m - 1
+    for i in range(segs):
+        p0 = P[(i - 1) % m] if (closed or i > 0) else P[0]
+        p1, p2 = P[i], P[(i + 1) % m]
+        p3 = P[(i + 2) % m] if (closed or i + 2 < m) else P[-1]
+        for k in range(n):
+            t = k / n
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((p1 * 2) + (p2 - p0) * t + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * t2 + (p1 * 3 - p0 - p2 * 3 + p3) * t3))
+    if not closed:
+        out.append(P[-1])
+    return [tuple(v) for v in out]
+
+def clean(outline):
+    """Drop repeated points; counter-clockwise seen from +z."""
+    pts = []
+    for p in outline:
+        if not pts or (Vector(p) - Vector(pts[-1])).length > 1e-4:
+            pts.append((p[0], p[1]))
+    if len(pts) > 2 and (Vector(pts[0]) - Vector(pts[-1])).length < 1e-4:
+        pts.pop()
+    area = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+    return pts if area > 0 else list(reversed(pts))
+
+def inset(outline, d):
+    """The outline moved inwards by d (counter-clockwise outline)."""
+    n = len(outline)
+    out = []
+    for i in range(n):
+        a, b, c = Vector(outline[i - 1]), Vector(outline[i]), Vector(outline[(i + 1) % n])
+        e1, e2 = (b - a).normalized(), (c - b).normalized()
+        n1, n2 = Vector((-e1.y, e1.x)), Vector((-e2.y, e2.x))
+        mid = n1 + n2
+        if mid.length < 1e-6:
+            mid = n1
+        mid.normalize()
+        out.append(tuple(b + mid * (d / max(0.35, mid.dot(n1)))))
+    return out
+
+def prism(mb, M, outline, z0, z1, mat, top=None, bottom=None):
+    """A flat shape (counter-clockwise outline in x, y) extruded from z0 to z1 in frame M."""
+    lo = [M @ Vector((x, y, z0)) for x, y in outline]
+    hi = [M @ Vector((x, y, z1)) for x, y in outline]
+    n = len(outline)
+    for i in range(n):
+        j = (i + 1) % n
+        mb.poly([lo[i], lo[j], hi[j], hi[i]], mat)
+    mb.poly(list(reversed(lo)), bottom or mat)
+    mb.poly(hi, top or mat)
+
+def ring(mb, M, outer, inner, z0, z1, mat):
+    """A wall following an outline (outer and inner faces and the top edge): a case's rim."""
+    n = len(outer)
+    oL = [M @ Vector((x, y, z0)) for x, y in outer]; oH = [M @ Vector((x, y, z1)) for x, y in outer]
+    iL = [M @ Vector((x, y, z0)) for x, y in inner]; iH = [M @ Vector((x, y, z1)) for x, y in inner]
+    for i in range(n):
+        j = (i + 1) % n
+        mb.poly([oL[i], oL[j], oH[j], oH[i]], mat)
+        mb.poly([iH[i], iH[j], iL[j], iL[i]], mat)
+        mb.poly([oH[i], oH[j], iH[j], iH[i]], mat)
+
+def ell(mb, M, c, r, sx=1.0, sy=1.0, sz=1.0, mat="AB_Madera"):
+    """Ellipsoid in frame M."""
+    b = len(mb.v)
+    for p in ICO_V:
+        mb.v.append(M @ Vector((c[0] + p.x * r * sx, c[1] + p.y * r * sy, c[2] + p.z * r * sz)))
+    for f in ICO_F:
+        mb.f.append([b + i for i in f]); mb.m.append(mat)
+
+def tube(mb, p0, p1, r0, r1, mat, n=10):
+    """Round tube (or cone) from p0 to p1, any direction."""
+    p0, p1 = Vector(p0), Vector(p1)
+    d = p1 - p0
+    if d.length < 1e-5:
+        return
+    dn = d.normalized()
+    q = dn.to_track_quat('Z', 'X' if abs(dn.y) > 0.9 else 'Y').to_matrix().to_4x4()
+    mb.cyl((0, 0, 0), r0, d.length, mat, n, M=Matrix.Translation(p0) @ q, rz=r1)
+
+def polyline(mb, pts, w, h, mat):
+    for a, b in zip(pts, pts[1:]):
+        mb.beam(a, b, w, h, mat)
+
+# ---------------------------------------------------------------- the music room
+PIANO_SIDE = [(0.74, 0.35), (0.71, 0.62), (0.52, 0.95), (0.27, 1.24), (0.16, 1.5), (0.06, 1.74),
+              (-0.18, 1.92), (-0.48, 1.97), (-0.68, 1.9), (-0.74, 1.76)]
+
+def grand_piano(mb, M, rng):
+    """Concert grand, keyboard along x at the front (y < 0), the case reaching back to +y: the bentside curve
+    and rounded tail, black lacquer rim around a spruce soundboard, the gilded iron plate with its holes, 44
+    strings (copper-wound basses crossing over), tuning pins and dampers; the lid raised on its prop stick, the
+    music desk with yellowed sheets, 52 ivory and 36 ebony keys (a few sunk, one missing), three turned legs on
+    brass casters, the pedal lyre, and its bench."""
+    curve = catmull(PIANO_SIDE, 5)
+    out = clean([(-0.74, 0.0), (0.74, 0.0)] + curve)
+    inner = inset(out, 0.045)
+    prism(mb, M, out, 0.64, 0.86, "AB_Negro", top="AB_Madera")          # body up to the soundboard
+    ring(mb, M, out, inner, 0.86, 0.99, "AB_Negro")                      # the rim
+    plate = [(x, max(y, 0.2)) for x, y in inset(out, 0.11)]
+    prism(mb, M, clean(plate), 0.86, 0.884, "AB_Oro")
+    for x, y in ((-0.38, 0.8), (-0.05, 0.62), (0.28, 0.72), (-0.42, 1.3), (-0.12, 1.12)):
+        mb.cyl((x, y, 0.884), 0.07, 0.003, "AB_Negro", 14, M=M)
+    B(mb, M, -0.68, 0.06, 0.86, 0.68, 0.2, 0.89, "AB_MaderaOscura")       # pin block
+    back = sorted(curve)
+    def far(x):
+        for (xa, ya), (xb, yb) in zip(back, back[1:]):
+            if xa <= x <= xb:
+                return ya + (yb - ya) * (x - xa) / max(1e-6, xb - xa)
+        return back[0][1] if x < back[0][0] else back[-1][1]
+    for i in range(44):
+        x = -0.64 + i * 1.28 / 43
+        bass = i < 16
+        z = 0.908 if bass else 0.9
+        xe = x + (0.14 * (1 - i / 16) if bass else 0.0)
+        mb.beam(M @ Vector((x, 0.16, z)), M @ Vector((xe, far(xe) - 0.14, z)), 0.004, 0.004, "AB_Oro" if bass else "AB_Cromo")
+        B(mb, M, x - 0.005, 0.13, 0.89, x + 0.005, 0.14, 0.915, "AB_Cromo")
+    B(mb, M, -0.66, 0.24, 0.905, 0.66, 0.31, 0.95, "AB_Negro")           # dampers
+    # lid: front flap shut, the main lid hinged along the straight side and raised on its stick
+    prism(mb, M, [(-0.74, 0.04), (0.74, 0.04), (0.74, 0.32), (-0.74, 0.32)], 0.99, 1.012, "AB_Negro")
+    hinge = M @ T(-0.74, 0, 0.99) @ Ry(-38) @ T(0.74, 0, -0.99)
+    lid = clean([(-0.74, 0.32), (0.74, 0.32)] + curve)
+    prism(mb, hinge, lid, 0.99, 1.012, "AB_Negro")
+    mb.beam(M @ Vector((0.35, 1.05, 0.99)), hinge @ Vector((0.35, 1.05, 0.99)), 0.018, 0.018, "AB_Negro")
+    # music desk with its sheets
+    D = M @ T(0, 0.1, 1.012) @ Rx(-14)
+    B(mb, D, -0.42, 0, 0, 0.42, 0.02, 0.3, "AB_Negro")
+    B(mb, D, -0.44, -0.05, 0, 0.44, 0.02, 0.035, "AB_Negro")
+    B(mb, D, -0.31, -0.006, 0.035, -0.01, 0.0, 0.29, "AB_PapelViejo")
+    B(mb, D, 0.0, -0.006, 0.035, 0.29, 0.0, 0.27, "AB_PapelViejo")
+    # keyboard
+    B(mb, M, -0.74, -0.34, 0.62, 0.74, 0.0, 0.7, "AB_Negro")
+    B(mb, M, -0.74, -0.34, 0.7, -0.675, 0.0, 0.8, "AB_Negro")
+    B(mb, M, 0.675, -0.34, 0.7, 0.74, 0.0, 0.8, "AB_Negro")
+    B(mb, M, -0.675, -0.015, 0.7, 0.675, 0.04, 0.8, "AB_Negro")
+    B(mb, M, -0.12, -0.02, 0.755, 0.12, -0.015, 0.77, "AB_Oro")
+    empty("Piano__0", tuple(M @ Vector((0, -0.16, 0.76))))   # Unity: the keys can be played (Piano.cs)
+    w = 1.35 / 52
+    sunk = set(rng.sample(range(52), 3))
+    missing = rng.randrange(4, 48)
+    for i in range(52):
+        xa = -0.675 + i * w
+        if i != missing:
+            B(mb, M, xa + 0.0012, -0.31, 0.7, xa + w - 0.0012, -0.015, 0.718 if i in sunk else 0.73, "AB_Porcelana")
+        if i < 51 and "ABCDEFG"[i % 7] in "ACDFG":
+            xb = xa + w
+            B(mb, M, xb - 0.0068, -0.2, 0.73, xb + 0.0068, -0.015, 0.748, "AB_Negro")
+    # legs, lyre, bench
+    for x, y in ((-0.62, 0.1), (0.62, 0.1), (-0.5, 1.62)):
+        mb.cyl((x, y, 0.07), 0.045, 0.45, "AB_Negro", 12, M=M, rz=0.065)
+        mb.cyl((x, y, 0.5), 0.075, 0.05, "AB_Oro", 12, M=M)
+        mb.cyl((x, y, 0.55), 0.07, 0.09, "AB_Negro", 12, M=M, rz=0.09)
+        mb.cyl((x, y, 0.0), 0.04, 0.07, "AB_Oro", 10, M=M)
+    for sx in (-1, 1):
+        mb.beam(M @ Vector((sx * 0.07, 0.32, 0.64)), M @ Vector((sx * 0.11, 0.32, 0.36)), 0.03, 0.03, "AB_Negro")
+        mb.beam(M @ Vector((sx * 0.11, 0.32, 0.36)), M @ Vector((sx * 0.06, 0.32, 0.08)), 0.03, 0.03, "AB_Negro")
+    B(mb, M, -0.16, 0.24, 0.0, 0.16, 0.4, 0.09, "AB_Negro")
+    for px in (-0.07, 0.0, 0.07):
+        mb.beam(M @ Vector((px, 0.25, 0.055)), M @ Vector((px, 0.08, 0.045)), 0.03, 0.012, "AB_Oro")
+    mb.beam(M @ Vector((0, 0.4, 0.06)), M @ Vector((0, 1.0, 0.64)), 0.025, 0.025, "AB_Negro")
+    Bm = M @ T(0, -0.62, 0) @ Rz(rng.uniform(-6, 6))
+    B(mb, Bm, -0.42, -0.17, 0.44, 0.42, 0.17, 0.49, "AB_Negro")
+    B(mb, Bm, -0.4, -0.15, 0.49, 0.4, 0.15, 0.55, "AB_Terciopelo")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cab_leg(mb, Bm, sx * 0.36, sy * 0.12, 0.44, "AB_Negro", sx, sy, 0.8)
+    for k in range(3):   # pages that slid to the floor
+        P = M @ T(rng.uniform(-0.6, 0.6), rng.uniform(-1.3, -0.9), 0.003) @ Rz(rng.uniform(0, 360))
+        B(mb, P, -0.11, -0.15, 0, 0.11, 0.15, 0.003, "AB_PapelViejo")
+
+FIDDLE = [(0.0, 0.0), (0.04, 0.12), (0.12, 0.2), (0.27, 0.22), (0.41, 0.18), (0.5, 0.135), (0.58, 0.15),
+          (0.7, 0.185), (0.82, 0.17), (0.93, 0.11), (1.0, 0.0)]
+
+def fiddle_outline(length, scale):
+    """Violin-family body: lower bout, C-bout waist, upper bout (length along +y, centred on x = 0)."""
+    prof = catmull(FIDDLE, 4)
+    right = [(w * scale, t * length) for t, w in prof]
+    left = [(-x, y) for x, y in reversed(right)]
+    return clean(right + left[1:-1])
+
+def cello(mb, M, rng):
+    """Cello on its endpin, leaning back against the wall (M: wall frame, +y into the room): carved body,
+    f-holes, neck, ebony fingerboard, pegbox and scroll, bridge, tailpiece and four strings; its bow on the floor."""
+    C = M @ T(0, 0.42, 0) @ Rx(16)
+    body = C @ T(0, 0, 0.1) @ Rx(90)
+    prism(mb, body, fiddle_outline(0.76, 1.0), -0.06, 0.06, "AB_MaderaOscura")
+    for sx in (-1, 1):
+        B(mb, body, sx * 0.075 - 0.006, 0.3, -0.064, sx * 0.075 + 0.006, 0.46, -0.059, "AB_Negro")
+    tube(mb, C @ Vector((0, 0.0, 0.84)), C @ Vector((0, 0.0, 1.12)), 0.022, 0.02, "AB_MaderaTallada")
+    mb.beam(C @ Vector((0, 0.072, 0.55)), C @ Vector((0, 0.035, 1.12)), 0.055, 0.012, "AB_Negro")
+    mb.beam(C @ Vector((0, 0.0, 1.12)), C @ Vector((0, -0.01, 1.24)), 0.045, 0.05, "AB_MaderaTallada")
+    ell(mb, C, (0, -0.012, 1.27), 0.036, 0.8, 1.0, 1.0, "AB_MaderaTallada")
+    for k in range(4):
+        side = -1 if k % 2 == 0 else 1
+        mb.beam(C @ Vector((0, -0.01, 1.15 + k * 0.025)), C @ Vector((side * 0.07, -0.01, 1.15 + k * 0.025)), 0.012, 0.012, "AB_Negro")
+    B(mb, C, -0.05, 0.06, 0.435, 0.05, 0.1, 0.45, "AB_Madera")
+    mb.beam(C @ Vector((0, 0.07, 0.14)), C @ Vector((0, 0.08, 0.33)), 0.05, 0.01, "AB_Negro")
+    for k in range(4):
+        x = -0.018 + k * 0.012
+        mb.beam(C @ Vector((x, 0.085, 0.3)), C @ Vector((x, 0.1, 0.45)), 0.002, 0.002, "AB_Cromo")
+        mb.beam(C @ Vector((x, 0.1, 0.45)), C @ Vector((x * 0.7, 0.045, 1.12)), 0.002, 0.002, "AB_Cromo")
+    mb.beam(C @ Vector((0, 0, 0.1)), C @ Vector((0, 0, 0.0)), 0.012, 0.012, "AB_Acero")
+    Bw = M @ T(0.45, 0.75, 0.0) @ Rz(rng.uniform(-30, 30))
+    mb.beam(Bw @ Vector((-0.36, 0, 0.012)), Bw @ Vector((0.36, 0, 0.012)), 0.01, 0.01, "AB_MaderaOscura")
+    mb.beam(Bw @ Vector((-0.3, 0.025, 0.008)), Bw @ Vector((0.36, 0.012, 0.008)), 0.012, 0.003, "AB_Blanco")
+    B(mb, Bw, -0.36, 0, 0, -0.3, 0.035, 0.03, "AB_Negro")
+
+def violin_case(mb, M, rng):
+    """Leather violin case open on the floor: red velvet, the lid standing up, the violin lying in it."""
+    B(mb, M, -0.4, -0.13, 0, 0.4, 0.13, 0.07, "AB_Cuero")
+    B(mb, M, -0.38, -0.11, 0.07, 0.38, 0.11, 0.074, "AB_Terciopelo")
+    L = M @ T(0, 0.13, 0.07) @ Rx(-100)
+    B(mb, L, -0.4, -0.26, 0, 0.4, 0, 0.03, "AB_Cuero")
+    B(mb, L, -0.38, -0.24, 0.03, 0.38, -0.02, 0.034, "AB_Terciopelo")
+    V = M @ T(-0.3, 0, 0.074) @ Rz(-90)
+    prism(mb, V, fiddle_outline(0.36, 0.47), 0, 0.04, "AB_MaderaOscura")
+    mb.beam(V @ Vector((0, 0.36, 0.025)), V @ Vector((0, 0.6, 0.025)), 0.024, 0.02, "AB_MaderaTallada")
+    mb.beam(V @ Vector((0, 0.22, 0.046)), V @ Vector((0, 0.58, 0.046)), 0.028, 0.005, "AB_Negro")
+    ell(mb, V, (0, 0.625, 0.025), 0.018, 0.8, 1.0, 1.0, "AB_MaderaTallada")
+    B(mb, V, -0.025, 0.12, 0.04, 0.025, 0.128, 0.065, "AB_Madera")
+
+def music_stand(mb, M, rng):
+    """Iron music stand: tripod feet, column, tilted slatted desk with a ledge; a page on most of them."""
+    for k in range(3):
+        a = math.radians(k * 120 + 30)
+        mb.beam(M @ Vector((0.28 * math.cos(a), 0.28 * math.sin(a), 0.0)), M @ Vector((0, 0, 0.32)), 0.018, 0.018, "AB_MetalOxidado")
+    mb.cyl((0, 0, 0.3), 0.014, 0.85, "AB_MetalOxidado", 8, M=M)
+    D = M @ T(0, 0, 1.15) @ Rx(-20)
+    for k in range(5):
+        B(mb, D, -0.26, -0.01, 0.02 + k * 0.075, 0.26, 0.0, 0.05 + k * 0.075, "AB_MetalOxidado")
+    for x in (-0.26, 0.0, 0.25):
+        B(mb, D, x, -0.012, 0.0, x + 0.012, 0.0, 0.36, "AB_MetalOxidado")
+    B(mb, D, -0.28, -0.06, 0, 0.28, 0.0, 0.025, "AB_MetalOxidado")
+    if rng.random() < 0.7:
+        B(mb, D @ Ry(rng.uniform(-8, 8)), -0.2, -0.018, 0.025, 0.2, -0.013, 0.3, "AB_PapelViejo")
+
+def harp(mb, M, rng):
+    """Concert harp: gilded column, the soundbox rising back from the base, the curved neck, strings (the
+    red C strings among them; some snapped)."""
+    B(mb, M, -0.2, -0.12, 0, 0.2, 0.35, 0.12, "AB_MaderaTallada")
+    for x, y in ((-0.17, -0.09), (0.17, -0.09), (-0.17, 0.32), (0.17, 0.32)):
+        ell(mb, M, (x, y, 0.02), 0.03, 1, 1, 0.7, "AB_Oro")
+    mb.cyl((0, 0, 0.12), 0.045, 1.6, "AB_Oro", 12, M=M, rz=0.035)
+    ell(mb, M, (0, 0, 1.76), 0.07, 1, 1, 1.2, "AB_Oro")
+    sb0, sb1 = Vector((0, 0.12, 0.14)), Vector((0, 0.78, 1.5))
+    tube(mb, M @ sb0, M @ sb1, 0.11, 0.04, "AB_MaderaTallada", 12)
+    neck = catmull([(0, 0.0, 1.74), (0, 0.22, 1.6), (0, 0.45, 1.7), (0, 0.66, 1.62), (0, 0.8, 1.52)], 4)
+    pts = [M @ Vector(p) for p in neck]
+    polyline(mb, pts, 0.05, 0.07, "AB_MaderaTallada")
+    snapped = set(rng.sample(range(26), 3))
+    for k in range(26):
+        s = 0.06 + k * 0.88 / 25
+        p = sb0.lerp(sb1, s)
+        top = None
+        for a, b in zip(neck, neck[1:]):
+            if a[1] <= p.y <= b[1]:
+                top = a[2] + (b[2] - a[2]) * (p.y - a[1]) / max(1e-6, b[1] - a[1])
+        if top is None or top - p.z < 0.1:
+            continue
+        mat = "AB_Rojo" if k % 7 == 0 else "AB_Cromo"
+        if k in snapped:   # a broken string curling down from the neck
+            mb.beam(M @ Vector((0, p.y, top - 0.03)), M @ Vector((0.03, p.y + 0.02, top - 0.35)), 0.003, 0.003, mat)
+        else:
+            mb.beam(M @ Vector((0, p.y, p.z + 0.06)), M @ Vector((0, p.y, top - 0.03)), 0.003, 0.003, mat)
+
+def gramophone(mb, M, rng):
+    """Gramophone on a side table against the wall: wooden case, crank, a record on the green felt, tone arm,
+    and the big brass horn flaring out into the room."""
+    table(mb, M, 0.55, 0.45, 0.72, "AB_MaderaTallada")
+    G = M @ T(0, 0.225, 0.72) @ Rz(rng.uniform(-15, 15))
+    B(mb, G, -0.17, -0.17, 0, 0.17, 0.17, 0.14, "AB_MaderaTallada")
+    B(mb, G, -0.18, -0.18, 0.13, 0.18, 0.18, 0.15, "AB_MaderaOscura")
+    mb.cyl((0, 0, 0.15), 0.13, 0.012, "AB_TelaVerde", 20, M=G)
+    mb.cyl((0, 0, 0.162), 0.12, 0.004, "AB_Negro", 20, M=G)
+    mb.cyl((0, 0, 0.166), 0.035, 0.002, "AB_TelaRoja", 12, M=G)
+    mb.beam(G @ Vector((0.17, 0, 0.07)), G @ Vector((0.25, 0, 0.07)), 0.012, 0.012, "AB_Oro")
+    mb.beam(G @ Vector((0.25, 0, 0.07)), G @ Vector((0.25, 0.0, 0.15)), 0.012, 0.012, "AB_Oro")
+    path = [G @ Vector(p) for p in ((0.12, -0.12, 0.15), (0.12, -0.12, 0.3), (0.09, -0.07, 0.42), (0.04, 0.03, 0.5), (0.01, 0.16, 0.56), (0.0, 0.3, 0.6))]
+    radii = [0.014, 0.016, 0.026, 0.05, 0.11, 0.25]
+    for i in range(len(path) - 1):
+        tube(mb, path[i], path[i + 1], radii[i], radii[i + 1], "AB_Oro", 18)
+    d = (path[-1] - path[-2]).normalized()
+    tube(mb, path[-1] + d * 0.001, path[-1] + d * 0.004, 0.235, 0.235, "AB_Negro", 18)
+    mb.beam(G @ Vector((0.12, -0.12, 0.17)), G @ Vector((0.02, 0.05, 0.175)), 0.012, 0.012, "AB_Oro")
+
+def music_extras(room):
+    """After the room is furnished: harp, gramophone, the violin case (own random, free floor and wall only)."""
+    rng = random.Random(4100)
+    mb, z = room.mb, room.z
+    x0, y0, x1, y1 = room.rect
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    def free(px, py, r):
+        return not blocks_path(room.L, px - r, py - r, px + r, py + r) and not over_hole(room.L, px, py)
+    for hx, hy in ((cx + 2.7, cy + 1.2), (cx + 2.6, cy - 0.6), (cx + 2.5, cy + 2.6), (cx - 2.6, cy - 3.0), (cx + 2.6, cy - 4.5)):
+        if free(hx, hy, 0.6):
+            harp(mb, T(hx, hy, z) @ Rz(-120), rng)
+            print(f"[Musica] arpa en ({hx:.1f}, {hy:.1f})")
+            break
+    if free(cx - 0.4, cy + 3.7, 0.45):
+        violin_case(mb, T(cx - 0.4, cy + 3.7, z) @ Rz(rng.uniform(-25, 25)), rng)
+    M = own_wall(room, 0.7, rng, "WSE", 0.6)
+    if M is not None:
+        gramophone(mb, M, rng)
+
+def own_wall(room, width, rng, sides="SNWE", depth=0.9, tall=False):
+    """Room.wall with its own random: a free stretch of wall (marked used), its frame (+y into the room)."""
+    sides = list(sides)
+    rng.shuffle(sides)
+    for side in sides:
+        spans = [s for s in room.free(side, tall) if s[1] - s[0] >= width]
+        rng.shuffle(spans)
+        for s0, s1 in spans:
+            for _ in range(10):
+                pos = rng.uniform(s0, s1 - width)
+                M = room.frame(side, pos + width / 2)
+                pts = [M @ Vector((x, y, 0)) for x in (-width / 2, width / 2) for y in (0.0, depth)]
+                if blocks_path(room.L, min(p.x for p in pts), min(p.y for p in pts), max(p.x for p in pts), max(p.y for p in pts)):
+                    continue
+                room.used[side].append((pos - 0.1, pos + width + 0.1))
+                return M
+    return None
+
+# ---------------------------------------------------------------- the attic: a century of things put away
+def trunk(mb, M, rng):
+    """Steamer trunk: banded body, brass corners and lock, side handles; some lie open, clothes spilling."""
+    w, d, h = rng.uniform(0.8, 1.0), rng.uniform(0.45, 0.55), rng.uniform(0.42, 0.52)
+    body = rng.choice(["AB_Cuero", "AB_MaderaOscura", "AB_TelaVerde", "AB_Cuero"])
+    opened = rng.random() < 0.3
+    top = h * 0.74 if opened else h
+    B(mb, M, -w / 2, -d / 2, 0, w / 2, d / 2, top, body)
+    for x in (-w / 2 + 0.14, w / 2 - 0.14):
+        B(mb, M, x - 0.025, -d / 2 - 0.006, 0, x + 0.025, d / 2 + 0.006, top + 0.004, "AB_MaderaTallada")
+    B(mb, M, -w / 2 - 0.006, -d / 2 - 0.006, h * 0.7, w / 2 + 0.006, d / 2 + 0.006, h * 0.74, "AB_Hierro")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for zz in (0.0, top - 0.06):
+                B(mb, M, sx * w / 2 - (0.06 if sx > 0 else -0.0) - (0 if sx > 0 else 0.008), sy * d / 2 - (0.06 if sy > 0 else 0) - (0 if sy > 0 else 0.008),
+                  zz, sx * w / 2 + (0.008 if sx > 0 else 0.06), sy * d / 2 + (0.008 if sy > 0 else 0.06), zz + 0.06, "AB_Oro")
+        mb.beam(M @ Vector((sx * (w / 2 + 0.02), -0.1, h * 0.55)), M @ Vector((sx * (w / 2 + 0.02), 0.1, h * 0.55)), 0.02, 0.02, "AB_Cuero")
+    B(mb, M, -0.04, -d / 2 - 0.012, h * 0.6, 0.04, -d / 2, h * 0.76, "AB_Oro")
+    if opened:
+        L = M @ T(0, d / 2, top) @ Rx(-105)
+        B(mb, L, -w / 2, -d, 0, w / 2, 0, h - top + 0.02, body)
+        for _ in range(rng.randint(2, 4)):
+            ell(mb, M, (rng.uniform(-w / 3, w / 3), rng.uniform(-d / 5, d / 5), top - 0.02), rng.uniform(0.1, 0.16), 1.6, 1.0, 0.45,
+                rng.choice(["AB_Tela", "AB_TelaRosa", "AB_Sabana", "AB_Cortina"]))
+        if rng.random() < 0.4:   # a doll's porcelain face among the clothes
+            ell(mb, M, (rng.uniform(-0.15, 0.15), 0.0, top + 0.03), 0.055, 1, 1, 1.1, "AB_Porcelana")
+    else:
+        B(mb, M, -w / 2 + 0.01, -d / 2 + 0.01, h, w / 2 - 0.01, d / 2 - 0.01, h + 0.05, body)
+
+def suitcases(mb, M, rng):
+    z = 0.0
+    for k in range(rng.randint(2, 4)):
+        w, d, h = 0.75 - k * 0.08 + rng.uniform(-0.05, 0.05), 0.45 - k * 0.04, rng.uniform(0.16, 0.24)
+        S = M @ T(rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), z) @ Rz(rng.uniform(-12, 12))
+        mat = rng.choice(["AB_Cuero", "AB_TelaRoja", "AB_Cuero", "AB_TelaAzul", "AB_Carton"])
+        B(mb, S, -w / 2, -d / 2, 0, w / 2, d / 2, h, mat)
+        for x in (-w / 4, w / 4):
+            B(mb, S, x - 0.02, -d / 2 - 0.004, -0.0, x + 0.02, d / 2 + 0.004, h + 0.004, "AB_Negro")
+        mb.beam(S @ Vector((-0.08, -d / 2 - 0.02, h * 0.6)), S @ Vector((0.08, -d / 2 - 0.02, h * 0.6)), 0.02, 0.02, "AB_Cuero")
+        z += h
+
+def chair_stack(mb, M, rng):
+    chair(mb, M, "AB_MaderaTallada", rng.choice(["AB_Terciopelo", "AB_TelaRoja", "AB_Tela"]))
+    chair(mb, M @ T(0, 0.44, 1.0) @ Ry(180) @ Rz(rng.uniform(-8, 8)), "AB_MaderaTallada", "AB_Terciopelo")
+    if rng.random() < 0.5:
+        chair(mb, M @ T(0.6, 0.1, 0) @ Rz(rng.uniform(150, 210)), "AB_MaderaTallada", "AB_Tela")
+
+def rocker_curve(y0, y1, z0, lift, n=8):
+    return [(y0 + (y1 - y0) * k / (n - 1), z0 + lift * (2 * k / (n - 1) - 1) ** 2) for k in range(n)]
+
+def rocking_chair(mb, M, rng):
+    """Bentwood rocking chair with a shawl left over its back."""
+    wood = "AB_MaderaOscura"
+    for sx in (-1, 1):
+        pts = [M @ Vector((sx * 0.24, y, z)) for y, z in rocker_curve(-0.42, 0.48, 0.02, 0.09)]
+        polyline(mb, pts, 0.035, 0.03, wood)
+        for y in (-0.2, 0.25):
+            mb.beam(M @ Vector((sx * 0.24, y, 0.03)), M @ Vector((sx * 0.22, y, 0.44)), 0.035, 0.035, wood)
+    B(mb, M, -0.25, -0.24, 0.42, 0.25, 0.27, 0.47, wood)
+    Bk = M @ T(0, 0.26, 0.46) @ Rx(-14)
+    for sx in (-1, 1):
+        mb.beam(Bk @ Vector((sx * 0.22, 0, 0)), Bk @ Vector((sx * 0.21, 0, 0.75)), 0.035, 0.035, wood)
+        mb.beam(Bk @ Vector((sx * 0.22, 0, 0.22)), M @ Vector((sx * 0.25, -0.2, 0.68)), 0.03, 0.035, wood)
+        mb.beam(M @ Vector((sx * 0.25, -0.2, 0.47)), M @ Vector((sx * 0.25, -0.2, 0.68)), 0.025, 0.025, wood)
+    B(mb, Bk, -0.23, -0.02, 0.7, 0.23, 0.02, 0.8, wood)
+    for k in range(7):
+        x = -0.15 + k * 0.05
+        mb.beam(Bk @ Vector((x, 0, 0.05)), Bk @ Vector((x, 0, 0.7)), 0.014, 0.014, wood)
+    if rng.random() < 0.7:
+        B(mb, Bk, -0.26, -0.04, 0.42, 0.26, 0.03, 0.82, rng.choice(["AB_TelaRosa", "AB_Cortina", "AB_Tela"]))
+
+def iron_bed(mb, M, rng):
+    """Iron bedstead: barred head and foot, a bare stained mattress."""
+    for y, h in ((0.0, 1.15), (1.95, 0.85)):
+        for sx in (-1, 1):
+            mb.cyl((sx * 0.5, y, 0), 0.022, h, "AB_Hierro", 8, M=M)
+            ell(mb, M, (sx * 0.5, y, h + 0.02), 0.035, mat="AB_Oro")
+        for z in (0.3, h - 0.05):
+            mb.beam(M @ Vector((-0.5, y, z)), M @ Vector((0.5, y, z)), 0.025, 0.025, "AB_Hierro")
+        for k in range(9):
+            x = -0.4 + k * 0.1
+            mb.beam(M @ Vector((x, y, 0.3)), M @ Vector((x, y, h - 0.05)), 0.012, 0.012, "AB_Hierro")
+    for sx in (-1, 1):
+        mb.beam(M @ Vector((sx * 0.5, 0, 0.32)), M @ Vector((sx * 0.5, 1.95, 0.32)), 0.03, 0.05, "AB_Hierro")
+    B(mb, M, -0.47, 0.04, 0.34, 0.47, 1.91, 0.5, "AB_Sabana")
+    for _ in range(rng.randint(1, 2)):
+        x, y, s = rng.uniform(-0.25, 0.25), rng.uniform(0.4, 1.5), rng.uniform(0.12, 0.25)
+        B(mb, M @ T(x, y, 0.5) @ Rz(rng.uniform(0, 90)), -s, -s * 0.7, 0, s, s * 0.7, 0.003, "AB_Sangre")
+
+def attic_rocking_horse(mb, M, rng):
+    """A child's dappled rocking horse, paint flaking."""
+    paint = "AB_MaderaPintada"
+    for sx in (-1, 1):
+        pts = [M @ Vector((sx * 0.2, y, z)) for y, z in rocker_curve(-0.6, 0.6, 0.02, 0.1)]
+        polyline(mb, pts, 0.04, 0.03, "AB_MaderaOscura")
+    mb.beam(M @ Vector((-0.2, -0.35, 0.06)), M @ Vector((0.2, -0.35, 0.06)), 0.03, 0.03, "AB_MaderaOscura")
+    mb.beam(M @ Vector((-0.2, 0.35, 0.06)), M @ Vector((0.2, 0.35, 0.06)), 0.03, 0.03, "AB_MaderaOscura")
+    ell(mb, M, (0, 0, 0.58), 0.13, 0.9, 2.5, 1.0, paint)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            mb.beam(M @ Vector((sx * 0.08, sy * 0.22, 0.52)), M @ Vector((sx * 0.17, sy * 0.33, 0.07)), 0.045, 0.045, paint)
+    mb.beam(M @ Vector((0, -0.26, 0.62)), M @ Vector((0, -0.38, 0.9)), 0.09, 0.08, paint)
+    ell(mb, M, (0, -0.45, 0.92), 0.08, 0.8, 1.6, 0.9, paint)
+    ell(mb, M, (0, -0.56, 0.88), 0.05, 0.9, 1.0, 0.8, "AB_Negro")
+    for k in range(6):
+        mb.beam(M @ Vector((0, -0.24 - k * 0.03, 0.68 + k * 0.045)), M @ Vector((0.0, -0.18 - k * 0.03, 0.66 + k * 0.045)), 0.05, 0.02, "AB_Tela")
+    B(mb, M, -0.12, -0.08, 0.66, 0.12, 0.14, 0.72, "AB_TelaRoja")
+    mb.beam(M @ Vector((0, 0.3, 0.62)), M @ Vector((0, 0.45, 0.35)), 0.03, 0.03, "AB_Tela")
+
+def cradle(mb, M, rng):
+    """Wooden cradle on rockers, spindled sides, a blanket and a small porcelain doll in it."""
+    wood = "AB_MaderaTallada"
+    for sx in (-1, 1):
+        pts = [M @ Vector((sx * 0.3, y, z)) for y, z in rocker_curve(-0.5, 0.5, 0.02, 0.06)]
+        polyline(mb, pts, 0.03, 0.03, wood)
+        mb.beam(M @ Vector((sx * 0.3, -0.3, 0.05)), M @ Vector((sx * 0.25, -0.3, 0.3)), 0.03, 0.03, wood)
+        mb.beam(M @ Vector((sx * 0.3, 0.3, 0.05)), M @ Vector((sx * 0.25, 0.3, 0.3)), 0.03, 0.03, wood)
+    B(mb, M, -0.26, -0.42, 0.3, 0.26, 0.42, 0.34, wood)
+    for sx in (-1, 1):
+        mb.beam(M @ Vector((sx * 0.26, -0.42, 0.62)), M @ Vector((sx * 0.26, 0.42, 0.62)), 0.03, 0.03, wood)
+        for k in range(9):
+            y = -0.38 + k * 0.095
+            mb.beam(M @ Vector((sx * 0.26, y, 0.34)), M @ Vector((sx * 0.26, y, 0.62)), 0.015, 0.015, wood)
+    B(mb, M, -0.27, -0.44, 0.3, 0.27, -0.42, 0.85, wood)
+    B(mb, M, -0.27, 0.42, 0.3, 0.27, 0.44, 0.68, wood)
+    B(mb, M, -0.24, -0.4, 0.34, 0.24, 0.4, 0.42, rng.choice(["AB_TelaRosa", "AB_TelaAzul", "AB_Sabana"]))
+    if rng.random() < 0.7:
+        ell(mb, M, (0.0, -0.2, 0.47), 0.05, 1, 1, 1.1, "AB_Porcelana")
+        ell(mb, M, (0.0, -0.05, 0.45), 0.07, 1, 1.6, 0.6, "AB_TelaRosa")
+
+def dollhouse(mb, M, rng):
+    """A dollhouse on a low table: two floors of windows, a pitched roof, its front door ajar."""
+    table(mb, M, 0.9, 0.55, 0.62, "AB_MaderaOscura")
+    H = M @ T(0, 0.27, 0.62)
+    w, d, h = 0.6, 0.36, 0.42
+    B(mb, H, -w / 2, -d / 2, 0, w / 2, d / 2, h, "AB_MaderaPintada")
+    for zz in (0.07, 0.25):
+        for x in (-0.2, 0.0, 0.2):
+            if zz < 0.1 and x == 0.0:
+                B(mb, H, -0.045, -d / 2 - 0.004, 0.0, 0.045, -d / 2, 0.14, "AB_Negro")   # the door
+                continue
+            B(mb, H, x - 0.04, -d / 2 - 0.004, zz, x + 0.04, -d / 2, zz + 0.1, rng.choice(["AB_Negro", "AB_Negro", "AB_Led"]))
+    R = H @ T(0, 0, h) @ Rx(90)
+    prism(mb, R, clean([(-w / 2 - 0.04, 0.0), (w / 2 + 0.04, 0.0), (0.0, 0.22)]), -d / 2 - 0.03, d / 2 + 0.03, "AB_Rojo")
+    B(mb, H, 0.14, -0.05, h + 0.06, 0.2, 0.02, h + 0.24, "AB_Piedra")
+
+def sewing_machine(mb, M, rng):
+    """Treadle sewing machine: cast-iron sides, the flywheel, a wooden top and the black machine head."""
+    for sx in (-1, 1):
+        x = sx * 0.36
+        mb.beam(M @ Vector((x, -0.2, 0.0)), M @ Vector((x, 0.18, 0.72)), 0.025, 0.02, "AB_Hierro")
+        mb.beam(M @ Vector((x, 0.2, 0.0)), M @ Vector((x, -0.18, 0.72)), 0.025, 0.02, "AB_Hierro")
+        B(mb, M, x - 0.015, -0.22, 0, x + 0.015, 0.22, 0.04, "AB_Hierro")
+    B(mb, M, -0.3, -0.12, 0.08, 0.3, 0.16, 0.1, "AB_Hierro")
+    side_cyl(mb, M, 0.3, 0.0, 0.42, 0.2, 0.025, "AB_Hierro", 18)
+    B(mb, M, -0.45, -0.24, 0.72, 0.45, 0.24, 0.76, "AB_MaderaTallada")
+    B(mb, M, -0.25, -0.06, 0.76, 0.25, 0.08, 0.8, "AB_Negro")
+    B(mb, M, 0.12, -0.05, 0.8, 0.22, 0.07, 1.04, "AB_Negro")
+    B(mb, M, -0.22, -0.04, 0.96, 0.22, 0.06, 1.05, "AB_Negro")
+    B(mb, M, -0.24, -0.03, 0.84, -0.17, 0.05, 1.05, "AB_Negro")
+    side_cyl(mb, M, 0.22, 0.01, 0.97, 0.06, 0.025, "AB_Cromo", 14)
+    B(mb, M, -0.1, -0.042, 0.98, 0.1, -0.04, 1.02, "AB_Oro")
+    mb.cyl((-0.06, 0.12, 0.76), 0.02, 0.05, "AB_Madera", 8, M=M)
+    mb.cyl((-0.06, 0.12, 0.81), 0.03, 0.01, "AB_TelaRoja", 8, M=M)
+
+def birdcage(mb, M, rng):
+    """Brass birdcage on its stand; something small and dead on its floor."""
+    for k in range(3):
+        a = math.radians(k * 120)
+        mb.beam(M @ Vector((0.25 * math.cos(a), 0.25 * math.sin(a), 0)), M @ Vector((0, 0, 0.3)), 0.02, 0.02, "AB_Hierro")
+    mb.cyl((0, 0, 0.28), 0.015, 1.0, "AB_Hierro", 8, M=M)
+    C = M @ T(0, 0, 1.28)
+    mb.cyl((0, 0, 0), 0.2, 0.03, "AB_Oro", 16, M=C)
+    mb.cyl((0, 0, 0.35), 0.2, 0.01, "AB_Oro", 16, M=C)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        c, s = math.cos(a), math.sin(a)
+        pts = [C @ Vector((0.2 * c, 0.2 * s, 0.03)), C @ Vector((0.2 * c, 0.2 * s, 0.35)),
+               C @ Vector((0.15 * c, 0.15 * s, 0.46)), C @ Vector((0.06 * c, 0.06 * s, 0.52)), C @ Vector((0, 0, 0.53))]
+        polyline(mb, pts, 0.006, 0.006, "AB_Oro")
+    ell(mb, C, (0, 0, 0.56), 0.025, mat="AB_Oro")
+    if rng.random() < 0.7:
+        ell(mb, C, (0.04, 0.02, 0.05), 0.03, 1.6, 0.9, 0.7, "AB_Hueso")
+
+def rolled_rugs(mb, M, rng):
+    for k in range(rng.randint(2, 3)):
+        L = rng.uniform(1.4, 2.1)
+        r = rng.uniform(0.09, 0.13)
+        y = -0.15 + k * 0.24 if k < 2 else 0.0
+        z = r if k < 2 else 0.22 + r
+        S = M @ T(0, y, 0) @ Rz(rng.uniform(-5, 5))
+        side_cyl(mb, S, -L / 2, 0, z, r, L, rng.choice(["AB_Alfombra", "AB_Tela", "AB_Alfombra"]), 12)
+        for x in (-L / 3, L / 3):
+            side_cyl(mb, S, x, 0, z, r + 0.006, 0.02, "AB_Carton", 12)
+
+def book_piles(mb, M, rng):
+    for _ in range(rng.randint(2, 4)):
+        px, py = rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3)
+        z = 0.0
+        for k in range(rng.randint(4, 11)):
+            w, d, h = rng.uniform(0.15, 0.26), rng.uniform(0.11, 0.18), rng.uniform(0.025, 0.06)
+            S = M @ T(px, py, z) @ Rz(rng.uniform(-25, 25))
+            B(mb, S, -w / 2, -d / 2, 0, w / 2, d / 2, h, rng.choice(["AB_Cuero", "AB_TelaRoja", "AB_TelaVerde", "AB_TelaAzul", "AB_PapelViejo"]))
+            z += h
+
+def wheelchair(mb, M, rng):
+    """An old cane wheelchair: big spoked wheels, small front casters, a cane seat and back."""
+    for sx in (-1, 1):
+        x = sx * 0.3
+        rim = [M @ Vector((x, 0.1 + 0.3 * math.cos(2 * math.pi * k / 20), 0.3 + 0.3 * math.sin(2 * math.pi * k / 20))) for k in range(21)]
+        polyline(mb, rim, 0.025, 0.03, "AB_Negro")
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            mb.beam(M @ Vector((x, 0.1, 0.3)), M @ Vector((x, 0.1 + 0.28 * math.cos(a), 0.3 + 0.28 * math.sin(a))), 0.006, 0.006, "AB_Cromo")
+        side_cyl(mb, M, x - 0.03, 0.1, 0.3, 0.035, 0.06, "AB_Hierro", 10)
+        side_cyl(mb, M, x * 0.8 - 0.01, -0.35, 0.07, 0.07, 0.02, "AB_Negro", 12)
+        mb.beam(M @ Vector((x * 0.8, -0.35, 0.07)), M @ Vector((x * 0.85, -0.3, 0.48)), 0.02, 0.02, "AB_Hierro")
+        mb.beam(M @ Vector((x * 0.85, -0.38, 0.48)), M @ Vector((x * 0.85, 0.18, 0.48)), 0.025, 0.025, "AB_Hierro")
+        mb.beam(M @ Vector((x * 0.85, 0.18, 0.48)), M @ Vector((x * 0.85, 0.26, 1.0)), 0.025, 0.025, "AB_Hierro")
+        mb.beam(M @ Vector((x * 0.85, 0.26, 1.0)), M @ Vector((x * 0.85, 0.4, 1.02)), 0.025, 0.025, "AB_Cuero")
+        mb.beam(M @ Vector((x * 0.85, -0.25, 0.68)), M @ Vector((x * 0.85, 0.2, 0.68)), 0.04, 0.03, "AB_MaderaOscura")
+    B(mb, M, -0.24, -0.35, 0.46, 0.24, 0.18, 0.5, "AB_Banca")
+    Bk = M @ T(0, 0.19, 0.5) @ Rx(-12)
+    B(mb, Bk, -0.24, -0.01, 0.0, 0.24, 0.01, 0.48, "AB_Banca")
+    B(mb, M, -0.2, -0.55, 0.12, 0.2, -0.4, 0.14, "AB_Hierro")
+    mb.beam(M @ Vector((0, -0.38, 0.46)), M @ Vector((0, -0.48, 0.14)), 0.02, 0.02, "AB_Hierro")
+    if rng.random() < 0.5:
+        B(mb, M, -0.22, -0.33, 0.5, 0.22, 0.16, 0.56, rng.choice(["AB_Sabana", "AB_TelaRosa"]))
+
+def clothes_rack(mb, M, rng):
+    """A wardrobe rail of old coats and dresses on wire hangers."""
+    for sx in (-1, 1):
+        x = sx * 0.7
+        mb.beam(M @ Vector((x, -0.25, 0.02)), M @ Vector((x, 0.25, 0.02)), 0.04, 0.04, "AB_Hierro")
+        mb.cyl((x, 0, 0.02), 0.018, 1.62, "AB_Hierro", 8, M=M)
+    mb.beam(M @ Vector((-0.7, 0, 1.62)), M @ Vector((0.7, 0, 1.62)), 0.025, 0.025, "AB_Hierro")
+    n = rng.randint(4, 7)
+    for k in range(n):
+        x = -0.6 + 1.2 * (k + 0.5) / n + rng.uniform(-0.04, 0.04)
+        H = M @ T(x, 0, 1.6) @ Rz(rng.uniform(-12, 12)) @ Rx(90)
+        mb.beam(M @ Vector((x, 0, 1.64)), M @ Vector((x, 0, 1.56)), 0.006, 0.006, "AB_Acero")
+        long_ = rng.uniform(0.75, 1.15)
+        cloth = rng.choice(["AB_TerciopeloOsc", "AB_Tela", "AB_TelaRosa", "AB_TelaVerde", "AB_Cortina", "AB_TelaAzul"])
+        prism(mb, H, clean([(-0.2, -0.02), (0.2, -0.02), (0.25, -long_), (-0.25, -long_)]), -0.06, 0.06, cloth)
+
+def attic_floor_lamp(mb, M, rng):
+    mb.cyl((0, 0, 0), 0.16, 0.04, "AB_Oro", 14, M=M, rz=0.12)
+    mb.cyl((0, 0, 0.04), 0.015, 1.45, "AB_Oro", 8, M=M)
+    tilt = M @ T(0, 0, 1.4) @ Rx(rng.uniform(-18, 18))
+    mb.cyl((0, 0, 0.0), 0.24, 0.3, "AB_PantallaLampara", 14, M=tilt, rz=0.13)
+    for k in range(14):
+        a = 2 * math.pi * k / 14
+        mb.beam(tilt @ Vector((0.24 * math.cos(a), 0.24 * math.sin(a), 0.0)), tilt @ Vector((0.245 * math.cos(a), 0.245 * math.sin(a), -0.06)), 0.01, 0.004, "AB_TelaRoja")
+
+def globe(mb, M, rng):
+    for k in range(3):
+        a = math.radians(k * 120)
+        mb.beam(M @ Vector((0.22 * math.cos(a), 0.22 * math.sin(a), 0)), M @ Vector((0, 0, 0.55)), 0.03, 0.03, "AB_MaderaTallada")
+    G = M @ T(0, 0, 0.82) @ Rx(23)
+    ell(mb, G, (0, 0, 0), 0.22, mat="AB_PapelViejo")
+    ring_pts = [G @ Vector((0.24 * math.sin(2 * math.pi * k / 24), 0, 0.24 * math.cos(2 * math.pi * k / 24))) for k in range(25)]
+    polyline(mb, ring_pts, 0.015, 0.01, "AB_Oro")
+    mb.beam(M @ Vector((0, 0, 0.55)), G @ Vector((0, 0, -0.24)), 0.02, 0.02, "AB_Oro")
+
+def big_sheet(mb, M, rng):
+    """Furniture under a dust sheet: a wide lump with the cloth pooled around its feet."""
+    w, d, h = rng.uniform(1.2, 2.0), rng.uniform(0.6, 0.9), rng.uniform(0.7, 1.1)
+    B(mb, M, -w / 2, -d / 2, 0, w / 2, d / 2, h * 0.55, "AB_Sabana")                         # a sofa or a chest under it:
+    B(mb, M @ Rz(rng.uniform(-4, 4)), -w / 2 + 0.05, 0.0, h * 0.55, w / 2 - 0.05, d / 2, h, "AB_Sabana")   # its back
+    for sx in (-1, 1):
+        B(mb, M, sx * w / 2 - 0.12, -d / 2, h * 0.55, sx * w / 2 + 0.02 * sx, d / 2, h * 0.72, "AB_Sabana")  # the arms
+    B(mb, M, -w / 2 - 0.08, -d / 2 - 0.1, 0, w / 2 + 0.08, d / 2 + 0.06, 0.04, "AB_Sabana")        # pooled on the floor
+
+def leaning_frames(mb, M, rng):
+    """Paintings stacked face-out against the wall; one canvas slashed."""
+    n = rng.randint(2, 4)
+    for k in range(n):
+        w, h = rng.uniform(0.6, 1.1), rng.uniform(0.6, 1.2)
+        P = M @ T(rng.uniform(-0.15, 0.15), 0.12 + k * 0.06, 0) @ Rx(10)
+        B(mb, P, -w / 2, 0, 0, w / 2, 0.04, h, rng.choice(["AB_Oro", "AB_MaderaTallada", "AB_Oro"]))
+        canvas = rng.choice(["AB_TelaRoja", "AB_TelaVerde", "AB_Negro", "AB_PapelViejo", "AB_TelaAzul"])
+        B(mb, P, -w / 2 + 0.07, 0.04, 0.07, w / 2 - 0.07, 0.044, h - 0.07, canvas)
+        if k == n - 1 and rng.random() < 0.6:
+            for s in range(3):
+                x = rng.uniform(-w / 4, w / 4)
+                B(mb, P @ T(x, 0.045, h / 2) @ Ry(rng.uniform(-30, 30)), -0.01, 0, -h / 3, 0.01, 0.002, h / 3, "AB_Negro")
+
+def covered_mirror(mb, M, rng):
+    """A tall mirror leaning on the wall, a sheet thrown over it, one corner of glass showing."""
+    P = M @ T(0, 0.18, 0) @ Rx(9)
+    B(mb, P, -0.35, 0, 0, 0.35, 0.05, 1.7, "AB_Oro")
+    B(mb, P, -0.29, 0.05, 0.06, 0.29, 0.052, 1.64, "AB_Espejo")
+    B(mb, P, -0.38, 0.055, 0.45, 0.38, 0.09, 1.76, "AB_Sabana")
+    B(mb, P, -0.38, 0.09, 0.2, 0.2, 0.12, 0.9, "AB_Sabana")
+
+def bulbs(mb, room, rng, n, ceiling):
+    x0, y0, x1, y1 = room.rect
+    for _ in range(n):
+        x, y = rng.uniform(x0 + 2.5, x1 - 2.5), rng.uniform(y0 + 2.5, y1 - 2.5)
+        drop = rng.uniform(0.6, 1.0)
+        mb.beam((x, y, ceiling), (x, y, ceiling - drop), 0.008, 0.008, "AB_Negro")
+        mb.cyl((x, y, ceiling - drop - 0.04), 0.012, 0.04, "AB_Hierro", 8)
+        ell(mb, Matrix.Identity(4), (x, y, ceiling - drop - 0.09), 0.035, 1, 1, 1.3, "AB_Vidrio")
+
+ATTIC_FLOOR = [  # piece, radius of its footprint, weight
+    (trunk, 0.6, 5), (suitcases, 0.5, 3), (chair_stack, 0.6, 2), (rocking_chair, 0.55, 2), (iron_bed, 1.1, 1),
+    (attic_rocking_horse, 0.65, 1), (cradle, 0.6, 1), (dollhouse, 0.6, 1), (sewing_machine, 0.55, 1), (birdcage, 0.35, 1),
+    (rolled_rugs, 1.1, 2), (book_piles, 0.45, 3), (wheelchair, 0.6, 1), (clothes_rack, 0.8, 2), (attic_floor_lamp, 0.3, 2),
+    (globe, 0.3, 1), (big_sheet, 1.0, 3)]
+ATTIC_WALL = [(leaning_frames, 1.1, 3), (covered_mirror, 0.8, 1)]
+ATTIC_TAKEN = {}    # (room key) -> [(x, y, r)] what the attic already holds
+PICKUP_SPOTS = []   # where the story things and pickups were put
+
+def attic_extras(room):
+    """After the attic is furnished: fill its floor with what a family puts away over a century, keeping the
+    walkways, doorways, stairs, pickups, the creature's appearance points and the existing pieces clear."""
+    rng = random.Random(9000 + sum(ord(c) for c in room.key[1]))
+    mb, z, L = room.mb, room.z, room.L
+    x0, y0, x1, y1 = room.rect
+    taken = list(ATTIC_TAKEN.get(room.key, []))
+    taken += [(p.x, p.y, 0.9) for p in PICKUP_SPOTS if abs(p.z - z) < 2.5 and x0 - 1 < p.x < x1 + 1 and y0 - 1 < p.y < y1 + 1]
+    c = room.centre()
+    taken += [(c.x, c.y, 1.1), (c.x + 0.5, c.y + 0.5, 0.9)]
+    if x1 - x0 > 12:
+        taken += [(x, c.y, 1.0) for x in np.arange(x0 + 3, x1 - 2, 6.0)]
+    if y1 - y0 > 12:
+        taken += [(c.x, y, 1.0) for y in np.arange(y0 + 3, y1 - 2, 6.0)]
+    pieces = [p for p in ATTIC_FLOOR for _ in range(p[2])]
+    want = int((x1 - x0) * (y1 - y0) / 11)
+    placed = 0
+    for _ in range(want * 12):
+        if placed >= want:
+            break
+        fn, r, _w = rng.choice(pieces)
+        x, y = rng.uniform(x0 + r + 0.5, x1 - r - 0.5), rng.uniform(y0 + r + 0.5, y1 - r - 0.5)
+        if over_hole(L, x, y) or blocks_path(L, x - r - 0.3, y - r - 0.3, x + r + 0.3, y + r + 0.3):
+            continue
+        if any((x - tx) ** 2 + (y - ty) ** 2 < (r + tr + 0.55) ** 2 for tx, ty, tr in taken):
+            continue
+        fn(mb, T(x, y, z) @ Rz(rng.uniform(0, 360)), rng)
+        taken.append((x, y, r))
+        placed += 1
+    walls = [p for p in ATTIC_WALL for _ in range(p[2])]
+    for _ in range(int((x1 - x0 + y1 - y0) / 6)):
+        fn, wdt, _w = rng.choice(walls)
+        M = own_wall(room, wdt, rng, "SNWE", 0.5, tall=True)
+        if M is None:
+            continue
+        p = M @ Vector((0, 0.3, 0))
+        if any((p.x - tx) ** 2 + (p.y - ty) ** 2 < (wdt / 2 + tr + 0.3) ** 2 for tx, ty, tr in taken):
+            continue
+        fn(mb, M, rng)
+        taken.append((p.x, p.y, wdt / 2))
+    bulbs(mb, room, rng, max(3, int((x1 - x0) * (y1 - y0) / 60)), z + ATTIC_H - 0.05)
+    print(f"[Atico] {room.key[1]}: {placed} piezas más en el piso")
 
 def boiler(mb, p, face=0.0):
     """Riveted coal boiler: banded drum, a firebox door with its handle, a pressure gauge, a red valve wheel,
@@ -1891,6 +2567,7 @@ def stand(room):
 
 def place_pickup(name, kind, room):
     top, frame = stand(room)
+    PICKUP_SPOTS.append(Vector(top))
     world_frame = T(*top) @ frame.to_3x3().to_4x4() @ Rz(random.uniform(-25, 25))
     local = pickup_mesh(kind)
     mb = MB()
@@ -2092,7 +2769,7 @@ def furnish(room):
         for k2 in range(3):
             B(mb, T(x0 + 0.8 + k2 * 0.7, cy, z), -0.25, -0.01, 1.2, 0.25, 0.01, 2.0, random.choice(["AB_Sabana", "AB_Tela"]))
     elif k == "musica":
-        piano(mb, T(cx - 1.5, cy + 0.5, z) @ Rz(20))
+        grand_piano(mb, T(cx - 1.5, cy + 0.5, z) @ Rz(20), random.Random(4000))
         rug(room, 5, 6)
         for r_ in range(2):
             for c_ in range(4):
@@ -2101,13 +2778,12 @@ def furnish(room):
                     toppled_chair(mb, p, random.uniform(0, 360))
                 else:
                     chair(mb, T(*p) @ Rz(180), "AB_MaderaOscura", "AB_TelaRoja")
+        stand_rng = random.Random(4200)
         for p in ((cx + 1.5, cy + 3.5), (cx + 0.5, cy + 4.2)):
-            mb.cyl((p[0], p[1], z), 0.15, 0.02, "AB_MetalOxidado", 8)
-            mb.beam((p[0], p[1], z), (p[0], p[1], z + 1.2), 0.02, 0.02, "AB_MetalOxidado")
-            B(mb, T(p[0], p[1], z + 1.2) @ Matrix.Rotation(math.radians(-20), 4, 'X'), -0.25, -0.01, 0, 0.25, 0.01, 0.35, "AB_MetalOxidado")
+            music_stand(mb, T(p[0], p[1], z) @ Rz(stand_rng.uniform(-20, 20)), stand_rng)
         M = wall(0.8, "NE", tall=True)
         if M:   # cello case leaning
-            mb.beam(M @ Vector((0, 0.5, 0)), M @ Vector((0, 0.1, 1.3)), 0.4, 0.25, "AB_MaderaOscura")
+            cello(mb, M, random.Random(4300))
         for _ in range(4): painting(room)
         debris(mb, room, 8)
     elif k == "bano":
@@ -2341,6 +3017,7 @@ def furnish(room):
                 continue
             if blocks_path(room.L, p[0] - 1.15, p[1] - 1.15, p[0] + 1.15, p[1] + 1.15):
                 continue   # big sheeted shapes: keep their whole footprint out of the walkways
+            ATTIC_TAKEN.setdefault(room.key, []).append((p[0], p[1], 1.15))
             r = random.random()
             if r < 0.4:
                 sheet_covered(mb, p, (random.uniform(0.8, 2.0), random.uniform(0.6, 1.0), random.uniform(0.6, 1.4)), random.uniform(0, 360))
@@ -2909,6 +3586,231 @@ def build_cells(u, conc, zc):
         kp = Vector((44.0 + n * 0.5, 17.0, -60.0))                               # its key, out of reach for now
         build(f"Llave__Celda{n + 1}", key_mesh(kp + Vector((0, 0, 0.005))), "Interactivos", kp)
 
+def lab_stain(u, p, size, rng):
+    """A dark blood stain on the floor (own random: blood_splat draws from the global one)."""
+    for _ in range(4):
+        s = size * rng.uniform(0.4, 1.0)
+        q = Vector(p) + Vector((rng.uniform(-size, size) * 0.6, rng.uniform(-size, size) * 0.6, 0.004))
+        B(u, T(*q) @ Rz(rng.uniform(0, 180)), -s, -s * 0.6, 0, s, s * 0.6, 0.002, "AB_Sangre")
+
+def experiment_lab(u, L_, rng):
+    """Proyecto Lázaro's operating room, as it was left the night it went wrong (local frame L_: x 0..6 east,
+    y -0.5..5.7 north, the doorway at x 2.5..4.0 on the north wall):
+      the surgical lamp over the table and the electrode crown at its head, cables sagging from the ceiling to
+      the generator — a tall cabinet of dials, a knife switch thrown, vacuum tubes and copper coils; the monitor
+      cart with its green trace; specimen tanks (one burst); a bench of glassware and a microscope; the tray of
+      instruments; oxygen bottles; and the board of notes with Lucía's photograph pinned in the middle."""
+    P = lambda x, y, z: L_ @ Vector((x, y, z))
+    G = L_ @ T(3.0, 2.5, 0) @ Rz(8)   # the operating table (built above)
+
+    # --- the surgical lamp, ceiling-mounted on an arm, tilted over the table
+    top = P(3.0, 2.5, 3.0)
+    u.cyl((top.x, top.y, top.z - 0.06), 0.14, 0.06, "AB_Acero", 14)
+    elbow = top - Vector((0, 0, 0.75))
+    u.beam(top, elbow, 0.06, 0.06, "AB_Acero")
+    ell(u, Matrix.Identity(4), tuple(elbow), 0.06, mat="AB_Acero")
+    head = G @ Vector((-0.2, 0.0, 1.95))
+    u.beam(elbow, head + Vector((0, 0, 0.12)), 0.05, 0.05, "AB_Acero")
+    H = T(*head) @ Ry(-14) @ Rx(6)
+    u.cyl((0, 0, -0.12), 0.45, 0.14, "AB_Acero", 22, M=H, rz=0.2)
+    for k in range(6):
+        a = k * math.pi / 3
+        u.cyl((0.26 * math.cos(a), 0.26 * math.sin(a), -0.13), 0.085, 0.02, "AB_Vidrio", 12, M=H)
+    u.cyl((0, 0, -0.13), 0.1, 0.02, "AB_Vidrio", 12, M=H)
+    u.beam(H @ Vector((0.45, 0, -0.05)), H @ Vector((0.62, 0, -0.2)), 0.03, 0.03, "AB_Acero")   # its handle
+
+    # --- the table: headrest, open leather cuffs, a drain, the electrode crown over the head end
+    B(u, G, -1.25, -0.22, 0.86, -0.98, 0.22, 0.98, "AB_Acero")
+    B(u, G, -1.22, -0.18, 0.98, -1.0, 0.18, 1.02, "AB_Cuero")
+    for x, y in ((-0.55, 0.38), (-0.55, -0.38), (0.75, 0.2), (0.75, -0.2)):
+        u.cyl((0, 0, 0), 0.055, 0.06, "AB_Cuero", 10, M=G @ T(x, y + (0.08 if y > 0 else -0.08), 0.88) @ Rz(rng.uniform(-30, 30)))
+        B(u, G, x - 0.03, y - 0.02, 0.86, x + 0.03, y + 0.02, 0.9, "AB_Hierro")
+    u.cyl((0, 0, 0), 0.06, 0.02, "AB_Negro", 10, M=G @ T(0.85, 0, 0.84))
+    crown = G @ T(-1.12, 0, 1.28)
+    pts = [crown @ Vector((0.16 * math.cos(2 * math.pi * k / 16), 0.16 * math.sin(2 * math.pi * k / 16), 0)) for k in range(17)]
+    polyline(u, pts, 0.025, 0.025, "AB_Cromo")
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        p = crown @ Vector((0.16 * math.cos(a), 0.16 * math.sin(a), 0))
+        u.beam(p, p + Vector((0, 0, -0.12)), 0.012, 0.012, "AB_Cromo")
+        ell(u, Matrix.Identity(4), tuple(p + Vector((0, 0, -0.13))), 0.02, mat="AB_Oro")
+    for sx in (-1, 1):   # its stand at the head of the table
+        u.beam(G @ Vector((-1.25, sx * 0.3, 0)), G @ Vector((-1.25, sx * 0.3, 1.5)), 0.035, 0.035, "AB_Acero")
+    u.beam(G @ Vector((-1.25, -0.3, 1.5)), G @ Vector((-1.25, 0.3, 1.5)), 0.035, 0.035, "AB_Acero")
+    u.beam(G @ Vector((-1.25, 0.0, 1.5)), crown @ Vector((0, 0, 0.02)), 0.025, 0.025, "AB_Acero")
+
+    # --- the generator: a tall cabinet against the south wall, east corner
+    C = L_ @ T(4.75, -0.45, 0)
+    B(u, C, -0.7, 0, 0, 0.7, 0.75, 2.3, "AB_MetalOxidado")
+    B(u, C, -0.66, 0.75, 0.08, 0.66, 0.77, 2.22, "AB_Hierro")
+    for k in range(7):   # hazard stripes along the base
+        B(u, C @ T(-0.6 + k * 0.2, 0.77, 0.1) @ Ry(35), -0.04, 0, -0.08, 0.04, 0.006, 0.12, "AB_TelaAmarilla")
+    for i, x in enumerate((-0.5, -0.15, 0.2, 0.55)):   # gauges
+        out_cyl(u, C, x, 0.77, 1.75, 0.13, 0.03, "AB_Cromo", 16)
+        out_cyl(u, C, x, 0.8, 1.75, 0.11, 0.004, "AB_Blanco", 16)
+        a = math.radians(rng.uniform(-70, 70))
+        u.beam(C @ Vector((x, 0.806, 1.75)), C @ Vector((x + 0.09 * math.sin(a), 0.806, 1.75 + 0.09 * math.cos(a))), 0.008, 0.004, "AB_Negro")
+    for r in range(3):   # rows of knobs and red lamps
+        for k in range(6):
+            x = -0.5 + k * 0.2
+            if (r + k) % 3 == 0:
+                out_cyl(u, C, x, 0.77, 1.2 - r * 0.22, 0.03, 0.03, "AB_Led", 10)
+            else:
+                out_cyl(u, C, x, 0.77, 1.2 - r * 0.22, 0.035, 0.05, "AB_Negro", 10)
+    K = C @ T(0.0, 0.77, 0.45)   # the knife switch, thrown
+    B(u, K, -0.3, 0, -0.2, 0.3, 0.04, 0.2, "AB_Negro")
+    for x in (-0.15, 0.0, 0.15):
+        B(u, K, x - 0.015, 0.04, 0.05, x + 0.015, 0.09, 0.12, "AB_Oro")
+        u.beam(K @ Vector((x, 0.07, -0.1)), K @ Vector((x, 0.32, 0.12)), 0.02, 0.012, "AB_Oro")
+    u.beam(K @ Vector((-0.17, 0.32, 0.12)), K @ Vector((0.17, 0.32, 0.12)), 0.03, 0.03, "AB_Negro")
+    for k in range(5):   # vacuum tubes on top, some still glowing
+        x = -0.52 + k * 0.26
+        u.cyl((x, 0.37, 2.3), 0.06, 0.04, "AB_Negro", 10, M=C)
+        u.cyl((x, 0.37, 2.34), 0.045, 0.22, "AB_Vidrio", 10, M=C)
+        ell(u, C, (x, 0.37, 2.56), 0.045, mat="AB_Vidrio")
+        if k % 2 == 0:
+            u.cyl((x, 0.37, 2.36), 0.015, 0.12, "AB_Led", 6, M=C)
+    for sx in (-1, 1):   # copper coils at the sides
+        Q = C @ T(sx * 0.95, 0.4, 0)
+        u.cyl((0, 0, 0), 0.22, 0.12, "AB_Hierro", 14, M=Q)
+        u.cyl((0, 0, 0.12), 0.12, 1.2, "AB_Negro", 12, M=Q)
+        for k in range(22):
+            u.cyl((0, 0, 0.18 + k * 0.05), 0.15, 0.03, "AB_Oro", 14, M=Q)
+        ell(u, Q, (0, 0, 1.45), 0.13, 1, 1, 0.7, "AB_Cromo")
+
+    # --- cables: from the generator up to the ceiling, along it, and down to the crown
+    for k in range(4):
+        a = C @ Vector((-0.5 + k * 0.33, 0.3, 2.3))
+        b = Vector((a.x, a.y, ZU + 2.92))
+        mid = (b + crown @ Vector((0, 0, 0.3))) / 2
+        c = Vector((mid.x + rng.uniform(-0.3, 0.3), mid.y + rng.uniform(-0.3, 0.3), ZU + 2.9 - rng.uniform(0.3, 0.7)))
+        d = crown @ Vector((0.16 * math.cos(k * 1.6), 0.16 * math.sin(k * 1.6), 0.05))
+        polyline(u, [Vector(p) for p in catmull([tuple(a), tuple(b), tuple(c), tuple(d)], 6)], 0.03, 0.03, "AB_Negro")
+    for k in range(3):   # and thick ones snaking over the floor to the table
+        a = C @ Vector((-0.7 + k * 0.1, 0.8, 0.05))
+        e = G @ Vector((-0.8 + k * 0.3, -0.4, 0.02))
+        e.z = ZU + 0.03
+        m1 = Vector(((a.x + e.x) / 2 + rng.uniform(-0.6, 0.6), (a.y + e.y) / 2 + rng.uniform(-0.4, 0.4), ZU + 0.03))
+        polyline(u, [Vector(p) for p in catmull([tuple(a), tuple(m1), tuple(e)], 8)], 0.05, 0.045, "AB_Negro")
+
+    # --- the monitor cart beside the head of the table: a CRT with its green trace, a box of dials
+    Mc = L_ @ T(1.55, 3.25, 0) @ Rz(160)   # its screen towards whoever comes in
+    table(u, Mc, 0.6, 0.45, 0.8, "AB_Acero")
+    B(u, Mc, -0.25, 0.05, 0.8, 0.25, 0.42, 1.2, "AB_Hierro")
+    B(u, Mc, -0.2, 0.0, 0.86, 0.2, 0.05, 1.14, "AB_Negro")
+    B(u, Mc, -0.17, -0.004, 0.89, 0.17, 0.0, 1.11, "AB_Pantalla")
+    pts = [Mc @ Vector((-0.15 + i * 0.01, -0.006, 1.0 + (0.08 if i % 10 == 5 else -0.03 if i % 10 == 6 else 0.0))) for i in range(31)]
+    polyline(u, pts, 0.004, 0.003, "AB_Led")
+    for k in range(4):
+        out_cyl(u, Mc @ Rz(180), -0.15 + k * 0.1, 0.0, 0.84, 0.018, 0.02, "AB_Negro", 8)
+    u.beam(Mc @ Vector((0.2, 0.3, 0.9)), G @ Vector((-0.9, 0.1, 0.95)), 0.012, 0.012, "AB_Negro")
+    u.beam(Mc @ Vector((0.1, 0.3, 0.9)), G @ Vector((-0.6, -0.1, 0.95)), 0.012, 0.012, "AB_Rojo")
+
+    # --- specimen tanks along the east wall: green fluid, something curled up inside; one burst
+    for i, y in enumerate((1.9, 2.75, 3.6)):
+        S_ = L_ @ T(5.55, y, 0)
+        u.cyl((0, 0, 0), 0.34, 0.25, "AB_Hierro", 16, M=S_)
+        for k in range(4):
+            a = k * math.pi / 2 + 0.4
+            u.beam(S_ @ Vector((0.32 * math.cos(a), 0.32 * math.sin(a), 0.25)), S_ @ Vector((0.32 * math.cos(a), 0.32 * math.sin(a), 1.85)), 0.025, 0.025, "AB_Hierro")
+        if i == 1:   # burst: jagged glass on its base, the fluid on the floor
+            for k in range(9):
+                a = 2 * math.pi * k / 9
+                h = rng.uniform(0.1, 0.6)
+                B(u, S_ @ Rz(math.degrees(a)) @ T(0.29, 0, 0.25), -0.005, -0.1, 0, 0.005, 0.1, h, "AB_Vidrio")
+            B(u, S_ @ Rz(20), -0.9, -0.5, 0.003, 0.4, 0.5, 0.006, "AB_VidrioVerde")
+            for k in range(14):
+                q = S_ @ Vector((rng.uniform(-1.3, 0.2), rng.uniform(-0.8, 0.8), 0.006))
+                B(u, T(*q) @ Rz(rng.uniform(0, 180)), -0.05, -0.03, 0, 0.05, 0.03, 0.006, "AB_Vidrio")
+            u.cyl((0, 0, 1.85), 0.34, 0.2, "AB_Hierro", 16, M=S_)
+            continue
+        u.cyl((0, 0, 0.25), 0.3, 1.6, "AB_VidrioVerde", 18, M=S_)
+        u.cyl((0, 0, 1.85), 0.34, 0.2, "AB_Hierro", 16, M=S_)
+        for k in range(3):
+            a = S_ @ Vector((0.1 * k - 0.1, 0, 2.05))
+            u.beam(a, Vector((a.x, a.y, ZU + 2.95)), 0.02, 0.02, "AB_Negro")
+        # the thing inside, curled
+        ell(u, S_, (0, 0, 0.95), 0.16, 0.9, 0.8, 1.3, "AB_Hueso")
+        ell(u, S_, (0.03, -0.04, 1.25), 0.09, 1, 1, 1.1, "AB_Hueso")
+        for k in range(4):
+            a = rng.uniform(0, 2 * math.pi)
+            u.beam(S_ @ Vector((0, 0, 0.95)), S_ @ Vector((0.22 * math.cos(a), 0.22 * math.sin(a), 0.8 + rng.uniform(-0.3, 0.3))), 0.03, 0.03, "AB_Hueso")
+        B(u, S_, -0.12, -0.31, 1.3, 0.12, -0.305, 1.45, "AB_PapelViejo")   # its label
+
+    # --- the bench along the north wall, west of the door: glassware and a microscope
+    Bn = L_ @ T(1.2, 5.7, 0) @ Rz(180)
+    table(u, Bn, 2.0, 0.65, 0.9, "AB_Acero")
+    B(u, Bn, -1.0, 0.0, 0.9, 1.0, 0.03, 1.5, "AB_Esmalte")   # splash board
+    m = Bn @ T(-0.6, 0.3, 0.9)   # microscope
+    B(u, m, -0.09, -0.12, 0, 0.09, 0.12, 0.03, "AB_Negro")
+    u.beam(m @ Vector((0, 0.08, 0.03)), m @ Vector((0, 0.06, 0.3)), 0.04, 0.05, "AB_Negro")
+    u.beam(m @ Vector((0, 0.06, 0.3)), m @ Vector((0, -0.06, 0.38)), 0.035, 0.035, "AB_Negro")
+    u.cyl((0, 0, 0.1), 0.02, 0.16, "AB_Cromo", 8, M=m @ T(0, -0.04, 0) @ Rx(-20))
+    B(u, m, -0.06, -0.08, 0.12, 0.06, 0.02, 0.13, "AB_Cromo")
+    for k in range(rng.randint(7, 10)):   # flasks and beakers, some with green or red left in them
+        x, y = rng.uniform(-0.3, 0.9), rng.uniform(0.15, 0.5)
+        f = Bn @ T(x, y, 0.9)
+        kind = rng.random()
+        if kind < 0.4:
+            u.cyl((0, 0, 0), 0.07, 0.12, "AB_Vidrio", 12, M=f, rz=0.02)
+            u.cyl((0, 0, 0.12), 0.02, 0.07, "AB_Vidrio", 8, M=f)
+            u.cyl((0, 0, 0.002), 0.06, 0.04, rng.choice(["AB_VidrioVerde", "AB_Sangre"]), 12, M=f, rz=0.045)
+        elif kind < 0.75:
+            u.cyl((0, 0, 0), 0.04, rng.uniform(0.1, 0.16), "AB_Vidrio", 10, M=f)
+        else:
+            u.cyl((0, 0, 0), 0.045, 0.2, "AB_VidrioVerde", 10, M=f)
+    R_ = Bn @ T(0.6, 0.45, 0.9)   # test-tube rack
+    B(u, R_, -0.15, -0.04, 0.0, 0.15, 0.04, 0.02, "AB_Madera")
+    B(u, R_, -0.15, -0.04, 0.09, 0.15, 0.04, 0.11, "AB_Madera")
+    for k in range(6):
+        u.cyl((-0.125 + k * 0.05, 0, 0.02), 0.012, 0.14, rng.choice(["AB_Vidrio", "AB_Sangre", "AB_VidrioVerde"]), 6, M=R_)
+    B(u, Bn @ T(0.2, 0.2, 0.9) @ Rz(rng.uniform(-20, 20)), -0.11, -0.15, 0, 0.11, 0.15, 0.02, "AB_Cuero")   # the journal
+    u.cyl((0, 0, 0), 0.09, 0.12, "AB_Acero", 14, M=Bn @ T(-0.25, 0.2, 0.9))   # centrifuge
+    u.cyl((0, 0, 0.12), 0.09, 0.02, "AB_Negro", 14, M=Bn @ T(-0.25, 0.2, 0.9))
+
+    # --- the instrument tray on its stand by the table: scalpels, a bone saw, forceps, syringes
+    Tr = L_ @ T(4.3, 3.4, 0) @ Rz(rng.uniform(0, 30))
+    u.cyl((0, 0, 0), 0.2, 0.03, "AB_Acero", 12, M=Tr)
+    u.cyl((0, 0, 0.03), 0.015, 0.85, "AB_Acero", 8, M=Tr)
+    B(u, Tr, -0.3, -0.2, 0.88, 0.3, 0.2, 0.9, "AB_Acero")
+    B(u, Tr, -0.3, -0.2, 0.9, 0.3, -0.19, 0.93, "AB_Acero"); B(u, Tr, -0.3, 0.19, 0.9, 0.3, 0.2, 0.93, "AB_Acero")
+    for k in range(4):
+        B(u, Tr @ T(-0.2 + k * 0.07, 0, 0.902) @ Rz(rng.uniform(-8, 8)), -0.006, -0.14, 0, 0.006, 0.14, 0.006, "AB_Cromo")
+    saw = Tr @ T(0.15, 0.0, 0.905) @ Rz(80)
+    B(u, saw, -0.15, -0.002, 0, 0.12, 0.002, 0.06, "AB_Cromo")
+    B(u, saw, -0.25, -0.012, 0, -0.15, 0.012, 0.03, "AB_Negro")
+    for k in range(2):
+        s = Tr @ T(-0.18 + k * 0.08, 0.13, 0.905) @ Rz(90)
+        u.cyl((0, 0, 0), 0.012, 0.1, "AB_Vidrio", 8, M=s @ Ry(90))
+        u.beam(s @ Vector((0.1, 0, 0.012)), s @ Vector((0.16, 0, 0.012)), 0.002, 0.002, "AB_Cromo")
+    B(u, Tr, -0.25, -0.15, 0.9, 0.0, 0.05, 0.902, "AB_Sangre")
+
+    # --- oxygen bottles chained in the north-east corner
+    for k in range(2):
+        u.cyl((0, 0, 0), 0.11, 1.35, rng.choice(["AB_TelaVerde", "AB_MetalOxidado"]), 14, M=L_ @ T(5.55 - k * 0.27, 5.4, 0))
+        ell(u, L_ @ T(5.55 - k * 0.27, 5.4, 0), (0, 0, 1.35), 0.11, 1, 1, 0.6, "AB_MetalOxidado")
+        u.cyl((0, 0, 1.4), 0.025, 0.1, "AB_Cromo", 8, M=L_ @ T(5.55 - k * 0.27, 5.4, 0))
+    u.beam(P(5.15, 5.55, 1.0), P(5.75, 5.55, 1.0), 0.02, 0.02, "AB_Acero")
+
+    # --- the board on the west wall: notes, diagrams, and Lucía's photograph, joined by red thread
+    W_ = L_ @ T(0.05, 3.6, 0) @ Rz(-90)
+    B(u, W_, -0.8, 0.0, 1.2, 0.8, 0.03, 2.2, "AB_Carton")
+    B(u, W_, -0.84, -0.01, 1.16, 0.84, 0.035, 1.2, "AB_MaderaOscura")
+    B(u, W_, -0.84, -0.01, 2.2, 0.84, 0.035, 2.24, "AB_MaderaOscura")
+    notes = [(-0.6, 1.95), (-0.25, 2.05), (0.4, 2.0), (0.62, 1.6), (-0.55, 1.45), (0.3, 1.35), (-0.15, 1.35)]
+    for x, z in notes:
+        P_ = W_ @ T(x, 0.035, z) @ Ry(rng.uniform(-8, 8))
+        B(u, P_, -0.1, 0, -0.13, 0.1, 0.004, 0.13, "AB_PapelViejo")
+        u.cyl((0, 0, 0), 0.01, 0.01, "AB_Rojo", 6, M=W_ @ T(x, 0.04, z + 0.1) @ Rx(-90))
+    B(u, W_, -0.08, 0.035, 1.56, 0.18, 0.04, 1.88, "AB_Blanco")   # her photograph, in the middle of it all
+    u.photo([(0.16, 0.042, 1.58), (-0.06, 0.042, 1.58), (-0.06, 0.042, 1.86), (0.16, 0.042, 1.86)], "AB_FotoLucia", M=W_)
+    for x, z in notes:
+        u.beam(W_ @ Vector((0.05, 0.045, 1.72)), W_ @ Vector((x, 0.045, z + 0.1)), 0.005, 0.003, "AB_Rojo")
+    # the drain under the table and blood dragged towards it
+    lab_stain(u, G @ Vector((0.2, 0.0, 0.0)), 0.5, rng)
+    lab_stain(u, P(4.6, 1.3, 0), 0.3, rng)
+    lab_stain(u, P(5.0, 2.7, 0), 0.35, rng)
+
 def build_mausoleum():
     """The family mausoleum: iron door, a stone altar with an empty niche (EasterEgg_Punto marks where the
     easter egg goes) and a U-shaped stair down to Julián's secret: a corridor, the hall, the experiment room
@@ -3047,9 +3949,7 @@ def build_mausoleum():
     B(u, L_, 2.05, -0.49, 0.65, 3.55, -0.485, 1.55, "AB_Sabana")
     for k in range(7):
         B(u, L_, 2.15 + k * 0.2, -0.485, 0.75 + (k % 2) * 0.1, 2.2 + k * 0.2, -0.48, 1.45, "AB_Sangre")
-    lamp = L_ @ Vector((3.0, 2.5, 3.0))
-    u.beam(lamp, lamp - Vector((0, 0, 0.6)), 0.01, 0.01, "AB_Negro")                          # its lamp, hanging still
-    u.cyl((lamp.x, lamp.y, lamp.z - 0.9), 0.3, 0.3, "AB_Acero", 14, rz=0.05)
+    experiment_lab(u, L_, random.Random(7100))   # its machines and instruments (own random: the rest stays put)
     # the cell: the bars torn apart from inside, and Julián
     cy = 15.5
     for k in range(19):
@@ -3114,6 +4014,10 @@ for key in ROOMS:
     furnish(room_)
     place_story_and_resources(room_)   # before fill() so they get wall space
     fill(room_)
+    if room_.kind == "atico":
+        attic_extras(room_)        # own random: the rest of the house stays as it was
+    elif room_.kind == "musica":
+        music_extras(room_)
     if room_.kind != "escalera":
         spawn_points(room_)
     rooms[key] = room_
