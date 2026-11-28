@@ -115,3 +115,6 @@ InitTestScene*.unity*
 
 # Voces provisionales de Lucía hechas con la voz de Windows (sin licencia clara para un juego): solo locales, nunca al repo ni al juego
 Tools/Audio/Voces_TTS_provisionales/
+
+# Descargas originales de Mixamo (54 MB cada una; el juego usa las versiones de Assets/Models/Protagonista)
+Tools/Mixamo_originales/

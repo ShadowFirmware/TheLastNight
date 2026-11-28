@@ -9,23 +9,42 @@ namespace TheLastNight
     /// player exactly as in single player; this networked stand-in follows it (its owner copies the local
     /// player's position and heading every frame, NetworkTransform sends them, owner-authoritative) and is
     /// hidden on its owner's screen. One per connected player: it is NGO's player prefab, built by
-    /// Editor/MultiplayerBuilder into Resources/Red/Avatar.
+    /// Editor/MultiplayerBuilder into Resources/Red/Avatar (the Mixamo protagonist).
+    /// Animation: the speed comes from how fast the body moves on each screen (nothing extra is sent); only
+    /// crouching is shared, written by the owner.
     /// </summary>
     public class NetAvatar : NetworkBehaviour
     {
         /// <summary>Everyone in the room, in join order.</summary>
         public static readonly List<NetAvatar> All = new List<NetAvatar>();
 
-        [Tooltip("The lamp other players see in its hand")]
+        [Tooltip("The lamp other players see")]
         public Light lamp;
+        [Tooltip("The flashlight in the right hand (the beam follows it)")]
+        public Transform lampHolder;
+        public Animator animator;
+        [Tooltip("The player's speeds (FirstPersonController), to read speed as walk / run")]
+        public float walkSpeed = 2.2f, runSpeed = 4.5f, crouchSpeed = 1.1f;
+
+        readonly NetworkVariable<bool> crouching = new NetworkVariable<bool>(false,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        static readonly int SpeedId = Animator.StringToHash("Speed");
+        static readonly int CrouchId = Animator.StringToHash("Crouch");
 
         Renderer[] renderers;
+        Vector3 lastPosition;
+        float speed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => All.Clear();
 
         /// <summary>1 for the host, then 2, 3, 4 in the order people joined.</summary>
         public int Number => All.IndexOf(this) + 1;
+
+        /// <summary>The walking speed this body shows (m/s), as seen on this screen.</summary>
+        public float ShownSpeed => speed;
+        public bool Crouching => crouching.Value;
 
         public override void OnNetworkSpawn()
         {
@@ -37,6 +56,9 @@ namespace TheLastNight
                 r.enabled = !mine;
             if (lamp != null)
                 lamp.enabled = !mine;
+            if (animator != null)
+                animator.enabled = !mine;  // nobody here looks at it
+            lastPosition = transform.position;
             name = $"Avatar_{OwnerClientId}";
             Debug.Log($"[Red] jugador {OwnerClientId} en la sala{(mine ? " (este equipo)" : "")}: {All.Count} en total");
         }
@@ -49,12 +71,36 @@ namespace TheLastNight
 
         void LateUpdate()
         {
-            if (!IsSpawned || !IsOwner)
+            if (!IsSpawned)
                 return;
-            var me = Players.LocalTransform;
-            if (me == null)
+            if (IsOwner)
+            {
+                var me = Players.LocalController;
+                if (me == null)
+                    return;
+                transform.SetPositionAndRotation(me.transform.position, Quaternion.Euler(0f, me.transform.eulerAngles.y, 0f));
+                bool crouch = me.IsCrouching;
+                if (crouching.Value != crouch)
+                    crouching.Value = crouch;
                 return;
-            transform.SetPositionAndRotation(me.position, Quaternion.Euler(0f, me.eulerAngles.y, 0f));
+            }
+
+            // someone else's body: animate it from how it moves here
+            Vector3 delta = transform.position - lastPosition;
+            lastPosition = transform.position;
+            delta.y = 0f;
+            float now = Time.deltaTime > 0f ? delta.magnitude / Time.deltaTime : 0f;
+            if (now > runSpeed * 3f)   // a teleport, not a step
+                now = 0f;
+            speed = Mathf.Lerp(speed, Mathf.Min(now, runSpeed), 1f - Mathf.Exp(-10f * Time.deltaTime));
+            if (animator != null)
+            {
+                animator.SetFloat(SpeedId, speed < 0.15f ? 0f : speed);
+                animator.SetBool(CrouchId, crouching.Value);
+            }
+            if (lamp != null && lampHolder != null)   // the beam leaves the hand, straight ahead
+                lamp.transform.SetPositionAndRotation(lampHolder.position + transform.forward * 0.1f,
+                    Quaternion.LookRotation(transform.forward * 0.98f - Vector3.up * 0.18f));
         }
     }
 }

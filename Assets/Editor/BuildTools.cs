@@ -23,8 +23,12 @@ namespace TheLastNight.EditorTools
         const string Icon = "Assets/Art/Icono.png";
         public const string Company = "AXOLOTL";
         public const string Version = "1.1.0";
-        const string Voices = "Assets/Resources/Voces";
-        const string VoicesAside = "Builds/_VocesFueraDeLaDemo";   // outside Assets (Unity ignores it) and not Temp (wiped on exit)
+        /// <summary>
+        /// Resources folders the demo leaves out (everything in Resources goes into a build): Lucía's voice, and the
+        /// co-op mode's player body (the demo has no multiplayer).
+        /// </summary>
+        static readonly string[] NotInDemo = { "Assets/Resources/Voces", "Assets/Resources/Red" };
+        const string Aside = "Builds/_FueraDeLaDemo";   // outside Assets (Unity ignores it) and not Temp (wiped on exit)
 
         [MenuItem("TheLastNight/Compilar para Windows")]
         public static void BuildWindows() => Build(false);
@@ -49,16 +53,21 @@ namespace TheLastNight.EditorTools
                 .Concat(EditorBuildSettings.scenes.Where(s => s.path != Scene).Select(s => new EditorBuildSettingsScene(s.path, false)))
                 .ToArray();
 
-            // the demo ships without Lucía's voice: everything in Resources goes into a build, so her folder is
-            // moved out of Assets for the demo build and always put back afterwards
-            bool voicesOut = demo && Directory.Exists(Voices);
-            if (voicesOut)
+            // what the demo must not carry is moved out of Assets for its build and always put back afterwards
+            var moved = new System.Collections.Generic.List<(string from, string to)>();
+            if (demo)
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(VoicesAside));
-                if (Directory.Exists(VoicesAside)) Directory.Delete(VoicesAside, true);
-                Directory.Move(Voices, VoicesAside);
-                File.Move(Voices + ".meta", VoicesAside + ".meta");
-                AssetDatabase.Refresh();
+                foreach (var folder in NotInDemo.Where(Directory.Exists))
+                {
+                    string to = Path.Combine(Aside, Path.GetFileName(folder));
+                    Directory.CreateDirectory(Aside);
+                    if (Directory.Exists(to)) Directory.Delete(to, true);
+                    if (File.Exists(to + ".meta")) File.Delete(to + ".meta");
+                    Directory.Move(folder, to);
+                    File.Move(folder + ".meta", to + ".meta");
+                    moved.Add((folder, to));
+                }
+                if (moved.Count > 0) AssetDatabase.Refresh();
             }
             BuildReport report;
             try
@@ -74,12 +83,12 @@ namespace TheLastNight.EditorTools
             }
             finally
             {
-                if (voicesOut)
+                foreach (var (from, to) in moved)
                 {
-                    Directory.Move(VoicesAside, Voices);
-                    File.Move(VoicesAside + ".meta", Voices + ".meta");
-                    AssetDatabase.Refresh();
+                    Directory.Move(to, from);
+                    File.Move(to + ".meta", from + ".meta");
                 }
+                if (moved.Count > 0) AssetDatabase.Refresh();
             }
             PlayerSettings.productName = "The Last Night";   // the editor stays the full game
             var s = report.summary;

@@ -86,7 +86,25 @@ namespace TheLastNight
             Check(own != null && own.GetComponentsInChildren<Renderer>().All(r => !r.enabled), "tu propio cuerpo no te tapa la vista");
             Check(other != null && other.GetComponentsInChildren<Renderer>().Any(r => r.enabled), "el cuerpo del otro se ve");
             yield return Shot(host ? "red_anfitrion" : "red_invitado");
-            yield return new WaitForSeconds(host ? 6f : 1f);   // the host stays until the guest has looked
+
+            // the guest walks across in front of the host: the host must see it walking, not sliding
+            if (host)
+            {
+                yield return new WaitForSeconds(2.5f);
+                Check(other != null && other.ShownSpeed > 1.2f, $"el otro jugador camina con su animación ({(other != null ? other.ShownSpeed : 0f):0.0} m/s)");
+                yield return Shot("red_anfitrion_caminando");
+                yield return new WaitForSeconds(4f);   // the host stays until the guest is done
+            }
+            else
+            {
+                yield return new WaitForSeconds(0.5f);
+                Vector3 from = b + Vector3.left * 2.5f;
+                for (float w = 0f; w < 4f; w += Time.deltaTime)
+                {
+                    me.Teleport(from + Vector3.right * Mathf.PingPong(w * 2.2f, 5f), w * 2.2f % 10f < 5f ? 90f : 270f, 0f);
+                    yield return null;
+                }
+            }
             Finish();
         }
 
