@@ -141,7 +141,8 @@ namespace TheLastNight
             if (host)
             {
                 yield return new WaitForSeconds(2.5f);
-                Check(other != null && other.ShownSpeed > 1.2f, $"el otro jugador camina con su animación ({(other != null ? other.ShownSpeed : 0f):0.0} m/s)");
+                Check(other != null && other.ShownSpeed > 1.2f && other.animator.GetFloat("Speed") > 1.2f && other.animator.cullingMode == AnimatorCullingMode.AlwaysAnimate,
+                    $"el otro jugador camina con su animación ({(other != null ? other.ShownSpeed : 0f):0.0} m/s)");
                 yield return Shot("red_anfitrion_caminando");
                 yield return new WaitForSeconds(4f);   // the host stays until the guest is done
             }
@@ -149,9 +150,13 @@ namespace TheLastNight
             {
                 yield return new WaitForSeconds(0.5f);
                 Vector3 from = b + Vector3.left * 2.5f;
+                me.Teleport(from, 90f, 0f);
+                var body = me.GetComponent<CharacterController>();   // a real walk, like a player's: back and forth
                 for (float w = 0f; w < 4f; w += Time.deltaTime)
                 {
-                    me.Teleport(from + Vector3.right * Mathf.PingPong(w * 2.2f, 5f), w * 2.2f % 10f < 5f ? 90f : 270f, 0f);
+                    float side = w * 2.2f % 10f < 5f ? 1f : -1f;
+                    me.transform.rotation = Quaternion.Euler(0f, side > 0f ? 90f : 270f, 0f);
+                    body.Move(Vector3.right * side * 2.2f * Time.deltaTime + Vector3.down * 0.05f);
                     yield return null;
                 }
             }

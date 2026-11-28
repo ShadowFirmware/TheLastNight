@@ -34,6 +34,9 @@ namespace TheLastNight
         readonly NetworkVariable<Vector3> catchPoint = Owned(Vector3.zero);
         readonly NetworkVariable<Vector3> eyeForward = Owned(Vector3.forward);
         readonly NetworkVariable<float> eyeHeight = Owned(1.6f);
+        /// <summary>How fast its player really walks (m/s, from their CharacterController): drives the legs.</summary>
+        readonly NetworkVariable<float> moveSpeed = Owned(0f);
+        CharacterController ownerBody;
         readonly NetworkVariable<Unity.Collections.FixedString64Bytes> playerName = Owned(new Unity.Collections.FixedString64Bytes());
 
         /// <summary>The name its player chose, or "Jugador N".</summary>
@@ -103,6 +106,8 @@ namespace TheLastNight
                 lamp.enabled = !mine;
             if (animator != null)
                 animator.enabled = !mine;  // nobody here looks at it
+            if (animator != null && !mine)   // the Mixamo model's bounds are off (its scale): culling froze the legs while it slid
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             if (mine)
                 playerName.Value = new Unity.Collections.FixedString64Bytes(Settings.CleanName(Settings.PlayerName).Trim());
             lastPosition = transform.position;
@@ -137,6 +142,16 @@ namespace TheLastNight
                 float eh = me.EyePosition.y - me.transform.position.y;
                 if (Mathf.Abs(eyeHeight.Value - eh) > 0.05f)
                     eyeHeight.Value = eh;
+                if (ownerBody == null)
+                    ownerBody = me.GetComponent<CharacterController>();
+                float v = 0f;
+                if (ownerBody != null && ownerBody.enabled)
+                {
+                    var vel = ownerBody.velocity;
+                    v = new Vector2(vel.x, vel.z).magnitude;
+                }
+                if (Mathf.Abs(moveSpeed.Value - v) > 0.15f || (v == 0f && moveSpeed.Value != 0f))
+                    moveSpeed.Value = Mathf.Round(v * 10f) / 10f;
                 return;
             }
 
@@ -158,6 +173,7 @@ namespace TheLastNight
             float now = Time.deltaTime > 0f ? delta.magnitude / Time.deltaTime : 0f;
             if (now > runSpeed * 3f)   // a teleport, not a step
                 now = 0f;
+            now = Mathf.Max(now * 0.5f, moveSpeed.Value);   // what its player reports first; the movement seen here backs it up
             speed = Mathf.Lerp(speed, Mathf.Min(now, runSpeed), 1f - Mathf.Exp(-10f * Time.deltaTime));
             if (animator != null)
             {
