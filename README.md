@@ -1,6 +1,6 @@
 # THE LAST NIGHT — La mansión Albarrán
 
-Juego de terror en primera persona para Windows, hecho en Unity por **AXOLOTL**.
+Juego de terror en primera persona para Windows, hecho en Unity por **AXOLOTL**. Versión actual: **1.2.0** (juego completo y demo).
 
 Hace veinte años que Tomás no pisa la mansión de su familia. Tenía doce cuando lo enviaron a un internado, la misma semana en que enterraron a su hermana Lucía. Esta mañana llegó una carta sin remitente, con letra de niña: *«Tomi, ven a casa. Te estoy esperando.»*
 
@@ -16,14 +16,15 @@ Esta noche Tomás vuelve a la mansión Albarrán: tiene que descubrir qué le pa
 2. [Requisitos](#requisitos)
 3. [Funcionalidades](#funcionalidades)
 4. [Idiomas](#idiomas)
-4b. [Multijugador (en desarrollo)](#multijugador-en-desarrollo)
-5. [Juego completo y demo](#juego-completo-y-demo)
-6. [Abrir el proyecto en Unity](#abrir-el-proyecto-en-unity)
-7. [Compilar](#compilar)
-8. [Pruebas automáticas](#pruebas-automáticas)
-9. [Cómo está hecho el contenido](#cómo-está-hecho-el-contenido)
-10. [Estructura del repositorio](#estructura-del-repositorio)
-11. [Créditos y licencias](#créditos-y-licencias)
+5. [Multijugador](#multijugador)
+6. [Juego completo y demo](#juego-completo-y-demo)
+7. [Abrir el proyecto en Unity](#abrir-el-proyecto-en-unity)
+8. [Compilar](#compilar)
+9. [Pruebas automáticas](#pruebas-automáticas)
+10. [Cómo está hecho el contenido](#cómo-está-hecho-el-contenido)
+11. [Componentes de Unity](#componentes-de-unity)
+12. [Estructura del repositorio](#estructura-del-repositorio)
+13. [Créditos y licencias](#créditos-y-licencias)
 
 ---
 
@@ -50,10 +51,12 @@ Todas las teclas, salvo `Esc` y la rueda del ratón, se pueden cambiar en **Opci
 | Usar el objeto elegido del inventario | `F` |
 | Mirar la foto de Lucía | `Q` |
 | Elegir espacio del inventario | `1` – `4` o rueda del ratón |
+| Hablar (multijugador, modo «pulsar para hablar») | `V` |
 | Pausa / volver | `Esc` |
 
 ### Objetivo
 
+- Los objetos cambian de lugar **en cada partida nueva** (Continuar los deja donde estaban).
 - Busca los **recuerdos de Lucía** (brillan en **azul**). Cada uno cuenta parte de la historia… y despierta más a la criatura.
 - Las **llaves** (**amarillo**) abren zonas nuevas de la casa.
 - Los **documentos** (**naranja**) revelan la verdad completa.
@@ -88,6 +91,8 @@ Idioma: español. Plataforma: solo Windows.
 - 54 puertas que se abren alejándose de quien las empuja; algunas con llave (despacho, sótano, cuarto del niño, ático, reja de salida).
 - 25 escondites (roperos y debajo de camas) desde los que se puede mirar alrededor.
 - Sala de cámaras de seguridad (CCTV) en el sótano con monitores en vivo de otras partes de la casa.
+- Salón de música (piano de cola, violonchelo, arpa, gramófono, violín), ático lleno de muebles y objetos, y el laboratorio del experimento (generador, tanques, lámpara quirúrgica, instrumentos y tablero).
+- **Objetos al azar** (`Core/ItemShuffle`): en cada partida nueva los recuerdos, documentos y recursos se reparten por toda la casa, incluidos ático, sótano y cripta (la nota de Julián se queda con el esqueleto). La semilla va en la partida guardada; en el demo solo se mezclan entre la planta baja y el primer piso.
 - Iluminación de focos que fallan y parpadean, niebla y post-procesado (grano, aberración cromática, viñeteado).
 
 ### La criatura
@@ -111,6 +116,7 @@ Idioma: español. Plataforma: solo Windows.
 ### Inventario y recursos
 - Cuatro espacios. **Medicamento** (+30 de cordura), **vela** (llama en la mano: recupera poco a poco y reduce las pérdidas, también escondido) y **foto de Lucía** (+15 mientras la miras).
 - **Caja musical**: recupera cordura mientras suena, pero la canción atrae a la criatura.
+- **Piano** del salón de música: toca la canción de cuna desafinada; calma un poco, pero se oye en toda la casa y la criatura viene.
 
 ### Historia y finales
 - 6 recuerdos y 8 documentos con texto e ilustración propia (todos los textos están en `Assets/Resources/Historia.json`).
@@ -125,7 +131,8 @@ Idioma: español. Plataforma: solo Windows.
 
 ### Partida, menús y accesibilidad
 - Guardado automático en cada avance (llave, recuerdo, documento, puerta abierta, inventario); **Continuar** retoma la partida.
-- Menú principal sobre el jardín, pausa, opciones, controles reasignables, «Cómo jugar» y créditos.
+- Menú principal sobre el jardín (con la canción de cuna lenta y lejana de fondo y un clic suave en cada opción), pausa, opciones, controles reasignables, «Cómo jugar» y créditos.
+- Pantalla completa, ventana sin bordes o ventana (**Opciones → Pantalla**).
 - Aviso de audífonos y advertencia de contenido al abrir el juego.
 - **Cuatro idiomas**: español, inglés, portugués (Brasil) y francés (ver [Idiomas](#idiomas)).
 
@@ -151,9 +158,9 @@ No se traducen: las ilustraciones de los documentos (el periódico y las cartas 
 
 ---
 
-## Multijugador (en desarrollo)
+## Multijugador
 
-Modo **cooperativo de 2 a 4 jugadores**, aparte del modo de un jugador (que no cambia): botón **Multijugador** en el menú principal, solo en el juego completo. Se trabaja en la rama `multijugador`; el plan completo está en el documento del equipo.
+Modo **cooperativo de 2 a 4 jugadores**, aparte del modo de un jugador (que no cambia): botón **Multijugador** en el menú principal, solo en el juego completo. Está terminado: se hizo en la rama `multijugador` y el plan completo está en el documento del equipo.
 
 - **Fase 0 (lista):** registro de jugadores (`Players`), `Session` (en red, leer y pausar no detienen el mundo), un solo punto de interacción y la criatura elige objetivo entre los jugadores.
 - **Fase 1 (lista):** el anfitrión crea una sala y comparte un código de 6 letras (Unity Relay con *Multiplayer Services*); los demás lo escriben en «Unirse con código». Cada jugador sigue usando su personaje de siempre y los demás lo ven como un avatar en red (`Resources/Red/Avatar`, hecho por `Editor/MultiplayerBuilder`). En esta fase la criatura no aparece y no se toca la partida guardada de un jugador.
@@ -161,9 +168,17 @@ Modo **cooperativo de 2 a 4 jugadores**, aparte del modo de un jugador (que no c
 - **Fase 2 (lista):** la casa es una sola para todo el grupo (`Net/HouseSync`): puertas, llaves, recuerdos, documentos, recursos y caja musical. Quien usa algo le pide al anfitrión, que decide (el primero que toma una vela se la lleva) y avisa a todos; los demás ven «Jugador 2 encontró…». El progreso y la amenaza son del grupo. Esconderse, el inventario y volver a leer siguen siendo de cada uno.
 - **Fase 3 (lista):** la criatura vive solo en el anfitrión (`Net/MonsterNet`): los invitados ven una copia que sigue su posición, animación, saltos y rugidos. Caza a cualquiera del grupo (`Monster/Prey`: el jugador local o el avatar de otro) y oye los ruidos de todos. Si atrapa a alguien (`Net/CoopCapture`), la víctima ve su muerte como jugando solo y los demás ven el ataque desde fuera; luego despierta encerrado en su celda bajo la cripta (4 celdas nuevas en `mansion_gen.py`, al oeste de la antesala) y la llave de esa celda aparece en algún lugar de la casa: quien la encuentra y abre la celda lo libera. Si atrapa a todos, termina la partida. Desmayarse por cordura también lleva a la celda. Con cada jugador la criatura es más agresiva (aparece N veces más seguido, persigue N veces más tiempo...) y más monstruosa (más grande, más oscura).
 - **Fase 4 (lista):** cordura, inventario, alucinaciones y sustos son de cada jugador. La pausa en red abre el menú solo para quien la abre: la casa y la criatura siguen. La reja solo se abre con todos los que no están encerrados junto a ella; quien se queda en una celda recibe el final «Abandonado». El ataúd de Lucía termina la noche para todo el grupo. El anfitrión guarda el progreso del grupo (`Net/CoopSave`, archivo aparte del de un jugador) y «Continuar partida en grupo» empieza una sala desde ahí. Chat de voz por proximidad (`Net/VoiceChat`, Vivox): solo en salas por internet, se apaga en Opciones; la criatura oye a quien habla fuerte.
-- **Siguiente:** pruebas con personas reales y balance (fase 5).
+- **Después de la fase 4:**
+  - **Nombres:** campo «Tu nombre» (hasta 16 letras, se recuerda); la sala, los avisos («Ana encontró…») y la etiqueta sobre la cabeza de los demás lo usan. Sin nombre: «Jugador N».
+  - **Llaves individuales** (`Net/KeyRing`): cada llave es de quien la toma y solo esa persona abre su puerta; si la atrapan o se desmaya, sus llaves caen al piso para que otro las recoja.
+  - **Volver a la sala** al terminar una partida en red (`Enter`; `Esc` sale al menú): si el anfitrión vuelve, todos vuelven con él, la casa empieza de nuevo y la conexión y la voz siguen. En red, el anfitrión envía la semilla de los objetos: todos tienen la misma casa.
+  - **Sala:** ping de cada jugador (también el anfitrión), estado del chat de voz con botón «Reintentar voz», opciones y volumen de cada jugador (también en Pausa → Voces). La sala rechaza a quien tenga otra versión del juego.
+  - **Micrófono:** activación por voz, pulsar para hablar (`V`, reasignable) o apagado; una marca junto al nombre indica quién habla.
+  - **Captura vista desde fuera:** los demás ven la garra, la decapitación y el cuerpo que cae con física.
+  - Los avatares siempre se animan con la velocidad real de cada jugador (ya no se deslizan).
+- **Fase 5 (lista):** probado con varias personas en distintas laptops por internet; el balance de la criatura según el número de jugadores quedó como está.
 
-**Para jugar por internet** el proyecto debe estar vinculado a Unity Gaming Services (Unity: *Edit → Project Settings → Services*) con Relay y Lobby activados; sin eso, el juego avisa que el multijugador por internet no está activado.
+**Para jugar por internet** el proyecto debe estar vinculado a Unity Gaming Services (Unity: *Edit → Project Settings → Services*) con Relay, Lobby y Vivox activados. El repositorio ya está vinculado (la clave de Vivox no se incluye). Sin eso, el juego avisa que el multijugador por internet no está activado.
 
 **Prueba automática de red** (dos copias del juego en la misma computadora, conexión directa, sin internet):
 
@@ -172,7 +187,9 @@ TheLastNight.exe -pruebaRed anfitrion <carpeta>
 TheLastNight.exe -pruebaRed invitado  <carpeta>
 ```
 
-Cada una registra `[PruebaRed] PASS/FAIL` y `RESULTADO`, y guarda una captura de lo que ve. Un cuarto argumento elige el escenario: `base` (por omisión: conexión, casa compartida, criatura, celdas y rescate), `guardar` y luego `continuar` (partida en grupo guardada), `fase4` (pausa, reja y final «Abandonado»). Para una partida por red local sin internet: `-red directo <ip del anfitrión>`.
+Cada una registra `[PruebaRed] PASS/FAIL` y `RESULTADO`, y guarda una captura de lo que ve. Un cuarto argumento elige el escenario: `base` (por omisión: conexión, casa compartida, criatura, celdas y rescate), `guardar` y luego `continuar` (partida en grupo guardada), `fase4` (pausa, reja y final «Abandonado»), `revancha` (escapar, volver a la sala y jugar otra partida) e `internet` (sala real por Unity Relay con código y chat de voz). Para una partida por red local sin internet: `-red directo <ip del anfitrión>`.
+
+---
 
 ## Juego completo y demo
 
@@ -247,6 +264,16 @@ Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.Cove
 Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.CoverArt.Screenshots                     (capturas → Promo/Capturas)
 ```
 
+La portada y el banner actuales (`Promo/Banner.png`) llevan el título en relieve con brillo rojo, en tres pasos (fondo sin letras → letras en Blender → composición):
+
+```
+Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.CoverArt.Hero [-shotDir Promo/Fondos]
+blender -b --factory-startup --python Tools/Blender/cover_title.py -- <titulo.png> <ancho> <alto> Tools/Blender/Portada/portada.json
+Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.CoverArt.Compose -fondo <fondo.png> -titulo <titulo.png> -salida <salida.png>
+```
+
+`Tools/Blender/Portada/portada.json` y `banner.json` definen las líneas del título (texto, fuente, tamaño y posición).
+
 Las capturas para la página (`Promo/Capturas`, 1920×1080, sin interfaz) se toman con la linterna del jugador y **sin la criatura**, para no hacer spoilers.
 
 ### Tráiler
@@ -270,7 +297,7 @@ TheLastNight.exe -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -cap
 
 ## Pruebas automáticas
 
-`Assets/Editor/SmokeTest.cs` juega una partida dentro del editor y registra `PASS`/`FAIL` por cada comprobación (86 en el juego completo y 19 en el demo). Termina con `RESULTADO: OK` o `FALLÓ` y en modo batch sale con código 0 o 1.
+`Assets/Editor/SmokeTest.cs` juega una partida dentro del editor y registra `PASS`/`FAIL` por cada comprobación (más de 90 en el juego completo y unas 20 en el demo). Termina con `RESULTADO: OK` o `FALLÓ` y en modo batch sale con código 0 o 1.
 
 ```
 Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.SmokeTest.Run      -logFile smoke.log
@@ -285,6 +312,7 @@ Unity.exe -batchmode -projectPath . -executeMethod TheLastNight.EditorTools.Smok
 - que cada objeto se pueda tomar apuntando aproximadamente;
 - recuerdos: suben la amenaza una sola vez, se pueden volver a ver, la criatura grita y aparece;
 - llaves y puertas, guardado de partida, inventario (medicamento, foto, vela, inventario lleno);
+- que los objetos cambien de lugar en cada partida (repartidos por todos los niveles) y que el piano se pueda tocar;
 - espejos, pasos según la superficie, que no se incluyan las voces provisionales de Lucía, grabaciones de sonido;
 - los tres caminos que terminan la partida: escapar («La verdad»), cordura en cero y ser atrapado, con la animación de muerte (posición, huesos y cámara verificados).
 
@@ -313,7 +341,7 @@ Unity: TheLastNight → Armar escena Mansión (SceneBuilder) ◄─────�
 
 - **La mansión** la genera `mansion_gen.py` en Blender (habitaciones, puertas, llaves, escaleras, mobiliario victoriano, texturas CC0). Los nombres de los objetos de Blender definen la jugabilidad en Unity: `Puerta__*`, `Llave__*`, `Objeto__*`, `Documento__*`, `Recurso__*`, `Escondite__*`, `Aparicion__*`, `Espejo__*`…
 - **La criatura**: modelo generado con CGTrader AI a partir del arte conceptual del equipo; rig y animaciones hechos en Blender. `Tools/Blender/monster_kill_anim.py` crea la animación de muerte («Matar»).
-- **Otras herramientas de Blender** (`Tools/Blender`): `export_unity.py` (exportar a Unity), `story_images.py` (ilustraciones de recuerdos y documentos), `inventory_icons.py` (íconos del inventario), `mirror_face.py` (cara de los espejos).
+- **Otras herramientas de Blender** (`Tools/Blender`): `export_unity.py` (exportar a Unity), `cover_title.py` (título de la portada y el banner), `story_images.py` (ilustraciones de recuerdos y documentos), `inventory_icons.py` (íconos del inventario), `mirror_face.py` (cara de los espejos).
 - **Audio** (`Tools/Audio`): `grito_jugador.py` y `puertas.py` preparan las grabaciones (recorte, compresión, golpes de pestillo sintetizados); `lucia_tts.ps1` y `lucia_voices.py` generan voces provisionales de Lucía **solo para pruebas locales**: quedan en `Tools/Audio/Voces_TTS_provisionales` (ignorada por git) y nunca entran al juego. Las grabaciones reales van en `Assets/Resources/Voces/Lucia` con los mismos nombres de archivo.
 
 Los scripts se corren con Blender en modo batch, por ejemplo:
@@ -322,6 +350,114 @@ blender -b --python Tools/Audio/puertas.py -- Tools/Audio/puerta_original.mp3 As
 ```
 
 Los archivos fuente de Blender (`mansion_gen.py`, `mansion.blend`, `casa_abandonada.blend` y `AnimacionMonstruo_anim.blend` con todas las animaciones) están en **`Tools/Blender/Fuentes`**. Su [LEEME](Tools/Blender/Fuentes/LEEME.md) explica cómo descargar las texturas de ambientCG (no se suben: 262 MB, CC0) y los comandos para regenerar y exportar la mansión y la criatura.
+
+---
+
+## Componentes de Unity
+
+Casi todo lo arma el código: `SceneBuilder` (en el editor) pone los componentes en la escena al armarla, y algunos scripts los crean al jugar. Esta es la lista de lo que se usa de Unity y para qué.
+
+### Física y colisiones
+
+| Componente | Dónde | Cómo funciona aquí |
+|---|---|---|
+| **CharacterController** | Jugador | Mueve al jugador con colisión contra paredes y suelo sin usar física de cuerpos: caminar, correr, agacharse (cambia la altura de la cápsula), saltar y subir escaleras (con rampas invisibles). |
+| **MeshCollider** | Toda la mansión | El modelo de Blender se importa con `addCollider = true`, así que cada pared, piso y mueble choca con su forma real. También lo usan los rayos de visión y de pasos. |
+| **BoxCollider** | Objetos que se toman, barreras del demo | En llaves, recuerdos, documentos y recursos es un *trigger* (no bloquea) un poco más grande que el objeto, para apuntarle sin tener que ser exacto. En el demo, las barreras de ático, sótano y mausoleo son sólidas. |
+| **SphereCollider** | Piano, cabeza del avatar | *Trigger* sobre el teclado del piano para que la mira lo encuentre; esfera en la cabeza del cuerpo que cae al ser atrapado en multijugador. |
+| **CapsuleCollider + Rigidbody + CharacterJoint** | Avatar en multijugador | Cuando atrapan a un compañero, su cuerpo se vuelve *ragdoll*: una cápsula con Rigidbody por hueso, unidas con CharacterJoint, que cae con la física. Es el único lugar con Rigidbody: el resto del juego no necesita física de cuerpos. |
+| **Physics.Raycast / RaycastAll / OverlapSphere** | Muchos scripts | Rayos invisibles para preguntar «¿hay algo en medio?»: qué objeto apunta el jugador, si la criatura te ve, si una luz alumbra un punto, sobre qué superficie pisas, dónde colocar los objetos al azar, si el nombre de un compañero está a la vista. |
+
+### Navegación (AI Navigation)
+
+| Componente | Cómo funciona aquí |
+|---|---|
+| **NavMeshSurface** | Al armar la escena, `SceneBuilder` calcula (*bake*) el mapa de zonas caminables de toda la casa (`Mansion_NavMesh.asset`). |
+| **NavMeshAgent** | La criatura: calcula el camino hacia su objetivo por pasillos y escaleras y lo recorre. Su velocidad cambia según el estado (seguir, perseguir) y la amenaza. |
+| **NavMeshObstacle** (*carving*) | Las puertas con llave y las barreras del demo «cortan» el NavMesh: la criatura no puede pasar hasta que se abren. |
+| **NavMeshModifier** | Las hojas de las puertas se excluyen del cálculo para que el paso quede caminable aunque estén cerradas; la criatura las abre al llegar. |
+| **NavMesh.SamplePosition / CalculatePath** | Buscar un punto caminable cercano (apariciones, celdas) y comprobar al armar la escena qué llaves, objetos y escondites se alcanzan desde la entrada. |
+
+### Luces y gráficos (URP)
+
+| Componente | Cómo funciona aquí |
+|---|---|
+| **Light — Directional** | La luna, con sombras suaves. |
+| **Light — Point** | Focos de las habitaciones (sin sombras, para que rinda), el brillo de color de los objetos (azul, amarillo, naranja, verde) y la llama de la vela. `LightFlicker` las hace parpadear y `EnvironmentManager` las apaga con la amenaza. |
+| **Light — Spot** | La linterna del jugador (y la de los compañeros, sin sombras). `FlashlightController` la hace fallar cuando la criatura está cerca. |
+| **Camera** | La del jugador, la del menú (se mueve despacio sobre el jardín), la de la muerte (`KillCamera`) y las cámaras de seguridad. |
+| **RenderTexture** | Las cámaras del CCTV dibujan en texturas pequeñas que se muestran en los monitores del sótano. |
+| **Volume (post-procesado)** | Un Volume global con grano, viñeteado, aberración cromática, bloom, ajuste de color y tonemapping. `ScreenEffects` agrega otro con más prioridad que sube la estática y la distorsión según la cordura y la cercanía de la criatura. |
+| **Niebla y luz ambiente** (`RenderSettings`) | Niebla exponencial cuadrada y ambiente oscuro; el evento final los cambia. |
+| **Shaders propios** | `Shaders/CCTV.shader` (líneas, ruido y fallas de los monitores) y `Shaders/MirrorGhost.shader` (la cara en los espejos). El resto usa *URP/Lit* y *URP/Unlit*. |
+| **ParticleSystem** | La sangre de la muerte (`KillGore`): chorro por latido y goteo. |
+| **MeshRenderer / SkinnedMeshRenderer / MeshFilter** | Dibujan la casa y los objetos; la criatura y el protagonista usan SkinnedMeshRenderer (malla que se deforma con sus huesos). |
+| **TextMesh** | El rótulo de cada grabación del CCTV (cámara, fecha y hora), pegado frente a su cámara. |
+| **QualitySettings / Screen** | Calidad, pantalla completa, ventana sin bordes o ventana, desde Opciones. |
+
+### Animación
+
+| Componente | Cómo funciona aquí |
+|---|---|
+| **Animator + AnimatorController** | La criatura (`Animations/Monstruo.controller`: caminar, correr, saltar, rugir, matar) y el protagonista de Mixamo en multijugador (quieto, caminar, correr, agachado, atrapado). El código les pasa la velocidad (`SetFloat`) y los eventos (`SetTrigger`). |
+| **Avatar humanoide / HumanBodyBones** | El protagonista es humanoide: el código busca sus huesos (cabeza, pecho, brazos) para el ragdoll y para la cámara de la muerte. |
+| **AnimationClip** | Animaciones hechas en Blender (la criatura) y en Mixamo (el protagonista). |
+
+### Sonido
+
+| Componente | Cómo funciona aquí |
+|---|---|
+| **AudioSource** | Cada sonido sale de un AudioSource. Los de la casa son 3D (`spatialBlend = 1`, se oyen desde su lugar y bajan con la distancia): puertas, pasos, criatura, caja musical, piano. Los de la interfaz y la música del menú son 2D. |
+| **AudioListener** | En la cámara del jugador (o en la del menú): los «oídos». |
+| **AudioClip.Create** | `ProceduralAudio` genera por código los sonidos que no tienen grabación (latido, estática, golpes, la canción de cuna). |
+| **AudioReverbFilter + AudioEchoFilter** | El grito de la criatura resuena con eco por toda la casa. |
+| **AudioLowPassFilter + AudioDistortionFilter** | Para la voz de Lucía a través de la criatura (preparado, sin voces por ahora). |
+
+### Entrada e interfaz
+
+| Qué | Cómo funciona aquí |
+|---|---|
+| **Input System** (`Keyboard.current`, `Mouse.current`) | Solo el sistema de entrada nuevo. `UI/Controls.cs` guarda la tecla de cada acción y permite cambiarlas. |
+| **IMGUI** (`OnGUI`) | Los menús, el HUD, el inventario, la lectura de documentos y los finales se dibujan con IMGUI sobre un lienzo virtual de 1080p que se escala a cualquier resolución. Por eso **no hay Canvas ni EventSystem** en la escena: IMGUI recibe el ratón y el teclado por sí solo. |
+| **Cursor** | Se bloquea al jugar y se libera en los menús. |
+
+### Datos, escenas y servicios
+
+| Qué | Cómo funciona aquí |
+|---|---|
+| **Resources.Load** | Textos (`Historia*.json`, `Idiomas/*.txt`, créditos), imágenes, íconos, sonidos, fuentes y el avatar de red. |
+| **JsonUtility** | Lee la historia y guarda la partida (un jugador y en grupo). |
+| **PlayerPrefs** | Opciones: idioma, calidad, volumen, sensibilidad, teclas, nombre de jugador. |
+| **SceneManager / DontDestroyOnLoad** | Volver a cargar la mansión (nueva partida, volver a la sala) sin perder la conexión de red ni el chat de voz. |
+| **Corrutinas** (`StartCoroutine`) | Secuencias con tiempo: introducción escrita a máquina, sustos, la muerte, los finales. |
+
+### Multijugador (Netcode for GameObjects y Unity Gaming Services)
+
+| Componente | Cómo funciona aquí |
+|---|---|
+| **NetworkManager + UnityTransport** | Los crea `Net/CoopNetwork` al abrir una sala: el anfitrión es servidor y jugador a la vez; los demás se conectan por Unity Relay (o directo por IP en red local). |
+| **NetworkObject + NetworkTransform** | El avatar de cada jugador (`Resources/Red/Avatar`): su posición y giro viajan por red desde su dueño. |
+| **NetworkVariable** | Datos de cada avatar que todos ven: nombre, agachado, escondido, corriendo, atrapado, velocidad y ping. |
+| **CustomMessagingManager** (mensajes con nombre) | La casa compartida, la criatura, las capturas, las llaves y el guardado se avisan con mensajes: quien usa algo le pide al anfitrión, que decide y avisa a todos. |
+| **Unity Services: Authentication, Lobby, Relay** | Inicio de sesión anónimo (sin cuenta), la sala con código de 6 letras y la conexión por internet sin abrir puertos. |
+| **Vivox** | Chat de voz por proximidad (`Net/VoiceChat`). |
+
+### Componentes propios (scripts del juego)
+
+Cada script es un componente que se pone en un objeto. Los principales:
+
+| Componente | En qué objeto | Qué hace |
+|---|---|---|
+| `FirstPersonController` | Jugador | Movimiento, cámara, ruido que hace al moverse. |
+| `PlayerInteractor` | Jugador | Encuentra lo que apuntas y lo usa con `E`. |
+| `Inventory`, `SanitySystem`, `PhotoController` | Jugador | Inventario de 4 espacios, cordura, foto de Lucía. |
+| `Door`, `KeyPickup`, `HidingSpot` | Puertas, llaves, roperos y camas | Abrir/cerrar con llave, tomar llaves, esconderse. |
+| `StoryItem`, `ResourcePickup`, `MusicBox`, `Piano`, `LuciaCoffin` | Objetos de la casa | Recuerdos y documentos, recursos, caja musical, piano, ataúd. |
+| `MonsterAI`, `MonsterAudio`, `KillGore`, `KillCamera` | Criatura | Máquina de estados, sonidos, sangre y cámara de la muerte. |
+| `LightFlicker`, `FlashlightController`, `EnvironmentManager`, `ScreenEffects`, `CctvSystem` | Luces, cámara, sistemas | Atmósfera y reacciones de la casa. |
+| `SurfaceTags` | Pisos | Qué material hay bajo los pies (madera, piedra, pasto). |
+| `GameManager`, `AudioManager`, `UIManager`, `MenuManager` | Objeto de sistemas | La partida, el sonido, la interfaz y los menús. |
+| `NetAvatar`, `HouseSync`, `MonsterNet`, `CoopCapture`, `KeyRing`, `VoiceChat` | Red | Multijugador (ver arriba). |
 
 ---
 
@@ -335,9 +471,10 @@ Assets/
     Sanity/         cordura, alucinaciones, espejos, foto de Lucía
     Atmosphere/     efectos de pantalla, luces y eventos, linterna, CCTV
     Audio/          AudioManager, sonidos generados por código, voces de Lucía
-    Interactables/  objetos de historia, recursos, caja musical, ataúd
+    Interactables/  objetos de historia, recursos, caja musical, piano, ataúd
     UI/             interfaz, menús, controles, guía y consejos
-    Diagnostics/    capturas automáticas (-capturaUI)
+    Net/            multijugador: conexión y sala, avatares, casa compartida, criatura, capturas, llaves, guardado en grupo, chat de voz
+    Diagnostics/    capturas automáticas (-capturaUI) y prueba de red (-pruebaRed)
     FirstPersonController, PlayerInteractor, Inventory, Door, HidingSpot…
   Editor/           SceneBuilder (arma las escenas), BuildTools, SmokeTest, CoverArt
   Resources/        Historia*.json (historia), Creditos*.txt, Idiomas/ (interfaz), imágenes, íconos, sonidos, voces, fuentes
@@ -347,6 +484,7 @@ Assets/
   Shaders/          CCTV y espejo
 Tools/
   Blender/          scripts de exportación y generación de contenido
+    Portada/        líneas del título de la portada y el banner
     Fuentes/        archivos originales: generador de la mansión, .blend de la mansión, casa y criatura
   Audio/            grabaciones originales y scripts de audio
   Referencias/      modelos de referencia del equipo (no se usan en el juego)
